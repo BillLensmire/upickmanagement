@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Social Capture - {{ object.date|date:'D, M j, Y' }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">{{ object.date|date:'D, M j, Y' }}</h2>
+    <div>
+      <a href="{% url 'socialcapture:dailynote_list' %}" class="btn btn-outline-secondary me-2">Back</a>
+      <a href="{% url 'socialcapture:today' %}" class="btn btn-success">
+        <i class="bi bi-camera"></i> Today
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Notes</strong>
+          <span id="gratitude-badge" class="badge {% if object.is_gratitude %}bg-success{% else %}bg-secondary{% endif %} ms-2" style="cursor:pointer" title="Toggle gratitude flag" data-url="{% url 'socialcapture:toggle_gratitude' object.pk %}">
+            <i class="bi bi-heart{% if object.is_gratitude %}-fill{% endif %} me-1"></i>Gratitude
+          </span>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="mt-2">
+              <button type="submit" class="btn btn-primary me-2">Save</button>
+              <a href="{% url 'socialcapture:dailynote_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+              {% if object.is_gratitude %}
+              <a href="{% url 'gratitude:idea_create' %}?capture={{ object.pk }}" class="btn btn-success">
+                <i class="bi bi-send me-1"></i>Send to Gratitude
+              </a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Add Photos/Videos</strong>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{% url 'socialcapture:media_upload' object.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ upload_form|crispy }}
+            <div class="mt-2">
+              <button type="submit" class="btn btn-success me-2"><i class="bi bi-upload"></i> Upload</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header">
+      <strong>Media ({{ object.media_items.count }})</strong>
+    </div>
+    <div class="card-body">
+      {% if object.media_items.all %}
+      <div class="row g-3">
+        {% for media in object.media_items.all %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="border rounded p-2 h-100">
+            {% if media.media_type == 'video' %}
+            <video class="w-100" controls preload="metadata" style="max-height: 220px;">
+              <source src="{{ media.file.url }}" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            {% else %}
+            <a href="{{ media.file.url }}" target="_blank" title="View full size image">
+              <img src="{{ media.file.url }}" class="img-fluid" alt="{{ media.caption }}"/>
+            </a>
+            {% endif %}
+            {% if media.caption %}
+            <div class="small text-muted mt-2">{{ media.caption }}</div>
+            {% endif %}
+            <div class="small text-secondary mt-1">{{ media.created_at|date:'m/d/Y H:i' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center text-muted">No media yet for this day.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const badge = document.getElementById('gratitude-badge');
+  if (!badge) return;
+  badge.addEventListener('click', function() {
+    fetch(badge.dataset.url, {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/json'}
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.is_gratitude) {
+        badge.classList.replace('bg-secondary', 'bg-success');
+        badge.innerHTML = '<i class="bi bi-heart-fill me-1"></i>Gratitude';
+      } else {
+        badge.classList.replace('bg-success', 'bg-secondary');
+        badge.innerHTML = '<i class="bi bi-heart me-1"></i>Gratitude';
+      }
+      const sendBtn = document.getElementById('send-to-gratitude-btn');
+      if (sendBtn) sendBtn.style.display = data.is_gratitude ? '' : 'none';
+    });
+  });
+});
+</script>
+{% endblock %}

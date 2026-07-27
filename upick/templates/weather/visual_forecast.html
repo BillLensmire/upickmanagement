@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3">
+    <h1 class="mb-2 h4"><i class="bi bi-bar-chart-line me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    <style>
+        .weather-visual-compact {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+        .visual-frame {
+            padding-left: 28px;
+            padding-right: 28px;
+        }
+        .day-cell {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0.3rem 0.35rem;
+        }
+        .day-cell .icon-wrap i {
+            font-size: 1.6rem;
+        }
+        .day-cell .day-date,
+        .day-cell .condition,
+        .day-cell .amount {
+            line-height: 1.15;
+        }
+        .chart-temp { height: 132px; }
+        .chart-cover { height: 92px; }
+        .chart-wind { height: 74px; }
+        #crosshairInfo {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            white-space: nowrap;
+        }
+    </style>
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% elif daily_cards %}
+
+        <div class="weather-visual-compact">
+
+        <!-- Daily Forecast Card Strip -->
+        <div class="card mb-2">
+            <div class="card-body p-2">
+                <div class="position-relative visual-frame">
+                    <button class="btn btn-sm btn-outline-secondary position-absolute start-0 top-50 translate-middle-y z-1" id="scrollLeft" style="z-index:2;">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary position-absolute end-0 top-50 translate-middle-y z-1" id="scrollRight" style="z-index:2;">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <div class="d-flex w-100" id="dayCardStrip">
+                        {% for day in daily_cards %}
+                        <div class="text-center border-end day-cell">
+                            <div class="fw-bold small text-muted day-date">{{ day.display_date|default:day.date }}</div>
+                            <div class="mb-1">
+                                <span class="text-danger fw-bold">{{ day.high_temp_f|floatformat:0 }}°</span>
+                                <span class="text-muted">|</span>
+                                <span class="text-primary fw-bold">{{ day.low_temp_f|floatformat:0 }}°F</span>
+                            </div>
+                            <div class="mb-1 icon-wrap">
+                                <i class="bi {{ day.icon_class }}" style="font-size: 1.5rem;
+                                    {% if 'sun' in day.icon_class %}color: #f0a500;
+                                    {% elif 'cloud-sun' in day.icon_class %}color: #e8a317;
+                                    {% elif 'rain' in day.icon_class %}color: #4a90d9;
+                                    {% elif 'snow' in day.icon_class %}color: #8cb4d6;
+                                    {% elif 'lightning' in day.icon_class %}color: #d94a4a;
+                                    {% else %}color: #999;{% endif %}
+                                "></i>
+                            </div>
+                            <div class="small fw-semibold condition">{{ day.condition_text }}</div>
+                            <div class="small text-muted amount">
+                                {% if day.snowfall_in > 0 %}
+                                    <i class="bi bi-snow text-info"></i> {{ day.snowfall_in }} in
+                                {% elif day.precipitation_in > 0 %}
+                                    <i class="bi bi-droplet-fill text-primary"></i> {{ day.precipitation_in }} in
+                                {% else %}
+                                    0 in
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Temperature Chart -->
+        <div class="card mb-2">
+            <div class="card-body py-1 px-2">
+                <div class="visual-frame"><div class="chart-temp"><canvas id="tempChart"></canvas></div></div>
+                <div class="text-end mt-1">
+                    <span class="badge" style="background-color: #e74c3c;">&nbsp;</span>
+                    <small class="text-muted me-3">Temperature (°F)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cloud Cover / Precipitation / Snow Chart -->
+        <div class="card mb-2">
+            <div class="card-body py-1 px-2">
+                <div class="visual-frame"><div class="chart-cover"><canvas id="coverageChart"></canvas></div></div>
+                <div class="text-end mt-1">
+                    <span class="badge" style="background-color: rgba(180,180,180,0.6);">&nbsp;</span>
+                    <small class="text-muted me-3">Cloud Cover (%)</small>
+                    <span class="badge" style="background-color: rgba(54,162,235,0.6);">&nbsp;</span>
+                    <small class="text-muted me-3">Chance of Precip. (%)</small>
+                    <span class="badge" style="background-color: rgba(200,100,200,0.6);">&nbsp;</span>
+                    <small class="text-muted">Chance of Snow (%)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wind Speed Chart -->
+        <div class="card mb-2">
+            <div class="card-body py-1 px-2">
+                <div class="visual-frame"><div class="chart-wind"><canvas id="windChart"></canvas></div></div>
+                <div class="text-end mt-1">
+                    <span class="badge" style="background-color: rgba(54,100,180,0.8);">&nbsp;</span>
+                    <small class="text-muted">Wind Speed</small>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <div id="crosshairInfo"></div>
+
+    {% else %}
+        <div class="alert alert-info">
+            No visual forecast data available. Ensure your location is configured.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if daily_cards %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Card strip scrolling
+    const strip = document.getElementById('dayCardStrip');
+    const leftBtn = document.getElementById('scrollLeft');
+    const rightBtn = document.getElementById('scrollRight');
+    leftBtn.addEventListener('click', function() {
+        strip.scrollBy({left: -180, behavior: 'smooth'});
+    });
+    rightBtn.addEventListener('click', function() {
+        strip.scrollBy({left: 180, behavior: 'smooth'});
+    });
+
+    // Parse JSON data from Django context
+    const hourly = JSON.parse('{{ hourly_json|escapejs }}');
+    const daily = JSON.parse('{{ daily_json|escapejs }}');
+
+    const makeSeries = function(values) {
+        return values.map(function(v, i) {
+            return {x: i, y: v};
+        }).filter(function(p) {
+            return p.y !== null && p.y !== undefined;
+        });
+    };
+
+    const hourDates = hourly.times.map(function(t) {
+        return String(t).slice(0, 10);
+    });
+
+    const dayStarts = [];
+    daily.forEach(function(day) {
+        const startIdx = hourDates.indexOf(day.date);
+        if (startIdx !== -1) {
+            dayStarts.push(startIdx);
+        }
+    });
+
+    const dayCenters = [];
+    const dayLabelByCenter = {};
+    dayStarts.forEach(function(startIdx, i) {
+        const nextStart = i < dayStarts.length - 1 ? dayStarts[i + 1] : hourly.times.length;
+        const center = Math.round((startIdx + (nextStart - 1)) / 2);
+        dayCenters.push(center);
+        const dayInfo = daily[i] || {};
+        dayLabelByCenter[center] = dayInfo.display_date || dayInfo.date || '';
+    });
+
+    const dayBoundaries = dayStarts.slice(1).map(function(startIdx) {
+        return startIdx - 0.5;
+    });
+
+    // Shared crosshair state
+    let crosshairX = null;
+    let crosshairDataIndex = null;
+
+    // Plugin: draw vertical dashed lines at midnight
+    const dayDividerPlugin = {
+        id: 'dayDivider',
+        afterDraw: function(chart) {
+            const ctx = chart.ctx;
+            const xAxis = chart.scales.x;
+            const yAxis = chart.scales.y;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            dayBoundaries.forEach(function(boundary) {
+                const x = xAxis.getPixelForValue(boundary);
+                ctx.beginPath();
+                ctx.moveTo(x, yAxis.top);
+                ctx.lineTo(x, yAxis.bottom);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+    };
+
+    // Plugin: draw red vertical crosshair line
+    const crosshairPlugin = {
+        id: 'crosshair',
+        afterDraw: function(chart) {
+            if (crosshairX !== null) {
+                const ctx = chart.ctx;
+                const yAxis = chart.scales.y;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 0, 0, 0.8)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(crosshairX, yAxis.top);
+                ctx.lineTo(crosshairX, yAxis.bottom);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+    };
+
+    const commonScaleX = {
+        type: 'linear',
+        min: -0.5,
+        max: Math.max(hourly.times.length - 0.5, 0),
+        bounds: 'ticks',
+        offset: false,
+        display: true,
+        afterBuildTicks: function(scale) {
+            scale.ticks = dayCenters.map(function(center) {
+                return {value: center};
+            });
+        },
+        ticks: {
+            maxRotation: 0,
+            autoSkip: false,
+            font: {size: 10},
+            callback: function(value) {
+                const rounded = Math.round(value);
+                return dayLabelByCenter[rounded] || '';
+            }
+        },
+        grid: {display: false}
+    };
+
+    const commonYGrid = {
+        color: 'rgba(0,0,0,0.16)',
+        lineWidth: 1,
+        drawTicks: false,
+    };
+
+    // --- Temperature Chart ---
+    const tempCtx = document.getElementById('tempChart').getContext('2d');
+    new Chart(tempCtx, {
+        type: 'line',
+        data: {
+            datasets: [{
+                label: 'Temperature (°F)',
+                data: makeSeries(hourly.temperature_f),
+                parsing: false,
+                borderColor: '#e74c3c',
+                backgroundColor: 'rgba(231,76,60,0.08)',
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {display: false},
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            const idx = items[0].dataIndex;
+                            return new Date(hourly.times[idx]).toLocaleString('en-US', {
+                                weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric'
+                            });
+                        },
+                        label: function(item) {
+                            return item.parsed.y.toFixed(1) + '°F';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: commonScaleX,
+                y: {
+                    position: 'left',
+                    ticks: {
+                        callback: function(val) { return val + ' F'; },
+                        font: {size: 10}
+                    },
+                    grid: commonYGrid
+                }
+            },
+            annotation: undefined
+        },
+        plugins: [dayDividerPlugin, crosshairPlugin, {
+            // Draw freezing line at 32°F
+            id: 'freezingLine',
+            afterDraw: function(chart) {
+                const yAxis = chart.scales.y;
+                const xAxis = chart.scales.x;
+                const yPixel = yAxis.getPixelForValue(32);
+                if (yPixel >= yAxis.top && yPixel <= yAxis.bottom) {
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.strokeStyle = '#3366cc';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.moveTo(xAxis.left, yPixel);
+                    ctx.lineTo(xAxis.right, yPixel);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        }]
+    });
+
+    // --- Cloud Cover / Precip / Snow Chart ---
+    const coverCtx = document.getElementById('coverageChart').getContext('2d');
+    new Chart(coverCtx, {
+        type: 'line',
+        data: {
+            datasets: [
+                {
+                    label: 'Cloud Cover (%)',
+                    data: makeSeries(hourly.cloud_cover_pct),
+                    parsing: false,
+                    borderColor: 'rgba(160,160,160,0.8)',
+                    backgroundColor: 'rgba(180,180,180,0.35)',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Chance of Precip. (%)',
+                    data: makeSeries(hourly.precip_probability_pct),
+                    parsing: false,
+                    borderColor: 'rgba(54,162,235,0.8)',
+                    backgroundColor: 'rgba(54,162,235,0.35)',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Chance of Snow (%)',
+                    data: makeSeries(hourly.snow_probability_pct),
+                    parsing: false,
+                    borderColor: 'rgba(200,100,200,0.8)',
+                    backgroundColor: 'rgba(200,100,200,0.35)',
+                    borderWidth: 1,
+                    pointRadius: 0,
+                    tension: 0.3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {display: false},
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            const idx = items[0].dataIndex;
+                            return new Date(hourly.times[idx]).toLocaleString('en-US', {
+                                weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric'
+                            });
+                        },
+                        label: function(item) {
+                            return item.dataset.label + ': ' + item.parsed.y + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: commonScaleX,
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        callback: function(val) { return val + '%'; },
+                        stepSize: 25,
+                        font: {size: 10}
+                    },
+                    grid: commonYGrid
+                }
+            }
+        },
+        plugins: [dayDividerPlugin, crosshairPlugin]
+    });
+
+    // --- Wind Speed Chart ---
+    const windCtx = document.getElementById('windChart').getContext('2d');
+    new Chart(windCtx, {
+        type: 'line',
+        data: {
+            datasets: [{
+                label: 'Wind Speed (mph)',
+                data: makeSeries(hourly.wind_speed_mph),
+                parsing: false,
+                borderColor: 'rgba(54,100,180,0.8)',
+                backgroundColor: 'rgba(54,100,180,0.08)',
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {display: false},
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            const idx = items[0].dataIndex;
+                            return new Date(hourly.times[idx]).toLocaleString('en-US', {
+                                weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric'
+                            });
+                        },
+                        label: function(item) {
+                            const idx = item.dataIndex;
+                            const dir = hourly.wind_direction_deg[idx];
+                            const cardinal = degToCardinal(dir);
+                            return item.parsed.y.toFixed(1) + ' mph ' + cardinal;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: commonScaleX,
+                y: {
+                    beginAtZero: true,
+                    ticks: {font: {size: 10}},
+                    grid: commonYGrid
+                }
+            }
+        },
+        plugins: [dayDividerPlugin, crosshairPlugin]
+    });
+
+    // Store chart instances for crosshair updates
+    const tempChart = Chart.getChart('tempChart');
+    const coverageChart = Chart.getChart('coverageChart');
+    const windChart = Chart.getChart('windChart');
+
+    // Mouse tracking for crosshair
+    const canvases = [
+        document.getElementById('tempChart'),
+        document.getElementById('coverageChart'),
+        document.getElementById('windChart')
+    ];
+
+    const crosshairInfo = document.getElementById('crosshairInfo');
+
+    canvases.forEach(function(canvas) {
+        canvas.addEventListener('mousemove', function(e) {
+            const chart = Chart.getChart(canvas);
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const xAxis = chart.scales.x;
+            
+            // Get data index from x position
+            const dataValue = xAxis.getValueForPixel(x);
+            const dataIndex = Math.round(dataValue);
+            
+            if (dataIndex >= 0 && dataIndex < hourly.times.length) {
+                crosshairX = x;
+                crosshairDataIndex = dataIndex;
+                
+                // Update all charts
+                if (tempChart) tempChart.update('none');
+                if (coverageChart) coverageChart.update('none');
+                if (windChart) windChart.update('none');
+                
+                // Show tooltip with data
+                const time = new Date(hourly.times[dataIndex]);
+                const temp = hourly.temperature_f[dataIndex];
+                const precipChance = hourly.precip_probability_pct[dataIndex];
+                const snowChance = hourly.snow_probability_pct[dataIndex];
+                
+                const timeStr = time.toLocaleString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    hour12: true
+                });
+                
+                let html = '<strong>' + timeStr + '</strong><br>';
+                if (temp !== null && temp !== undefined) {
+                    html += 'Temp: ' + temp.toFixed(1) + '°F<br>';
+                }
+                if (precipChance !== null && precipChance !== undefined) {
+                    html += 'Rain: ' + precipChance + '%';
+                }
+                if (snowChance !== null && snowChance !== undefined && snowChance > 0) {
+                    html += ' (Snow: ' + snowChance + '%)';
+                }
+                
+                crosshairInfo.innerHTML = html;
+                crosshairInfo.style.display = 'block';
+                crosshairInfo.style.left = (e.clientX + 15) + 'px';
+                crosshairInfo.style.top = (e.clientY + 15) + 'px';
+            }
+        });
+        
+        canvas.addEventListener('mouseleave', function() {
+            crosshairX = null;
+            crosshairDataIndex = null;
+            crosshairInfo.style.display = 'none';
+            
+            // Update all charts
+            if (tempChart) tempChart.update('none');
+            if (coverageChart) coverageChart.update('none');
+            if (windChart) windChart.update('none');
+        });
+    });
+
+    function degToCardinal(deg) {
+        if (deg == null) return '';
+        const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+        return dirs[Math.round(deg / 22.5) % 16];
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

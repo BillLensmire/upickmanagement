@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ perennialplant.name }} - U-Pick Manager{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'perennialplants:list' %}">Perennial Plants</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ perennialplant.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1>{{ perennialplant.name }}</h1>
+                </div>
+                <div>
+                    <!-- Financial Analysis button removed -->
+                    <a href="{% url 'perennialplants:detail' next_plant.pk %}" class="btn btn-primary">
+                        Next Plant <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Basic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><strong>Type:</strong> {{ perennialplant.get_plant_type_display }}</li>
+                                {% if perennialplant.root_stock %}
+                                <li><strong>Root Stock:</strong> {{ perennialplant.root_stock }}</li>
+                                {% endif %}
+                                <li><strong>Years to Maturity:</strong> {{ perennialplant.years_to_maturity }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Spacing & Size</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><strong>Between Plants:</strong> {{ perennialplant.spacing_between_plants }}'</li>
+                                <li><strong>Between Rows:</strong> {{ perennialplant.spacing_between_rows }}'</li>
+                                <li><strong>Height at Maturity:</strong> {{ perennialplant.height_at_maturity }}'</li>
+                                <li><strong>Width at Maturity:</strong> {{ perennialplant.width_at_maturity }}'</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Supplier Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% if perennialplant.supplier %}
+                                <li><strong>Supplier:</strong> <a href="{% url 'planning:supplier_detail' perennialplant.supplier.pk %}">{{ perennialplant.supplier }}</a></li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Harvest Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                {% if perennialplant.harvest_start_date %}
+                                <li><strong>Harvest Start Date:</strong> {{ perennialplant.harvest_start_date|date:"m/d" }}</li>
+                                {% endif %}
+                                {% if perennialplant.harvest_end_date %}
+                                <li><strong>Harvest End Date:</strong> {{ perennialplant.harvest_end_date|date:"m/d" }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Maintenance</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><strong>Pruning Season:</strong> {{ perennialplant.get_pruning_season_display }}</li>
+                            </ul>
+                            {% if perennialplant.pruning_notes %}
+                            <div class="mt-3">
+                                <h6>Pruning Notes:</h6>
+                                <p>{{ perennialplant.pruning_notes|markdown_with_latex }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Pollination & Disease</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if perennialplant.pollination_requirements %}
+                            <div class="mb-3">
+                                <h6>Pollination Requirements:</h6>
+                                <p>{{ perennialplant.pollination_requirements|markdown_with_latex }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if perennialplant.disease_resistance %}
+                            <div class="mb-3">
+                                <h6>Disease Resistance:</h6>
+                                <p>{{ perennialplant.disease_resistance|markdown_with_latex }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if perennialplant.pest_susceptibility %}
+                            <div>
+                                <h6>Pest Susceptibility:</h6>
+                                <p>{{ perennialplant.pest_susceptibility|markdown_with_latex }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Description</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ perennialplant.description|markdown_with_latex }}</p>
+                        </div>
+                    </div>
+            </div>
+            <div class="row">  
+                    {% if perennialplant.research_notes %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0 d-flex justify-content-between align-items-center">
+                                <button class="btn btn-link text-decoration-none text-reset collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseResearchNotes" aria-expanded="false" aria-controls="collapseResearchNotes">
+                                    Research Notes
+                                    <i class="bi bi-chevron-down ms-2 small"></i>
+                                </button>
+                            </h5>
+                        </div>
+                        <div id="collapseResearchNotes" class="collapse">
+                            <div class="card-body">
+                                <p>{{ perennialplant.research_notes|markdown_with_latex }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Facts</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Type:</strong> {{ perennialplant.get_plant_type_display }}</li>
+                        <li><strong>Years to Maturity:</strong> {{ perennialplant.years_to_maturity }}</li>
+                        <li><strong>Harvest Start Date:</strong> {{ perennialplant.harvest_start_date|date:"m/d" }}</li>
+                        <li><strong>Harvest End Date:</strong> {{ perennialplant.harvest_end_date|date:"m/d" }}</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-body text-center">
+                    <a href="{% url 'perennialplants:edit' perennialplant.pk %}" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-edit"></i> Edit Plant
+                    </a>
+                    <a href="{% url 'perennialplants:duplicate' perennialplant.pk %}" class="btn btn-secondary w-100 mb-2">
+                        <i class="fas fa-copy"></i> Duplicate Plant
+                    </a>
+                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#deletePerennialPlantModal">
+                        <i class="fas fa-trash"></i> Delete Plant
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deletePerennialPlantModal" tabindex="-1" aria-labelledby="deletePerennialPlantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deletePerennialPlantModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong>{{ perennialplant.name }}</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'perennialplants:delete' perennialplant.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

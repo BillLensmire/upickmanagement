@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plant_type.name }} - Plant Type Detail{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'cpoi:plant_type_list' %}">Plant Types</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ plant_type.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-seedling me-2"></i>{{ plant_type.name }}</h1>
+        <div>
+            <a href="{% url 'cpoi:plant_type_edit' plant_type.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            <a href="{% url 'cpoi:plant_type_delete' plant_type.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Delete
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Plant Type Information</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Category:</strong> <a href="{% url 'cpoi:category_detail' plant_type.category.pk %}">{{ plant_type.category.name }}</a></p>
+            <p><strong>Type:</strong> 
+                <span class="badge bg-{% if plant_type.is_annual %}primary{% else %}secondary{% endif %}">
+                    {% if plant_type.is_annual %}Annual{% else %}Perennial{% endif %}
+                </span>
+            </p>
+            
+            {% if plant_type.description %}
+            <hr class="my-3">
+            <h6 class="text-muted mb-2">Description</h6>
+            <p>{{ plant_type.description|linebreaks }}</p>
+            {% endif %}
+            
+            {% if plant_type.cpoi_notes %}
+            <hr class="my-3">
+            <h6 class="text-muted mb-2">CPOI Notes</h6>
+            <div class="alert alert-info">
+                {{ plant_type.cpoi_notes|linebreaks }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Critical Points of Influence ({{ critical_points.count }})</h5>
+            <a href="{% url 'cpoi:cpoi_add' %}" class="btn btn-light btn-sm">
+                <i class="fas fa-plus me-2"></i>Add CPOI
+            </a>
+        </div>
+        <div class="card-body">
+            {% if critical_points %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Critical Point</th>
+                            <th>Type</th>
+                            <th>Days Timing</th>
+                            <th>Month Timing</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cp in critical_points %}
+                        <tr>
+                            <td>{{ cp.order }}</td>
+                            <td><a href="{% url 'cpoi:cpoi_detail' cp.pk %}">{{ cp.name }}</a></td>
+                            <td>
+                                {% if cp.timing_type == 'CALENDAR' %}
+                                    <span class="badge bg-info">Calendar</span>
+                                {% else %}
+                                    <span class="badge bg-primary">Days</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if cp.timing_days_low is not None and cp.timing_days_high is not None %}
+                                    {{ cp.timing_days_low }}-{{ cp.timing_days_high }} days
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if cp.timing_month_start %}
+                                    {% if cp.timing_month_end %}
+                                        {% if cp.timing_month_start == cp.timing_month_end %}
+                                            {{ cp.get_timing_month_start_display }}
+                                        {% else %}
+                                            {{ cp.get_timing_month_start_display }} - {{ cp.get_timing_month_end_display }}
+                                        {% endif %}
+                                    {% else %}
+                                        {{ cp.get_timing_month_start_display }}
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'cpoi:cpoi_detail' cp.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted">No critical points defined for this plant type yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

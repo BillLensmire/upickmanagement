@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load custom_filters %}
+
+{% block title %}Custom Work Clients{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2>Custom Work Clients</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'accounts:client_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add New Client
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="q" class="form-control" placeholder="Search by name, address, or phone..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Clients</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only</option>
+                        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Clients List -->
+    {% if clients %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Work Type</th>
+                            <th>Phone</th>
+                            <th>Planned Start</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'accounts:client_detail' client.pk %}">{{ client.name }}</a>
+                            </td>
+                            <td>{{ client.get_work_type_display }}</td>
+                            <td>{{ client.phone|default:"-" }}</td>
+                            <td>{{ client.planned_start_date|date:"m/d/Y"|default:"-" }}</td>
+                            <td>
+                                {% if client.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'accounts:client_detail' client.pk %}" class="btn btn-sm btn-info" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'accounts:client_edit' client.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if client|google_maps_url %}
+                                <a href="{{ client|google_maps_url }}" target="_blank" class="btn btn-sm btn-success" title="View on Map">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> No clients found. <a href="{% url 'accounts:client_create' %}">Add your first client</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

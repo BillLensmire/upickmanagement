@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>{{ title }}</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'foliars:foliars_home' %}">Foliars</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_inventory_list' %}">Inventory</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12 col-md-8 col-lg-6 mx-auto">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Removal
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Are you sure you want to remove <strong>{{ object.foliar_drench_product.product_name }}</strong> from your inventory?
+                    </p>
+                    <dl class="row">
+                        <dt class="col-sm-4">Product:</dt>
+                        <dd class="col-sm-8">{{ object.foliar_drench_product.product_name }}</dd>
+                        
+                        <dt class="col-sm-4">Supplier:</dt>
+                        <dd class="col-sm-8">{{ object.foliar_drench_product.supplier.name }}</dd>
+                        
+                        <dt class="col-sm-4">Quantity:</dt>
+                        <dd class="col-sm-8">{{ object.quantity_on_hand|floatformat:2 }} {{ object.foliar_drench_product.product_unit }}</dd>
+                    </dl>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'foliars:foliar_drench_inventory_list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i> Remove from Inventory
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

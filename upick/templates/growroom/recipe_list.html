@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12"><h1>{{ title }}</h1></div>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end mb-3">
+        <form method="get" class="d-flex me-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="showInactiveCheckbox" name="show_inactive" value="true" {% if show_inactive %}checked{% endif %} onchange="this.form.submit()">
+                <label class="form-check-label" for="showInactiveCheckbox">Show Inactive</label>
+            </div>
+        </form>
+        <a href="{% url 'growroom:recipe_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Recipe
+        </a>
+    </div>
+
+    {% if recipes %}
+    <div class="row">
+        {% for recipe in recipes %}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100 {% if not recipe.is_active %}border-secondary{% endif %}">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <a href="{% url 'growroom:recipe_detail' recipe.pk %}">{{ recipe.name }}</a>
+                        {% if not recipe.is_active %}<span class="badge bg-secondary ms-2">Inactive</span>{% endif %}
+                    </h5>
+                    <div class="btn-group btn-group-sm">
+                        <a href="{% url 'growroom:recipe_update' recipe.pk %}" class="btn btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+                        <a href="{% url 'growroom:recipe_duplicate' recipe.pk %}" class="btn btn-outline-info" title="Duplicate"><i class="bi bi-files"></i></a>
+                        <a href="{% url 'growroom:recipe_delete' recipe.pk %}" class="btn btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recipe.description %}<p class="text-muted">{{ recipe.description|truncatewords:20 }}</p>{% endif %}
+                    <p><strong>Batch Size:</strong> {{ recipe.batch_volume }} {{ recipe.get_batch_unit_display }}</p>
+                    {% if recipe.items.all %}
+                    <h6>Ingredients:</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in recipe.items.all|slice:":5" %}
+                        <li><small>{{ item.ingredient.name }} - {{ item.quantity }} {{ item.get_quantity_unit_display }}</small></li>
+                        {% endfor %}
+                        {% if recipe.items.count > 5 %}<li><small class="text-muted">...and {{ recipe.items.count|add:"-5" }} more</small></li>{% endif %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>No recipes found. 
+        <a href="{% url 'growroom:recipe_create' %}" class="alert-link">Create your first recipe</a>.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

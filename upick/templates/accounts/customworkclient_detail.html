@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load custom_filters %}
+
+{% block title %}{{ client.name }} - Client Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>{{ client.name }}</h2>
+            <p class="text-muted">{{ client.get_work_type_display }}</p>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if client|google_maps_url %}
+            <a href="{{ client|google_maps_url }}" target="_blank" class="btn btn-success" title="View on Map">
+                <i class="fas fa-map-marker-alt"></i> Map
+            </a>
+            {% endif %}
+            <a href="{% url 'accounts:client_edit' client.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit Client
+            </a>
+            <a href="{% url 'accounts:client_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Client Information -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Client Information</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 40%;">Name:</th>
+                            <td>{{ client.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Phone:</th>
+                            <td>{{ client.phone|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ client.email|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Address:</th>
+                            <td>
+                                {% if client.street_address or client.city or client.state_province or client.postal_code %}
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            {% if client.street_address %}{{ client.street_address }}<br>{% endif %}
+                                            {% if client.city or client.state_province or client.postal_code %}
+                                                {{ client.city }}{% if client.city and client.state_province %}, {% endif %}{{ client.state_province }} {{ client.postal_code }}<br>
+                                            {% endif %}
+                                            {% if client.country %}{{ client.country }}{% endif %}
+                                        </div>
+                                        {% if client|google_maps_url %}
+                                        <a href="{{ client|google_maps_url }}" target="_blank" class="btn btn-sm btn-success ms-2" title="View on Map">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                {% if client.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Information -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Work Information</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 40%;">Work Type:</th>
+                            <td>{{ client.get_work_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Planned Start:</th>
+                            <td>{{ client.planned_start_date|date:"m/d/Y"|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Planned End:</th>
+                            <td>{{ client.planned_end_date|date:"m/d/Y"|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Description:</th>
+                            <td>{{ client.work_description|linebreaks|default:"-" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes -->
+    {% if client.notes %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Notes</h4>
+                </div>
+                <div class="card-body">
+                    {{ client.notes|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Work Log Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Work Log Summary</h4>
+                    <div>
+                        <span class="badge bg-primary me-2">Total Hours: {{ total_hours|floatformat:2 }}</span>
+                        <span class="badge bg-success">Total Cost: ${{ total_cost|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Work Logs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Work Logs</h4>
+                    <a href="{% url 'accounts:worklog_create_for_client' client.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Work Log
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if work_logs %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Work Performed</th>
+                                    <th>Hours</th>
+                                    <th>Cost</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in work_logs %}
+                                <tr>
+                                    <td>{{ log.work_date|date:"m/d/Y" }}</td>
+                                    <td>{{ log.work_performed|truncatewords:15 }}</td>
+                                    <td>{{ log.hours_worked|floatformat:2|default:"-" }}</td>
+                                    <td>${{ log.cost|floatformat:2|default:"0.00" }}</td>
+                                    <td>
+                                        <a href="{% url 'accounts:worklog_detail' log.pk %}" class="btn btn-sm btn-info" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'accounts:worklog_edit' log.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'accounts:worklog_delete' log.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No work logs yet. <a href="{% url 'accounts:worklog_create_for_client' client.pk %}">Add the first work log</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Button -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{% url 'accounts:client_delete' client.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete Client
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_product_list' %}">Foliar Products</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ foliar_product.product_name }}</li>
+                </ol>
+            </nav>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ title }}</h5>
+                    <div>
+                        <a href="{% url 'foliars:foliar_product_update' foliar_product.pk %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                        <a href="{% url 'foliars:foliar_product_delete' foliar_product.pk %}" class="btn btn-sm btn-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Basic Information</h6>
+                            <dl class="row">
+                                <dt class="col-sm-4">Product Name</dt>
+                                <dd class="col-sm-8">{{ foliar_product.product_name }}</dd>
+                                
+                                <dt class="col-sm-4">Supplier</dt>
+                                <dd class="col-sm-8">{{ foliar_product.supplier.name }}</dd>
+                                
+                                <dt class="col-sm-4">Size</dt>
+                                <dd class="col-sm-8">{{ foliar_product.product_size }} {{ foliar_product.get_product_unit_display }}</dd>
+                                
+                                <dt class="col-sm-4">Product Type</dt>
+                                <dd class="col-sm-8">{{ foliar_product.get_product_type_display }}</dd>
+                                
+                                <dt class="col-sm-4">Application Mode</dt>
+                                <dd class="col-sm-8">{{ foliar_product.get_application_mode_display }}</dd>
+                                
+                                <dt class="col-sm-4">Price</dt>
+                                <dd class="col-sm-8">${{ foliar_product.price }}</dd>
+                                
+                                <dt class="col-sm-4">Price per Unit</dt>
+                                <dd class="col-sm-8">${{ foliar_product.price_per_unit|floatformat:2 }}/{{ foliar_product.get_product_unit_display }}</dd>
+                            </dl>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Additional Information</h6>
+                            {% if foliar_product.url %}
+                            <dl class="row">
+                                <dt class="col-sm-4">Product URL</dt>
+                                <dd class="col-sm-8">
+                                    <a href="{{ foliar_product.url }}" target="_blank" rel="noopener noreferrer">
+                                        {{ foliar_product.url|truncatechars:40 }}
+                                        <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                    </a>
+                                </dd>
+                            </dl>
+                            {% endif %}
+                            
+                            {% if foliar_product.description %}
+                            <h6 class="text-muted mt-4">Description</h6>
+                            <div class="p-3 bg-light rounded">
+                                {{ foliar_product.description|linebreaks }}
+                            </div>
+                            {% endif %}
+                            
+                            {% if foliar_product.application_rate_notes %}
+                            <h6 class="text-muted mt-4">Application Rate Notes</h6>
+                            <div class="p-3 bg-light rounded">
+                                {{ foliar_product.application_rate_notes|linebreaks }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <a href="{% url 'foliars:foliar_product_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

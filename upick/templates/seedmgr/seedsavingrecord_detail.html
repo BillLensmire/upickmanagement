@@ -1,0 +1,564 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ seed_record.display_variety_name }} ({{ seed_record.harvest_year }}) - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-seedling me-2"></i>
+                    {{ seed_record.display_variety_name }} ({{ seed_record.harvest_year }})
+                </h2>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'seedmgr:list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to List
+                    </a>
+                    <a href="{% url 'seedmgr:edit' seed_record.pk %}" class="btn btn-primary">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    <a href="{% url 'seedmgr:qr_label' seed_record.pk %}" class="btn btn-info" target="_blank">
+                        <i class="fas fa-qrcode me-1"></i>Print Label
+                    </a>
+                    <a href="{% url 'seedmgr:delete' seed_record.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>Delete
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Main Information -->
+                <div class="col-lg-8">
+                    <!-- Basic Information Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Basic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Variety:</dt>
+                                        <dd class="col-sm-8">
+                                            {{ seed_record.variety.variety_name }}
+                                            {% if seed_record.variety_name_override %}
+                                                <br><small class="text-muted">Override: {{ seed_record.variety_name_override }}</small>
+                                            {% endif %}
+                                        </dd>
+                                        <dt class="col-sm-4">Common Name:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.common_name }}</dd>
+                                        <dt class="col-sm-4">Scientific Name:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.scientific_name|default:"Not specified" }}</dd>
+                                        <dt class="col-sm-4">Seed Type:</dt>
+                                        <dd class="col-sm-8">
+                                            <span class="badge bg-secondary">{{ seed_record.get_seed_type_display }}</span>
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Pollination:</dt>
+                                        <dd class="col-sm-8">
+                                            <span class="badge bg-info">{{ seed_record.get_pollination_type_display }}</span>
+                                        </dd>
+                                        <dt class="col-sm-4">Generation:</dt>
+                                        <dd class="col-sm-8">
+                                            Generation {{ seed_record.generation_number }}
+                                            {% if seed_record.parent_generation %}
+                                                <br><small class="text-muted">Parent: {{ seed_record.parent_generation.display_variety_name }}</small>
+                                            {% endif %}
+                                        </dd>
+                                        <dt class="col-sm-4">Age:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.age_in_years }} year{{ seed_record.age_in_years|pluralize }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Harvest Details Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Harvest Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Harvest Year:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.harvest_year }}</dd>
+                                        <dt class="col-sm-4">Harvest Date:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.harvest_date|default:"Not specified" }}</dd>
+                                        <dt class="col-sm-4">Location:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.harvest_location|default:"Not specified" }}</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-4">Seed Count:</dt>
+                                        <dd class="col-sm-8">{{ seed_record.estimated_seed_count|default:"Not counted" }}</dd>
+                                        <dt class="col-sm-4">Weight:</dt>
+                                        <dd class="col-sm-8">
+                                            {% if seed_record.weight_grams %}
+                                                {{ seed_record.weight_grams }}g
+                                            {% else %}
+                                                Not weighed
+                                            {% endif %}
+                                        </dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            
+                            {% if seed_record.seed_source %}
+                            <div class="mt-3">
+                                <strong>Seed Source:</strong>
+                                <p class="mb-0">{{ seed_record.seed_source }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Plant Performance Card -->
+                    {% if seed_record.plant_performance_notes or seed_record.selection_criteria or seed_record.fruit_history %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Plant Performance & Selection</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if seed_record.plant_performance_notes %}
+                            <div class="mb-3">
+                                <strong>Performance Notes:</strong>
+                                <p>{{ seed_record.plant_performance_notes|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if seed_record.selection_criteria %}
+                            <div class="mb-3">
+                                <strong>Selection Criteria:</strong>
+                                <p>{{ seed_record.selection_criteria|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if seed_record.fruit_history %}
+                            <div class="mb-0">
+                                <strong>Fruit History:</strong>
+                                <p>{{ seed_record.fruit_history|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Storage Information Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-archive me-2"></i>Storage Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">Processing Date:</dt>
+                                        <dd class="col-sm-7">{{ seed_record.processing_date|default:"Not specified" }}</dd>
+                                        <dt class="col-sm-5">Storage Location:</dt>
+                                        <dd class="col-sm-7">{{ seed_record.storage_location|default:"Not specified" }}</dd>
+                                        <dt class="col-sm-5">Storage Condition:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if seed_record.storage_condition == 'EXCELLENT' %}
+                                                <span class="badge bg-success">{{ seed_record.get_storage_condition_display }}</span>
+                                            {% elif seed_record.storage_condition == 'GOOD' %}
+                                                <span class="badge bg-primary">{{ seed_record.get_storage_condition_display }}</span>
+                                            {% elif seed_record.storage_condition == 'FAIR' %}
+                                                <span class="badge bg-warning">{{ seed_record.get_storage_condition_display }}</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ seed_record.get_storage_condition_display }}</span>
+                                            {% endif %}
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    {% if seed_record.processing_method %}
+                                    <div class="mb-3">
+                                        <strong>Processing Method:</strong>
+                                        <p class="mb-0">{{ seed_record.processing_method|linebreaks }}</p>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if seed_record.storage_method %}
+                                    <div class="mb-0">
+                                        <strong>Storage Method:</strong>
+                                        <p class="mb-0">{{ seed_record.storage_method|linebreaks }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cross-Pollination Notes -->
+                    {% if seed_record.isolation_method or seed_record.potential_crosses %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-dna me-2"></i>Cross-Pollination Notes</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if seed_record.isolation_method %}
+                            <div class="mb-3">
+                                <strong>Isolation Method:</strong>
+                                <p>{{ seed_record.isolation_method|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                            
+                            {% if seed_record.potential_crosses %}
+                            <div class="mb-0">
+                                <strong>Potential Crosses:</strong>
+                                <p>{{ seed_record.potential_crosses|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- General Notes -->
+                    {% if seed_record.general_notes %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-sticky-note me-2"></i>General Notes</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ seed_record.general_notes|linebreaks }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-lg-4">
+                    <!-- Viability Status Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-vial me-2"></i>Viability Status</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            {% if seed_record.viability_status == 'EXCELLENT' %}
+                                <div class="text-success">
+                                    <i class="fas fa-check-circle fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% elif seed_record.viability_status == 'GOOD' %}
+                                <div class="text-primary">
+                                    <i class="fas fa-thumbs-up fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% elif seed_record.viability_status == 'FAIR' %}
+                                <div class="text-warning">
+                                    <i class="fas fa-exclamation-triangle fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% elif seed_record.viability_status == 'POOR' %}
+                                <div class="text-danger">
+                                    <i class="fas fa-times-circle fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% elif seed_record.viability_status == 'FAILED' %}
+                                <div class="text-dark">
+                                    <i class="fas fa-skull fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% else %}
+                                <div class="text-muted">
+                                    <i class="fas fa-question-circle fa-3x mb-2"></i>
+                                    <h4>{{ seed_record.get_viability_status_display }}</h4>
+                                </div>
+                            {% endif %}
+                            
+                            {% if seed_record.last_viability_percentage %}
+                                <p class="mb-2">Last Test: {{ seed_record.last_viability_percentage }}%</p>
+                            {% endif %}
+                            
+                            {% if seed_record.last_viability_test_date %}
+                                <p class="mb-3"><small class="text-muted">Tested: {{ seed_record.last_viability_test_date }}</small></p>
+                            {% endif %}
+                            
+                            {% if seed_record.needs_viability_test %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                    Needs viability test
+                                </div>
+                            {% endif %}
+                            
+                            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#viabilityTestModal">
+                                <i class="fas fa-plus me-1"></i>Add Test
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-qrcode me-2"></i>QR Code</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <img src="data:image/png;base64,{{ qr_code_image }}" alt="QR Code" class="img-fluid mb-3" style="max-width: 200px;">
+                            <p class="small text-muted mb-3">Scan to view this record</p>
+                            <a href="{% url 'seedmgr:qr_label' seed_record.pk %}" class="btn btn-info btn-sm" target="_blank">
+                                <i class="fas fa-print me-1"></i>Print Label
+                            </a>
+                            {% if seed_record.label_printed %}
+                                <p class="small text-muted mt-2">
+                                    Label printed: {{ seed_record.label_printed_date }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Images Card -->
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-images me-2"></i>Images ({{ seed_record.images.count }})</h5>
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#imageUploadModal">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            {% if seed_record.images.exists %}
+                                <div class="row">
+                                    {% for image in seed_record.images.all %}
+                                    <div class="col-6 mb-3">
+                                        <div class="position-relative">
+                                            <div class="image-container" style="cursor: pointer; position: relative; height: 100px; overflow: hidden;" onclick="viewImage('{{ image.image.url }}', '{{ image.caption|default:"Image" }}')">
+                                                <img src="{{ image.image.url }}" alt="{{ image.caption }}" class="img-fluid rounded" style="width: 100%; height: 100%; object-fit: cover;">
+                                                <div class="image-overlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-search-plus text-white" style="font-size: 1.5rem;"></i>
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" onclick="deleteImage({{ image.pk }})">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">{{ image.get_image_type_display }}</small>
+                                        {% if image.caption %}
+                                            <br><small>{{ image.caption }}</small>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted text-center">No images uploaded yet</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Viability Tests Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-flask me-2"></i>Viability Tests ({{ seed_record.viability_tests.count }})</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if seed_record.viability_tests.exists %}
+                                {% for test in seed_record.viability_tests.all %}
+                                <div class="border-bottom pb-2 mb-2">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <strong>{{ test.germination_percentage }}%</strong>
+                                            <small class="text-muted d-block">{{ test.test_date }}</small>
+                                            <small class="text-muted">{{ test.seeds_tested }} seeds tested</small>
+                                        </div>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteTest({{ test.pk }})">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                    {% if test.notes %}
+                                        <p class="small mb-0 mt-1">{{ test.notes }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted text-center">No viability tests recorded</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Upload Modal -->
+<div class="modal fade" id="imageUploadModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="imageUploadForm" method="post" enctype="multipart/form-data" action="{% url 'seedmgr:add_image' seed_record.pk %}">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    {% crispy image_form %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Viability Test Modal -->
+<div class="modal fade" id="viabilityTestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Viability Test</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="viabilityTestForm" method="post" action="{% url 'seedmgr:add_test' seed_record.pk %}">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    {% crispy viability_form %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image View Modal -->
+<div class="modal fade" id="imageViewModal" tabindex="-1" aria-labelledby="imageModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalTitle">Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <img id="modalImage" src="" class="img-fluid" alt="Full size image">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.image-container:hover .image-overlay {
+    opacity: 1 !important;
+}
+
+.image-container img {
+    transition: transform 0.3s;
+}
+
+.image-container:hover img {
+    transform: scale(1.05);
+}
+
+#modalImage {
+    max-height: 80vh;
+}
+</style>
+<script>
+function deleteImage(imageId) {
+    if (confirm('Are you sure you want to delete this image?')) {
+        fetch(`/seedmgr/images/${imageId}/delete/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting image');
+            }
+        });
+    }
+}
+
+function deleteTest(testId) {
+    if (confirm('Are you sure you want to delete this test?')) {
+        fetch(`/seedmgr/tests/${testId}/delete/`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting test');
+            }
+        });
+    }
+}
+
+// Handle form submissions via AJAX
+document.getElementById('imageUploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error uploading image');
+        }
+    });
+});
+
+// Function to view image in modal - simplified version without cursor handling
+function viewImage(imageUrl, caption) {
+    // Set image source and title
+    document.getElementById('modalImage').src = imageUrl;
+    document.getElementById('imageModalTitle').textContent = caption;
+    
+    // Show modal
+    const imageModal = new bootstrap.Modal(document.getElementById('imageViewModal'));
+    imageModal.show();
+    
+    // Add keyboard event listener to close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            imageModal.hide();
+        }
+    }, { once: true });
+}
+
+document.getElementById('viabilityTestForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error saving test');
+        }
+    });
+});
+</script>
+{% endblock %}

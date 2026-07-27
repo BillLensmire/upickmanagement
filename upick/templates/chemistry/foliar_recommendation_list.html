@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Foliar Recommendations - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active">Foliar Recommendations</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="fas fa-spray-can me-2"></i>Foliar Application Recommendations</h1>
+            <p class="lead">Standard PPM ranges for foliar mineral applications</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:foliar_recommendation_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-1"></i>Add Recommendation
+            </a>
+        </div>
+    </div>
+
+    {% if recommendations %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Element</th>
+                                <th>Mineral</th>
+                                <th>Min PPM</th>
+                                <th>Max PPM</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rec in recommendations %}
+                                <tr>
+                                    <td><strong>{{ rec.element_symbol }}</strong></td>
+                                    <td>{{ rec.mineral.name }}</td>
+                                    <td>{{ rec.min_ppm|floatformat:0 }}</td>
+                                    <td>{{ rec.max_ppm|floatformat:0 }}</td>
+                                    <td>
+                                        <small>{{ rec.notes|truncatewords:15 }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'chemistry:foliar_recommendation_update' rec.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:foliar_recommendation_delete' rec.pk %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to deactivate this recommendation?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-spray-can fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No foliar recommendations yet</p>
+                <a href="{% url 'chemistry:foliar_recommendation_create' %}" class="btn btn-success">
+                    <i class="fas fa-plus me-1"></i>Add First Recommendation
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Foliar Applications</h5>
+        </div>
+        <div class="card-body">
+            <p>These recommendations represent standard foliar application rates based on research and best practices. The calculator will use these values to provide dilution guidance for your chelated mineral solutions.</p>
+            <ul>
+                <li><strong>Calcium (Ca):</strong> 800-1,200 ppm - Critical during fruit set; requires boron for mobility</li>
+                <li><strong>Magnesium (Mg):</strong> 400-600 ppm - Often over-applied; balance with Ca is key</li>
+                <li><strong>Iron (Fe):</strong> 50-100 ppm - High risk of phytotoxicity; keep ppm low and chelate well</li>
+                <li><strong>Manganese (Mn):</strong> 40-80 ppm - Vital for photosynthesis (water splitting)</li>
+                <li><strong>Copper (Cu):</strong> 15-30 ppm - Powerful fungicide effect; very easy to burn leaves if >50</li>
+                <li><strong>Cobalt (Co):</strong> 1-5 ppm - Required in "micro-doses" for B12 and nitrogen fixation</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

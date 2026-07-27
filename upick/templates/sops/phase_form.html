@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Phase - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sops:sgop_list' %}">Growing Procedures</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sops:sgop_detail' sgop.pk %}">{{ sgop.title|truncatechars:20 }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Phase</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Phase for {{ sgop.title }}</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                {{ form.name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.order|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.phase_type|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.days_from_start_low|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.days_from_start_high|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.calendar_month_start|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.calendar_month_end|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.cpoi_stage|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.growth_phase|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.key_actions|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.mineral_focus|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;" align="right">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Create{% endif %} Phase
+                            </button>
+                            <a href="{% url 'sops:sgop_detail' sgop.pk %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

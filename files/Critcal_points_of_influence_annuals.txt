@@ -1,0 +1,266 @@
+# Critical Points of Influence & Essential Minerals by Crop
+## Based on John Kempf's Teaching
+
+### Core Principle
+John Kempf teaches that plants cycle between vegetative (expansive) and reproductive (concentrated) energy throughout their growth. Critical points of influence are the transitions between these energy states where proper nutrition makes the biggest difference in yield, quality, and disease resistance.
+
+### Key Mineral Categories by Growth Phase
+
+**Vegetative Growth Minerals:**
+- Nitrate, Calcium, Potassium, Chloride
+
+**Reproductive Growth Minerals:**
+- Manganese, Phosphorus, Ammonium
+- Trace minerals (Zinc, Manganese, Boron) at 80-100x higher concentrations than leaf tissue
+
+---
+
+## FLOWERING/FRUITING CROPS
+
+### **SUNFLOWER**
+
+| Critical Point of Influence | Timing (Days from Planting) | Critical Minerals | Purpose |
+|------------------------------|----------------------------|-------------------|----------|
+| Germination & Early Seedling | 0-14 days | Mn, Zn, Cu, Co, Fe, Mg | Rapid germination, vigorous root system establishment |
+| Vegetative Growth | 14-45 days | Mg, Fe, Mn, N, P | Complete photosynthesis (Level 1), building crop frame with Ca, K |
+| Protein Synthesis | 20-50 days | Mg, S, Mo, B, Zn, Cu, Co, Ni | Complete protein synthesis (Level 2), pest resistance |
+| Bud Initiation | 40-50 days | Zn, Mn, B, P, Ammonium, Co | Transition to reproductive mode, bud formation |
+| Flowering/Pollination | 50-80 days | Zn, Mn, B, Ca, trace minerals | Support hormonal shift during pollination |
+| Cell Division (Seed Set) | 55-85 days | **Ca (primary)**, B, Mn | Seed embryo formation, cell membrane development |
+| Fruit Fill | 65-95 days | K, P, Mg, S | Energy expansion, seed filling |
+
+### **ZINNIA**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination & Seedling | 0-14 days | Mn, Zn, Cu, Co, Fe | Root establishment |
+| Vegetative Growth | 14-40 days | Mg, Fe, Mn, N, P, Ca | Photosynthesis, frame building |
+| Protein Synthesis | 20-45 days | Mg, S, Mo, B, Zn, Cu | Pest resistance |
+| Bud Initiation | 35-50 days | Zn, Mn, B, P, Ammonium | Flower bud formation |
+| Flowering | 50-70 days | Zn, Mn, B, Ca | Pollination support |
+| Seed Development | 55-75 days | **Ca**, B, Mn | Cell division in seeds |
+
+### **CORN (Popcorn)**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Seed Treatment | Pre-planting | Mn, Zn, Cu, Co, Fe | Seeds with abundant trace minerals germinate much more quickly |
+| Germination & Emergence | 0-10 days | Mn, Zn, Cu, Co, Fe | Rapid root colonization, disease resistance |
+| Vegetative Growth | 10-40 days | Mg, Fe, Mn, N, P, Ca, K | Photosynthesis, stalk development |
+| Protein Synthesis | 15-50 days | Mg, S, Mo, B, Zn, Cu, Ni | Complete proteins, corn borer resistance |
+| Bud Initiation (Ear Formation) | 30-50 days | Zn, Mn, B, P, Ammonium, Co | Determines number of kernel rows |
+| Tassel/Silk Emergence | 50-80 days | **Zn, Mn, B, Ca**, trace minerals | Critical 5-7 day pollination window |
+| Pollination Success | 55-85 days | **Ca (peak)**, B, Mn, Zn | Kernel set determination |
+| Kernel Fill | 60-100 days | K, P, Mg, N | Grain filling, test weight |
+
+### **CUCUMBER**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination & Transplant | 0-14 days | Mn, Zn, Cu, Co, Fe | Root establishment |
+| Vegetative Growth | 14-35 days | Mg, Fe, Mn, N, P, Ca | Vine development, photosynthesis |
+| Protein Synthesis | 20-40 days | Mg, S, Mo, B, Zn, Cu | Disease resistance (downy mildew, powdery mildew) |
+| Bud Initiation | 30-40 days | Zn, Mn, B, P, Ammonium, Co | Can have 1-3 female buds per node depending on nutrition |
+| Flowering | 40-55 days | **Zn, Mn, B, Ca** | Male then female flowers |
+| Pollination & Fruit Set | 45-60 days | **Ca (critical)**, B, Mn | Cell division in fruit embryo |
+| Fruit Fill | 50-70 days | K, P, Mg | Fruit expansion |
+
+### **BELL PEPPER**
+
+| Critical Point of Influence | Timing (from transplant) | Critical Minerals | Purpose |
+|------------------------------|--------------------------|-------------------|----------|
+| Transplant Establishment | 0-14 days | Mn, Zn, Cu, Co, Fe, P | Root recovery, early growth |
+| Vegetative Growth | 14-35 days | Mg, Fe, Mn, N, P, Ca, K | Frame building, photosynthesis |
+| Protein Synthesis | 20-42 days | Mg, S, Mo, B, Zn, Cu | Pest resistance (aphids, thrips) |
+| Bud Initiation | 30-42 days | Zn, Mn, B, P, Ammonium | First flower buds |
+| Flowering | 42-56 days | **Zn, Mn, B, Ca** | Blossom support |
+| Fruit Set & Cell Division | 50-65 days | **Ca (peak)**, B, Mn | Prevents blossom end rot |
+| Fruit Fill | 60-90 days | K, P, Mg | Size and wall thickness |
+
+### **SUMMER SQUASH (Zucchini)**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination & Emergence | 0-10 days | Mn, Zn, Cu, Co, Fe | Fast germination |
+| Vegetative Growth | 10-30 days | Mg, Fe, Mn, N, P, Ca | Vine establishment |
+| Protein Synthesis | 15-35 days | Mg, S, Mo, B, Zn, Cu | Powdery mildew resistance |
+| Bud Initiation | 25-35 days | Zn, Mn, B, P, Ammonium, Co | Male flowers first, female 7-14 days later |
+| Flowering & Pollination | 35-50 days | **Zn, Mn, B, Ca** | Flower quality |
+| Fruit Set & Cell Division | 40-55 days | **Ca (critical)**, B, Mn | Fruit embryo formation |
+| Continuous Fruit Fill | 45-90 days | K, P, Mg | Multiple fruit harvests |
+
+### **WINTER SQUASH**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination & Emergence | 0-10 days | Mn, Zn, Cu, Co, Fe | Root establishment |
+| Vegetative Growth | 10-40 days | Mg, Fe, Mn, N, P, Ca, K | Large vine system |
+| Protein Synthesis | 20-50 days | Mg, S, Mo, B, Zn, Cu | Fungal disease resistance |
+| Bud Initiation | 35-50 days | Zn, Mn, B, P, Ammonium | Flower bud formation |
+| Flowering & Pollination | 50-70 days | **Zn, Mn, B, Ca** | Pollination window |
+| Fruit Set & Cell Division | 55-75 days | **Ca (critical)**, B, Mn | Determines final fruit size potential |
+| Fruit Fill | 65-110 days | K, P, Mg, S | Long fruit development, storage quality |
+| Pre-Harvest Maturity | 100-120 days | B, K | Sugar transport, storage quality |
+
+### **TOMATO**
+
+| Critical Point of Influence | Timing (from transplant) | Critical Minerals | Purpose |
+|------------------------------|--------------------------|-------------------|----------|
+| Transplant Shock Recovery | 0-14 days | Mn, Zn, Cu, Co, Fe, P | Root re-establishment |
+| Vegetative Frame Building | 14-35 days | Mg, Fe, Mn, N, P, Ca, K | Calcium is the control switch on auxin production |
+| Protein Synthesis | 20-42 days | Mg, S, Mo, B, Zn, Cu, Ni | Hornworm resistance |
+| Bud Initiation | 35-42 days | Zn, Mn, B, P, Ammonium, Co | Can have 2-10 tomatoes per cluster based on nutrition |
+| First Flowering | 42-56 days | **Zn, Mn, B, Ca** | First flower cluster |
+| Fruit Set & Cell Division | 50-65 days | **Ca (peak critical)**, B, Mn | Prevents blossom end rot, determines fruit size |
+| Fruit Fill (1st cluster) | 60-85 days | K, P, Mg | Fruit expansion |
+| Continuous Fruit Development | 50-120 days | Maintain Ca, B, Mn at each flush | Multiple flushes of flowers/fruit |
+
+---
+
+## ROOT CROPS
+
+### **BEET**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination | 0-10 days | Mn, Zn, Cu, Co, Fe | Rapid emergence |
+| Early Leaf Development | 10-20 days | Mg, Fe, Mn, N, P | Photosynthesis establishment |
+| Root Initiation | 15-25 days | **Ca**, B, P, Co | Root cell division begins |
+| Active Root Expansion | 25-40 days | **Ca (peak)**, B, Mn, K | Cell wall structure, prevents internal breakdown |
+| Root Bulking | 35-55 days | K, P, Mg, Ca | Size development |
+| Storage Quality Development | 45-60 days | **Ca**, B, S | Storage quality, prevents rot |
+
+### **CARROT**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Germination (slow) | 0-14 days | Mn, Zn, Cu, Co, Fe | Emergence support |
+| Early Foliage | 14-25 days | Mg, Fe, Mn, N, P | Photosynthesis |
+| Taproot Initiation | 20-30 days | **Ca**, B, P | Root cell differentiation |
+| Active Root Elongation | 30-50 days | **Ca (critical)**, B, Mn | Cell wall integrity during taproot formation |
+| Root Bulking | 45-70 days | K, P, Mg, Ca | Diameter increase |
+| Storage Quality | 60-90 days | **Ca**, B | Prevents cracking, improves shelf life |
+
+### **ONION (from sets/transplants)**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Establishment | 0-14 days | Mn, Zn, Cu, Fe, P | Root establishment |
+| Vegetative Growth | 14-50 days | Mg, Fe, Mn, N, P, Ca | Leaf development (more leaves = larger bulbs) |
+| Protein Synthesis | 20-60 days | Mg, S, Mo, B, Zn, Cu | Thrips resistance |
+| Bulb Initiation | 50-60 days | P, Ammonium, Zn, Mn, B | Triggered by day length |
+| Bulb Enlargement | 60-90 days | **Ca (peak)**, B, K, S | Cell division in bulb, storage quality |
+| Bulb Maturity | 85-110 days | K, S, B | Skin formation, storage quality |
+
+### **GARLIC**
+
+| Critical Point of Influence | Timing (Spring, after fall planting) | Critical Minerals | Purpose |
+|------------------------------|---------------------------------------|-------------------|----------|
+| Spring Green-Up | 0-30 days | Mg, Fe, Mn, N, P | Photosynthesis, foliage |
+| Vegetative Growth | 30-60 days | Mg, Fe, Mn, N, P, Ca | Leaf development (more leaves = larger bulbs) |
+| Scape Formation (hardneck) | 60-80 days | Zn, Mn, B, P | Flower stalk |
+| Bulb Differentiation | 80-100 days | **Ca**, B, P, Ammonium | Clove formation |
+| Bulb Sizing | 90-120 days | **Ca (critical)**, B, K, S | Clove size, storage quality |
+| Maturity | 110-130 days | K, S, B | Wrapper formation, curing |
+
+### **POTATO**
+
+| Critical Point of Influence | Timing | Critical Minerals | Purpose |
+|------------------------------|--------|-------------------|----------|
+| Seed Piece/Sprout | 0-14 days | Mn, Zn, Cu, Co, Fe | Rapid sprouting, disease resistance |
+| Vegetative Growth | 14-35 days | Mg, Fe, Mn, N, P, Ca | Foliage development |
+| Protein Synthesis | 20-45 days | Mg, S, Mo, B, Zn, Cu | Early/late blight resistance |
+| Stolon Formation | 25-35 days | P, Ammonium, Co, B | Underground stem formation |
+| Tuber Initiation | 35-50 days | **Ca**, B, P, Zn, Mn | Determines tuber number |
+| Tuber Bulking | 50-90 days | **Ca (critical)**, B, K, P | Cell membrane calcium prevents sugar accumulation and black spots |
+| Skin Set | 80-100 days | Ca, B, K | Storage quality, prevents bruising |
+
+### **SWEET POTATO**
+
+| Critical Point of Influence | Timing (from slip planting) | Critical Minerals | Purpose |
+|------------------------------|-----------------------------|-------------------|----------|
+| Slip Establishment | 0-14 days | Mn, Zn, Cu, Co, Fe, P | Root establishment |
+| Vine Development | 14-50 days | Mg, Fe, Mn, N, P, Ca | Photosynthesis, vine growth |
+| Protein Synthesis | 20-60 days | Mg, S, Mo, B, Zn, Cu | Disease resistance |
+| Root Initiation | 40-60 days | **Ca**, B, P, Co | Storage root differentiation |
+| Active Root Bulking | 60-90 days | **Ca (peak)**, B, K, P | Cell expansion, prevents internal breakdown |
+| Root Sizing | 80-120 days | K, P, Mg, Ca | Size development, starch accumulation |
+| Curing (post-harvest) | After harvest | Ca, S in plant | Affects storage quality |
+
+### **BRUSSELS SPROUTS**
+
+| Critical Point of Influence | Timing (from transplant) | Critical Minerals | Purpose |
+|------------------------------|--------------------------|-------------------|----------|
+| Transplant Establishment | 0-14 days | Mn, Zn, Cu, Co, Fe, P | Root recovery |
+| Vegetative Growth | 14-50 days | Mg, Fe, Mn, N, P, Ca, K | Stalk and leaf development |
+| Protein Synthesis | 20-70 days | Mg, S, Mo, B, Zn, Cu | Cabbage looper, aphid resistance |
+| Sprout Initiation | 50-80 days | **Ca**, B, P, Zn, Mn | Axillary bud formation along stem |
+| Sprout Development | 80-120 days | **Ca (critical)**, B, K | Tight, compact sprouts, quality |
+| Cold Hardening | 100-140 days | Ca, K, S | Improves flavor, cold tolerance |
+
+### **CELERIAC (Celery Root)**
+
+| Critical Point of Influence | Timing (from transplant) | Critical Minerals | Purpose |
+|------------------------------|--------------------------|-------------------|----------|
+| Transplant Establishment | 0-14 days | Mn, Zn, Cu, Co, Fe, P | Root recovery (slow) |
+| Vegetative Growth | 14-50 days | Mg, Fe, Mn, N, P, Ca | Foliage for photosynthesis |
+| Protein Synthesis | 20-70 days | Mg, S, Mo, B, Zn, Cu | Pest resistance |
+| Root Base Initiation | 40-60 days | **Ca**, B, P | Swollen hypocotyl formation |
+| Root Bulking | 60-100 days | **Ca (peak)**, B, K, P | Size development, prevents hollowing |
+| Storage Quality | 90-120 days | Ca, B, S | Shelf life, prevents internal breakdown |
+
+---
+
+## UNIVERSAL PRINCIPLES FROM JOHN KEMPF
+
+### The Four Levels of Plant Health (Mineral Requirements)
+
+**Level 1 - Complete Photosynthesis:**
+- Magnesium, Iron, Manganese, Nitrogen, Phosphorus
+- Resistance to: soil-borne fungal pathogens (fusarium, verticillium, pythium, rhizoctonia)
+
+**Level 2 - Complete Protein Synthesis:**
+- Magnesium, Sulfur, Molybdenum, Boron
+- Plus: Zinc, Copper, Cobalt, Nickel for enzymes
+- Resistance to: sucking and larval insects (aphids, whiteflies, thrips, hornworms, loopers)
+
+**Level 3 - Increased Lipid Synthesis:**
+- All Level 1 & 2 minerals plus microbial-produced complex compounds
+- Resistance to: airborne fungal pathogens (powdery mildew, downy mildew, late blight)
+- Resistance to: chewing insects (beetles, stink bugs)
+
+**Level 4 - Secondary Metabolite Synthesis:**
+- Complete mineral nutrition plus fully functional soil microbiome
+- Resistance to: nematodes, advanced immunity
+
+### Critical Application Timing Rules
+
+1. **Seed Treatment:** Apply Mn, Zn, Cu, Co, Fe at 25-100 oz per ton of seed
+
+2. **Before Bud Initiation:** Apply trace minerals (Zn, Mn, B, Co) 7-14 days before expected bud formation
+
+3. **At Flowering/Pollination:** Peak availability of Ca, Zn, Mn, B during the critical 5-7 day hormonal shift window
+
+4. **Cell Division Window:** Calcium must peak during cell division, which occurs in the 2-3 weeks immediately after pollination
+
+5. **Fruit Fill:** Shift to higher Potassium after cell division is complete
+
+6. **Pre-Harvest (fruits):** Boron application 2-3 weeks before harvest speeds maturity and sugar transport
+
+### Key Synergies & Antagonisms
+
+**Critical Synergies:**
+- Boron improves calcium absorption and movement to fruit
+- Cobalt positively impacts root tip growth and cytokinin production
+- Manganese is cofactor for sucrose-phosphate synthase enzyme
+
+**Critical Antagonisms:**
+- High potassium during cell division interferes with calcium uptake - DO NOT apply K during fruit set
+- Excessive nitrate drives vegetative (auxin) growth - balance with calcium for reproductive success
+
+### Application Methods Priority
+
+1. **Seed treatments** - Highest ROI for direct-seeded crops
+2. **Foliar applications** - Fastest uptake at critical points
+3. **Soil applications** - Must be timed 30-45 days before peak demand for calcium sources like gypsum
+4. **Through irrigation** - Continuous but lower concentration delivery

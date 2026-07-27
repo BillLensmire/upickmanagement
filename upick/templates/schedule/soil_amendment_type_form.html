@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if amendment_type %}Edit{% else %}Add{% endif %} Soil Amendment Type - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if amendment_type %}Edit{% else %}Add{% endif %} Soil Amendment Type</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-3">
+                <a href="{% url 'schedule:soil_amendment_type_list' %}">Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

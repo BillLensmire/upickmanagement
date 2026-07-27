@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Duplicate Produce Plan{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Duplicate Plan</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">Duplicate Produce Plan</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                You are creating a duplicate of <strong>{{ original_plan.name }}</strong>. This will also duplicate all associated planting schedules. You can modify the plan details below before saving.
+            </div>
+
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">Plan Name</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.name.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.year.id_for_label }}" class="form-label">Year</label>
+                    {{ form.year }}
+                    {% if form.year.errors %}
+                    <div class="invalid-feedback d-block">
+                        {% for error in form.year.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.overall_start_date.id_for_label }}" class="form-label">Start Date</label>
+                        {{ form.overall_start_date }}
+                        {% if form.overall_start_date.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.overall_start_date.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.overall_end_date.id_for_label }}" class="form-label">End Date</label>
+                        {{ form.overall_end_date }}
+                        {% if form.overall_end_date.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.overall_end_date.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.spring_frost_date.id_for_label }}" class="form-label">Last Spring Frost Date</label>
+                        {{ form.spring_frost_date }}
+                        {% if form.spring_frost_date.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.spring_frost_date.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="{{ form.fall_frost_date.id_for_label }}" class="form-label">First Fall Frost Date</label>
+                        {{ form.fall_frost_date }}
+                        {% if form.fall_frost_date.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.fall_frost_date.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'produceplanner:overview_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Create Duplicate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize datepickers with guard, fallback to native if plugin missing
+    const $start = $('#id_overall_start_date');
+    const $end = $('#id_overall_end_date');
+    const $springFrost = $('#id_spring_frost_date');
+    const $fallFrost = $('#id_fall_frost_date');
+    const initOpts = { format: 'mm/dd/yyyy', autoclose: true, todayHighlight: true, clearBtn: true, assumeNearbyYear: true };
+
+    if (window.jQuery && $.fn && $.fn.datepicker) {
+        // Ensure inputs are text for bootstrap-datepicker
+        $start.attr('type', 'text');
+        $end.attr('type', 'text');
+        $springFrost.attr('type', 'text');
+        $fallFrost.attr('type', 'text');
+
+        // Convert ISO dates to US format if present
+        function isoToUs(iso) {
+            const parts = iso.split('-');
+            return `${parts[1]}/${parts[2]}/${parts[0]}`;
+        }
+        const startVal = $start.val();
+        const endVal = $end.val();
+        const springFrostVal = $springFrost.val();
+        const fallFrostVal = $fallFrost.val();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(startVal)) { $start.val(isoToUs(startVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(endVal)) { $end.val(isoToUs(endVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(springFrostVal)) { $springFrost.val(isoToUs(springFrostVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(fallFrostVal)) { $fallFrost.val(isoToUs(fallFrostVal)); }
+
+        $('.datepicker').datepicker(initOpts);
+        // Ensure end date is after start date
+        $start.on('changeDate', function(e) {
+            // Write back normalized 4-digit year
+            if (e && typeof e.format === 'function') { $(this).val(e.format('mm/dd/yyyy')); }
+            $end.datepicker('setStartDate', e.date);
+        });
+        $end.on('changeDate', function(e) {
+            if (e && typeof e.format === 'function') { $(this).val(e.format('mm/dd/yyyy')); }
+            $start.datepicker('setEndDate', e.date);
+        });
+        // Make sure picker opens on focus
+        $start.on('focus', function(){ $(this).datepicker('show'); });
+        $end.on('focus', function(){ $(this).datepicker('show'); });
+        $springFrost.on('focus', function(){ $(this).datepicker('show'); });
+        $fallFrost.on('focus', function(){ $(this).datepicker('show'); });
+
+        // Handle manual typing: add current year if user enters mm/dd without year
+        function ensureFullYear($el){
+            const v = $el.val().trim();
+            if (!v) return;
+            const mmdd = /^(\d{1,2})\/(\d{1,2})$/;
+            const mmddyy = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/;
+            const mmddyyyy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+            if (mmdd.test(v)) {
+                const m = mmdd.exec(v);
+                const now = new Date();
+                const y = now.getFullYear();
+                v = `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            } else if (mmddyy.test(v)) {
+                const m = mmddyy.exec(v);
+                let yy = parseInt(m[3], 10);
+                // Assume 2000s for 00-49, 1900s for 50-99
+                const y = yy <= 49 ? 2000 + yy : 1900 + yy;
+                v = `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            } else if (mmddyyyy.test(v)) {
+                // already fine
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                // ISO format
+                const parts = v.split('-');
+                v = `${parts[1]}/${parts[2]}/${parts[0]}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            }
+        }
+        $start.on('blur change', function(){ ensureFullYear($start); });
+        $end.on('blur change', function(){ ensureFullYear($end); });
+        $springFrost.on('blur change', function(){ ensureFullYear($springFrost); });
+        $fallFrost.on('blur change', function(){ ensureFullYear($fallFrost); });
+    } else {
+        // Fallback to native browser date picker
+        console.warn('Bootstrap Datepicker not found. Falling back to native date inputs.');
+        $start.attr('type', 'date');
+        $end.attr('type', 'date');
+        $springFrost.attr('type', 'date');
+        $fallFrost.attr('type', 'date');
+        // Sync min/max with native controls
+        $start.on('change', function(){ $end.attr('min', $start.val()); });
+        $end.on('change', function(){ $start.attr('max', $end.val()); });
+    }
+});
+</script>
+{% endblock %}

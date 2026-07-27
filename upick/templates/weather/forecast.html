@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-3"><i class="bi bi-calendar-week me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% else %}
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == '3day' %}active{% endif %}" href="?tab=3day">3-Day</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == '5day' %}active{% endif %}" href="?tab=5day">5-Day</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == '7day' or not active_tab %}active{% endif %}" href="?tab=7day">7-Day (NWS)</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == '14day' %}active{% endif %}" href="?tab=14day">14-Day</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if active_tab == '16day' %}active{% endif %}" href="?tab=16day">16-Day</a>
+        </li>
+    </ul>
+
+    {% if active_tab == '7day' or not active_tab %}
+        {% if nws_periods %}
+            <div class="row mb-4">
+                {% for period in nws_daytime %}
+                <div class="col-md-4 col-lg-3 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header text-center fw-bold">{{ period.period_name }}</div>
+                        <div class="card-body text-center">
+                            <div class="display-5 fw-bold mb-2">{{ period.temperature }}°{{ period.temperature_unit }}</div>
+                            <p class="mb-1">{{ period.short_forecast }}</p>
+                            <small class="text-muted">
+                                {{ period.wind_direction }} {{ period.wind_speed }}
+                                {% if period.precipitation_probability %}
+                                    <br>Precip: {{ period.precipitation_probability }}%
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Detailed 7-Day Forecast</h5></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Period</th>
+                                    <th class="text-end">Temp</th>
+                                    <th>Wind</th>
+                                    <th>Forecast</th>
+                                    <th class="text-end">Precip %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in nws_periods %}
+                                <tr class="{% if not p.is_daytime %}table-secondary{% endif %}">
+                                    <td class="fw-bold text-nowrap">{{ p.period_name }}</td>
+                                    <td class="text-end fw-bold">{{ p.temperature }}°{{ p.temperature_unit }}</td>
+                                    <td>{{ p.wind_direction }} {{ p.wind_speed }}</td>
+                                    <td>{{ p.short_forecast }}</td>
+                                    <td class="text-end">{% if p.precipitation_probability != None %}{{ p.precipitation_probability }}%{% else %}—{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No NWS forecast data available. Run <code>python manage.py fetch_weather</code>.</div>
+        {% endif %}
+
+    {% elif active_tab == '3day' %}
+        {% if nws_periods %}
+            <div class="row mb-4">
+                {% for period in nws_periods %}
+                    {% if period.period_number <= 6 %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 {% if not period.is_daytime %}bg-light{% endif %}">
+                            <div class="card-header text-center fw-bold">{{ period.period_name }} — {{ period.temperature }}°{{ period.temperature_unit }}</div>
+                            <div class="card-body">
+                                <p>{{ period.detailed_forecast }}</p>
+                                <small class="text-muted">Wind: {{ period.wind_direction }} {{ period.wind_speed }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">No forecast data available.</div>
+        {% endif %}
+
+    {% elif active_tab == '5day' %}
+        {% if nws_daytime %}
+            <div class="row mb-4">
+                {% for period in nws_daytime %}
+                    {% if forloop.counter <= 5 %}
+                    <div class="col mb-3">
+                        <div class="card h-100 text-center">
+                            <div class="card-header fw-bold">{{ period.period_name }}</div>
+                            <div class="card-body">
+                                <div class="display-5 fw-bold mb-2">{{ period.temperature }}°</div>
+                                <p class="mb-1">{{ period.short_forecast }}</p>
+                                <small class="text-muted">{{ period.wind_direction }} {{ period.wind_speed }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">No forecast data available.</div>
+        {% endif %}
+
+    {% elif active_tab == '14day' or active_tab == '16day' %}
+        {% if extended_periods %}
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th class="text-end">High</th>
+                                    <th class="text-end">Low</th>
+                                    <th>Forecast</th>
+                                    <th class="text-end">Wind</th>
+                                    <th class="text-end">Precip %</th>
+                                    <th class="text-end">Humidity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in extended_periods %}
+                                    {% if active_tab == '14day' and forloop.counter > 14 %}
+                                    {% else %}
+                                <tr>
+                                    <td class="fw-bold text-nowrap">{{ p.start_time|date:"D, M d" }}</td>
+                                    <td class="text-end fw-bold">{{ p.temperature }}°{{ p.temperature_unit }}</td>
+                                    <td class="text-end">—</td>
+                                    <td>{{ p.short_forecast|default:"—" }}</td>
+                                    <td class="text-end">{{ p.wind_direction }} {{ p.wind_speed }}</td>
+                                    <td class="text-end">{% if p.precipitation_probability != None %}{{ p.precipitation_probability }}%{% else %}—{% endif %}</td>
+                                    <td class="text-end">—</td>
+                                </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-info">No extended forecast data available. Run <code>python manage.py fetch_weather</code>.</div>
+        {% endif %}
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

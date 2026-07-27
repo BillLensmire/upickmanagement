@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Garden Configuration</h1>
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">{{ config.name }}</h5>
+            <p class="card-text">Default Bed Length: {{ config.default_bed_length }} feet</p>
+            <p class="card-text">Default Bed Width: {{ config.default_bed_width }} feet</p>
+            <p class="card-text">Growing Zone: {{ config.growing_zone }}</p>
+            <a href="{% url 'planning:garden-configuration-edit' config.pk %}" class="btn btn-primary">Edit</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Plant Types{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-seedling me-2"></i>Plant Types</h1>
+        <a href="{% url 'cpoi:plant_type_add' %}" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Add Plant Type
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Plant Types List</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <div class="btn-group" role="group">
+                    <a href="?plant_type=all" class="btn btn-sm btn-{% if plant_type_filter == 'all' %}primary{% else %}outline-primary{% endif %}">
+                        <i class="fas fa-list me-1"></i>All Plants
+                    </a>
+                    <a href="?plant_type=annual" class="btn btn-sm btn-{% if plant_type_filter == 'annual' %}primary{% else %}outline-primary{% endif %}">
+                        <i class="fas fa-flower me-1"></i>Annuals
+                    </a>
+                    <a href="?plant_type=perennial" class="btn btn-sm btn-{% if plant_type_filter == 'perennial' %}primary{% else %}outline-primary{% endif %}">
+                        <i class="fas fa-tree me-1"></i>Perennials
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plant_type in plant_types %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'cpoi:plant_type_detail' plant_type.pk %}">
+                                    <strong>{{ plant_type.name }}</strong>
+                                </a>
+                            </td>
+                            <td>
+                                <a href="{% url 'cpoi:category_detail' plant_type.category.pk %}">
+                                    {{ plant_type.category.name }}
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge bg-{% if plant_type.is_annual %}primary{% else %}secondary{% endif %}">
+                                    {% if plant_type.is_annual %}Annual{% else %}Perennial{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'cpoi:plant_type_detail' plant_type.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'cpoi:plant_type_edit' plant_type.pk %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'cpoi:plant_type_duplicate' plant_type.pk %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-info" title="Duplicate Plant Type">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </form>
+                                    <a href="{% url 'cpoi:plant_type_delete' plant_type.pk %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No plant types found. <a href="{% url 'cpoi:plant_type_add' %}">Add one</a>.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

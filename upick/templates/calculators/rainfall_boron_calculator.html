@@ -1,0 +1,446 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Rainfall Replacement Boron Calculator</li>
+        </ol>
+    </nav>
+    
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+            <p class="lead">Calculate the amount of boron source material needed for your bed based on annual rainfall.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{% translate "Calculator Inputs" %}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.bed_width.id_for_label }}" class="form-label">
+                                {% translate "Bed Width (feet)" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.bed_width }}
+                            {% if form.bed_width.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.bed_width.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.bed_width.help_text }}</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.bed_length.id_for_label }}" class="form-label">
+                                {% translate "Bed Length (feet)" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.bed_length }}
+                            {% if form.bed_length.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.bed_length.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.bed_length.help_text }}</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.boron_source.id_for_label }}" class="form-label">
+                                {% translate "Boron Source" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.boron_source }}
+                            {% if form.boron_source.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.boron_source.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.boron_source.help_text }}</div>
+                        </div>
+                        
+                        <div class="alert alert-info mb-3">
+                            <h6 class="alert-heading mb-2">
+                                <i class="fas fa-cloud-rain"></i> {% translate "Calculate Target Rate from Rainfall" %}
+                            </h6>
+                            <p class="mb-2 small">
+                                <strong>Formula:</strong> 0.5 lbs elemental boron per acre per 10 inches of annual rainfall
+                            </p>
+                            <div class="mb-0">
+                                <label for="{{ form.annual_rainfall.id_for_label }}" class="form-label small mb-1">
+                                    {% translate "Annual Rainfall (inches)" %}
+                                </label>
+                                {{ form.annual_rainfall }}
+                                {% if form.annual_rainfall.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.annual_rainfall.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <div class="form-text small">{{ form.annual_rainfall.help_text }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.target_boron_rate.id_for_label }}" class="form-label">
+                                {% translate "Target Elemental Boron (lbs/acre)" %}
+                            </label>
+                            {{ form.target_boron_rate }}
+                            {% if form.target_boron_rate.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.target_boron_rate.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.target_boron_rate.help_text }}</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calculator"></i> {% translate "Calculate" %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if saved_calculations %}
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">{% translate "Saved Calculations" %}</h6>
+                </div>
+                <div class="card-body">
+                    {% translate "Delete this calculation?" as delete_calculation_text %}
+                    <div class="list-group list-group-flush">
+                        {% for calc in saved_calculations %}
+                        <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start gap-2">
+                            <div>
+                                <h6 class="mb-1">
+                                    <a href="?load={{ calc.id }}" class="text-decoration-none">
+                                        {{ calc.name|default:"Unnamed Calculation" }}
+                                    </a>
+                                </h6>
+                                <p class="mb-1 small text-muted">
+                                    {{ calc.bed_width }} x {{ calc.bed_length }} ft | 
+                                    {{ calc.boron_source_name|default:calc.boron_source }} | 
+                                    {{ calc.target_boron_rate }} lbs/acre
+                                </p>
+                                <small class="text-muted">{{ calc.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="?load={{ calc.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-upload"></i> {% translate "Load" %}
+                                </a>
+                                <form method="post" action="{% url 'calculators:rainfall_boron_calculation_delete' calc.id %}" onsubmit="return confirm('{{ delete_calculation_text|escapejs }}')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">{% translate "About This Calculator" %}</h6>
+                    <p class="card-text small">
+                        This calculator helps you determine the amount of boron source material (Borax or Solubor) 
+                        needed to achieve your target elemental boron application rate for a specific bed size.
+                    </p>
+                    <ul class="small">
+                        <li>Borax contains 11.3% elemental boron</li>
+                        <li>Solubor contains 20.5% elemental boron</li>
+                        <li>One acre = 43,560 square feet</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            {% if results %}
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{% translate "Calculation Results" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">{% translate "Bed Dimensions" %}</h6>
+                        </div>
+                        <div class="col-6">
+                            <strong>Width:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.bed_width|floatformat:2 }} ft
+                        </div>
+                        <div class="col-6">
+                            <strong>Length:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.bed_length|floatformat:2 }} ft
+                        </div>
+                        <div class="col-6">
+                            <strong>Area:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.bed_area_sq_ft|floatformat:2 }} sq ft
+                        </div>
+                        <div class="col-6">
+                            <strong>Area (acres):</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.bed_area_acres|floatformat:4 }} acres
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">{% translate "Application Details" %}</h6>
+                        </div>
+                        <div class="col-6">
+                            <strong>Boron Source:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.boron_source }} ({{ results.boron_percentage|floatformat:1 }}%)
+                        </div>
+                        {% if results.annual_rainfall %}
+                        <div class="col-6">
+                            <strong>Annual Rainfall:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.annual_rainfall|floatformat:2 }} inches
+                        </div>
+                        {% endif %}
+                        <div class="col-6">
+                            <strong>Target Rate:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.target_boron_rate|floatformat:2 }} lbs/acre
+                            {% if results.calculated_from_rainfall %}
+                            <small class="text-muted d-block">(calculated from rainfall)</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-6">
+                            <strong>Elemental Boron Needed:</strong>
+                        </div>
+                        <div class="col-6 text-end">
+                            {{ results.elemental_boron_needed|floatformat:4 }} lbs
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-2">
+                            <h6 class="text-muted">{% translate "Final Result" %}</h6>
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-success mb-0">
+                                <h4 class="alert-heading">
+                                    <i class="fas fa-check-circle"></i> 
+                                    {{ results.source_material_needed|floatformat:2 }} lbs
+                                </h4>
+                                <p class="mb-2">
+                                    Apply <strong>{{ results.source_material_needed|floatformat:2 }} pounds</strong> 
+                                    of {{ results.boron_source }} to this bed.
+                                </p>
+                                <hr class="my-2">
+                                <p class="mb-0 small">
+                                    <strong>Metric equivalent:</strong><br>
+                                    {% if results.source_material_kg >= 1 %}
+                                        {{ results.source_material_kg|floatformat:2 }} kg 
+                                        ({{ results.source_material_grams|floatformat:0 }} grams)
+                                    {% else %}
+                                        {{ results.source_material_grams|floatformat:2 }} grams
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'calculators:rainfall_boron_calculator' %}?clear_results=1" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-redo"></i> {% translate "New Calculation" %}
+                            </a>
+                            <a href="{% url 'calculators:rainfall_boron_calculator_pdf' %}" class="btn btn-outline-danger btn-sm" target="_blank">
+                                <i class="fas fa-file-pdf"></i> {% translate "Export PDF" %}
+                            </a>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="openSaveModal()">
+                                <i class="fas fa-save"></i> {% translate "Save Calculation" %}
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <style>
+                    .custom-modal-overlay {
+                        display: none;
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        z-index: 9999;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    .custom-modal-overlay.show {
+                        display: flex !important;
+                    }
+                    .custom-modal-content {
+                        background: white;
+                        border-radius: 0.5rem;
+                        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+                        max-width: 500px;
+                        width: 90%;
+                        max-height: 90vh;
+                        overflow-y: auto;
+                    }
+                    .custom-modal-header {
+                        padding: 1rem;
+                        border-bottom: 1px solid #dee2e6;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .custom-modal-body {
+                        padding: 1rem;
+                    }
+                    .custom-modal-footer {
+                        padding: 1rem;
+                        border-top: 1px solid #dee2e6;
+                        display: flex;
+                        justify-content: flex-end;
+                        gap: 0.5rem;
+                    }
+                    </style>
+                    
+                    <div class="custom-modal-overlay" id="saveCalculationModal">
+                        <div class="custom-modal-content" onclick="event.stopPropagation()">
+                            <div class="custom-modal-header">
+                                <h5 class="modal-title">{% translate "Save Calculation" %}</h5>
+                                <button type="button" class="btn-close" onclick="closeSaveModal()"></button>
+                            </div>
+                            <form method="post" id="saveCalculationForm">
+                                {% csrf_token %}
+                                <div class="custom-modal-body">
+                                    <div class="mb-3">
+                                        <label for="calculation_name" class="form-label">{% translate "Calculation Name (Optional)" %}</label>
+                                        <input type="text" class="form-control" id="calculation_name" name="calculation_name" placeholder="e.g., Field A North Bed">
+                                    </div>
+                                    <input type="hidden" name="bed_width" value="{{ results.bed_width }}">
+                                    <input type="hidden" name="bed_length" value="{{ results.bed_length }}">
+                                    <input type="hidden" name="boron_source" value="{{ results.boron_source_id }}">
+                                    <input type="hidden" name="target_boron_rate" value="{{ results.target_boron_rate }}">
+                                    {% if results.annual_rainfall %}
+                                    <input type="hidden" name="annual_rainfall" value="{{ results.annual_rainfall }}">
+                                    {% endif %}
+                                    <input type="hidden" name="save_calculation" value="1">
+                                </div>
+                                <div class="custom-modal-footer">
+                                    <button type="button" class="btn btn-secondary" onclick="closeSaveModal()">{% translate "Cancel" %}</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> {% translate "Save" %}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <script>
+                    function openSaveModal() {
+                        document.getElementById('saveCalculationModal').classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }
+                    
+                    function closeSaveModal() {
+                        document.getElementById('saveCalculationModal').classList.remove('show');
+                        document.body.style.overflow = '';
+                    }
+                    
+                    // Close on backdrop click
+                    document.getElementById('saveCalculationModal').addEventListener('click', function(e) {
+                        if (e.target === this) {
+                            closeSaveModal();
+                        }
+                    });
+                    
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const saveForm = document.getElementById('saveCalculationForm');
+                        if (saveForm) {
+                            saveForm.addEventListener('submit', function(e) {
+                                e.preventDefault();
+                                const formData = new FormData(this);
+                                
+                                fetch('{% url "calculators:rainfall_boron_calculator" %}', {
+                                    method: 'POST',
+                                    body: formData,
+                                    headers: {
+                                        'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                    }
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        closeSaveModal();
+                                        location.reload();
+                                    }
+                                })
+                                .catch(error => {
+                                    console.error('Error:', error);
+                                    this.submit();
+                                });
+                            });
+                        }
+                    });
+                    </script>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center text-muted">
+                    <i class="fas fa-calculator fa-3x mb-3"></i>
+                    <p>{% translate "Enter bed dimensions and parameters to calculate boron application." %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

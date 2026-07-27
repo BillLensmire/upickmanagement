@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    {% if object %}Edit Seed Record{% else %}New Seed Record{% endif %} - U-Pick Manager
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-seedling me-2"></i>
+                    {% if object %}Edit Seed Record{% else %}New Seed Record{% endif %}
+                </h2>
+                <a href="{% url 'seedmgr:list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% crispy form %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-populate harvest year with current year for new records
+    {% if not object %}
+    const harvestYearField = document.getElementById('id_harvest_year');
+    if (harvestYearField && !harvestYearField.value) {
+        harvestYearField.value = new Date().getFullYear();
+    }
+    {% endif %}
+    
+    // Show/hide variety name override field based on variety selection
+    const varietyField = document.getElementById('id_variety');
+    const overrideField = document.getElementById('id_variety_name_override');
+    const overrideGroup = overrideField.closest('.form-group');
+    
+    function toggleOverrideField() {
+        if (varietyField.value) {
+            overrideGroup.style.display = 'block';
+        } else {
+            overrideGroup.style.display = 'none';
+            overrideField.value = '';
+        }
+    }
+    
+    if (varietyField && overrideField) {
+        toggleOverrideField();
+        varietyField.addEventListener('change', toggleOverrideField);
+    }
+});
+</script>
+{% endblock %}

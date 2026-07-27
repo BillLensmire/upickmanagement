@@ -1,0 +1,28 @@
+<li class="reminder-item {% if reminder.priority == 1 %}reminder-priority-1{% elif reminder.priority == 2 %}reminder-priority-2{% elif reminder.priority == 3 %}reminder-priority-3{% endif %}">
+    <div class="d-flex align-items-start">
+        <div class="reminder-checkbox me-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" 
+                       {% if reminder.completed %}checked="true"{% endif %} 
+                       data-reminder-id="{{ reminder.id }}"
+                       data-classtype="{{ reminder.class_type }}">
+            </div>
+        </div>
+        <div class="flex-grow-1"> 
+            <a href="{% url 'foliars:foliar_drench_schedule_detail' reminder.pk %}?returnto=reminders" class="text-decoration-none">
+                <div class="reminder-title fw-medium {% if reminder.completed %}reminder-completed{% endif %} {% if reminder.is_overdue %}reminder-overdue{% endif %}">
+                    {{ reminder.title_reminder }}
+                </div>
+            </a>
+            {% if reminder.repeat != 'none' %}
+                <span class="badge bg-light text-dark me-2" data-bs-toggle="tooltip" title="Repeats: {{ reminder.get_repeat_display }}">
+                    <i class="bi bi-arrow-repeat"></i>
+                    {{ reminder.get_repeat_display }}
+                </span>
+            {% endif %}
+            {% if reminder.notes %}
+                <div class="text-muted small mt-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ reminder.notes }}</div>
+            {% endif %}
+        </div>
+    </div>
+</li>

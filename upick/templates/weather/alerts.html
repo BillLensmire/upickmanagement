@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-3"><i class="bi bi-exclamation-triangle me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% else %}
+
+    {% if nws_alerts %}
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="bi bi-broadcast me-2"></i>Active NWS Alerts</h5>
+        </div>
+        <div class="card-body">
+            {% for alert in nws_alerts %}
+                <div class="{% if not forloop.first %}mt-3 pt-3 border-top{% endif %}">
+                    <div class="d-flex align-items-start">
+                        <span class="badge me-2 {% if alert.severity == 'extreme' or alert.severity == 'severe' %}bg-danger{% elif alert.severity == 'moderate' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                            {{ alert.get_severity_display }}
+                        </span>
+                        <div>
+                            <h6 class="fw-bold mb-1">{{ alert.event_type }}</h6>
+                            <p class="mb-1">{{ alert.headline }}</p>
+                            <p class="small mb-1">{{ alert.description|truncatewords:80 }}</p>
+                            {% if alert.instruction %}
+                                <p class="small text-muted mb-0"><strong>Action:</strong> {{ alert.instruction|truncatewords:40 }}</p>
+                            {% endif %}
+                            <small class="text-muted">
+                                {% if alert.onset %}Onset: {{ alert.onset|date:"M d, g:i A" }}{% endif %}
+                                {% if alert.expires %} | Expires: {{ alert.expires|date:"M d, g:i A" }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if active_crop_alerts %}
+    <div class="card mb-4">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0"><i class="bi bi-exclamation-circle me-2"></i>Active Crop Alerts ({{ active_crop_alerts|length }})</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Type</th>
+                            <th>Alert</th>
+                            <th>Triggered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in active_crop_alerts %}
+                        <tr>
+                            <td>
+                                <span class="badge {% if alert.severity == 'critical' %}bg-danger{% elif alert.severity == 'warning' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                    {{ alert.get_severity_display }}
+                                </span>
+                            </td>
+                            <td>{{ alert.get_alert_type_display }}</td>
+                            <td>
+                                <strong>{{ alert.title }}</strong>
+                                <p class="small mb-0 text-muted">{{ alert.message|truncatewords:25 }}</p>
+                                {% if alert.recommendation %}
+                                    <p class="small mb-0"><em>{{ alert.recommendation|truncatewords:20 }}</em></p>
+                                {% endif %}
+                            </td>
+                            <td class="text-nowrap">{{ alert.triggered_at|date:"M d, g:i A" }}</td>
+                            <td>
+                                <form method="post" action="{% url 'weather:alert_acknowledge' alert.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Acknowledge">
+                                        <i class="bi bi-check-lg"></i> Ack
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not nws_alerts and not active_crop_alerts %}
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>No active weather or crop alerts. All clear!
+        </div>
+    {% endif %}
+
+    {% if recent_acknowledged %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recently Acknowledged</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Type</th>
+                            <th>Alert</th>
+                            <th>Triggered</th>
+                            <th>Acknowledged</th>
+                            <th>By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in recent_acknowledged %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ alert.get_alert_type_display }}</span></td>
+                            <td>{{ alert.title|truncatewords:10 }}</td>
+                            <td class="text-nowrap">{{ alert.triggered_at|date:"M d, g:i A" }}</td>
+                            <td class="text-nowrap">{{ alert.acknowledged_at|date:"M d, g:i A" }}</td>
+                            <td>{% if alert.acknowledged_by %}{{ alert.acknowledged_by.username }}{% else %}—{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

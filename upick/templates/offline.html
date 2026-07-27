@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - U-Pick Manager</title>
+    <!-- PWA -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#198754">
+    <link rel="apple-touch-icon" href="{% static 'img/icons/icon-192x192.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .offline-icon {
+            font-size: 5rem;
+            color: #198754;
+            opacity: 0.6;
+        }
+        .offline-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="text-center p-4">
+            <div class="mb-4">
+                <img src="{% static 'img/icons/icon-192x192.png' %}" alt="U-Pick Manager" width="96" height="96" class="rounded-3 mb-3">
+            </div>
+            <i class="bi bi-wifi-off offline-icon mb-3 d-block"></i>
+            <h1 class="h3 fw-bold text-dark mb-2">You're Offline</h1>
+            <p class="text-muted mb-4">
+                No internet connection available.<br>
+                Please check your network and try again.
+            </p>
+            <button class="btn btn-success px-4" onclick="window.location.reload()">
+                <i class="bi bi-arrow-clockwise me-2"></i>Try Again
+            </button>
+            <div class="mt-4 text-muted small">
+                <p>Previously visited pages may still be available from cache.</p>
+                <a href="/home/" class="text-success">Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

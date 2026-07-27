@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% with page_app='produceplanner' page_name='upick_configuration' page_action='detail' %}
+{% block title %}{{ configuration.name }} - U-Pick Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-10">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_list' %}">U-Pick Planner</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}">{{ configuration.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ configuration.name }}</li>
+                </ol>
+            </nav>
+            <h1>{{ configuration.name }} --- Estimated Number of Plants Needed</h1>
+        </div>
+    </div>
+
+    <!-- Plants Needed Estimates Section -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Plants Needed Estimates</h5>
+            <!-- add button to create PDF report -->
+            <a href="{% url 'produceplanner:upick_plant_estimate_pdf' configuration.pk %}" class="btn btn-sm btn-primary float-end">
+                <i class="fas fa-file-pdf"></i> PDF Report
+            </a>
+        </div>
+        <small class="text-muted">The Estimated Quantity that will be needed for a season.</small>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Plant</th>
+                            <th>Plant Yield<br> Low / High</th>
+                            <th>Plants Needed Weekly<br> Low Yield / High Yield</th>
+                            <th>Seasonal Plants Needed</th>
+                            <th>Buffer Plants</th>
+                            <th>Seasonal Ticket <br>Plants Needed</th>
+                            <th>Tickets Weekly<br> Unit Demand</th>
+                            <th>Seasonal Pass<br>Plants Needed</th>
+                            <th>Pass Weekly<br> Unit Demand</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in plant_demand_list %}
+                        <tr>
+                            <td>{{ entry.plant.name }}</td>
+                            <td>{{ entry.plant.estimated_yield_per_week_low }} / {{ entry.plant.estimated_yield_per_week_high }} ({{ entry.plant.yield_unit }})</td>
+                            <td>{{ entry.plants_needed_low|floatformat:2 }} / {{ entry.plants_needed_high|floatformat:2 }}</td>
+                            <td>{{ entry.plants_needed_season|floatformat:2 }}</td> 
+                            <td>{{ entry.total_demand_buffer|floatformat:2 }}</td>           
+                            <td>{{ entry.plant_needed_ticket_seasonal|floatformat:2 }}</td>
+                            <td>{{ entry.harvest_ticket_demand_week|floatformat:2 }}</td>
+                            <td>{{ entry.plant_needed_pass_seasonal|floatformat:2 }}</td>                
+                            <td>{{ entry.harvest_pass_demand_week|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'plants:edit' entry.plant.id %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-edit"></i>Edit Plant
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+{% endwith %}

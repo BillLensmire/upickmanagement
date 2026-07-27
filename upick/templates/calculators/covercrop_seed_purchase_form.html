@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_seed_list' %}">Seeds</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_seed_detail' seed.pk %}">{{ seed.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}Add{% endif %} Purchase</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.supplier.id_for_label }}" class="form-label">Supplier</label>
+                            {{ form.supplier }}
+                            {% if form.supplier.errors %}
+                            <div class="invalid-feedback d-block">{{ form.supplier.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.purchase_date.id_for_label }}" class="form-label">
+                                Purchase Date <span class="text-danger">*</span>
+                            </label>
+                            {{ form.purchase_date }}
+                            {% if form.purchase_date.errors %}
+                            <div class="invalid-feedback d-block">{{ form.purchase_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.bag_size_lbs.id_for_label }}" class="form-label">
+                                        Bag Size (lbs) <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.bag_size_lbs }}
+                                    {% if form.bag_size_lbs.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.bag_size_lbs.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.price_per_bag.id_for_label }}" class="form-label">
+                                        Price per Bag ($) <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.price_per_bag }}
+                                    {% if form.price_per_bag.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.price_per_bag.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label">
+                                Quantity (bags) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}
+                            <div class="invalid-feedback d-block">{{ form.quantity.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.lot_number.id_for_label }}" class="form-label">Lot Number</label>
+                            {{ form.lot_number }}
+                            {% if form.lot_number.errors %}
+                            <div class="invalid-feedback d-block">{{ form.lot_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                            <div class="invalid-feedback d-block">{{ form.notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'calculators:covercrop_seed_detail' seed.pk %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">{{ submit_text }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

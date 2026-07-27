@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'growroom:batch_list' %}">Batches</a></li>
+            <li class="breadcrumb-item active">{{ batch.batch_code }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col"><h1>{{ title }}</h1></div>
+        <div class="col-auto">
+            <a href="{% url 'growroom:batch_update' batch.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h5 class="mb-0">Batch Information</h5></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Variety</dt>
+                        <dd class="col-sm-8">{{ batch.variety.variety_name }}</dd>
+                        
+                        <dt class="col-sm-4">Seeding Date</dt>
+                        <dd class="col-sm-8">{{ batch.seeding_date|date:"M d, Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Days Since Seeding</dt>
+                        <dd class="col-sm-8">{{ batch.days_since_seeding }} days</dd>
+                        
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            {% if batch.status == 'SEEDED' %}<span class="badge bg-info">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == 'GERMINATING' %}<span class="badge bg-warning">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == 'GROWING' %}<span class="badge bg-success">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == 'HARDENING' %}<span class="badge bg-primary">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == 'TRANSPLANTED' %}<span class="badge bg-secondary">{{ batch.get_status_display }}</span>
+                            {% elif batch.status == 'FAILED' %}<span class="badge bg-danger">{{ batch.get_status_display }}</span>
+                            {% else %}<span class="badge bg-secondary">{{ batch.get_status_display }}</span>{% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Tray Type</dt>
+                        <dd class="col-sm-8">{{ batch.tray_type.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Trays Used</dt>
+                        <dd class="col-sm-8">{{ batch.trays_used }}</dd>
+                        
+                        <dt class="col-sm-4">Cells Seeded</dt>
+                        <dd class="col-sm-8">{{ batch.cells_seeded }}</dd>
+                        
+                        <dt class="col-sm-4">Seeds per Cell</dt>
+                        <dd class="col-sm-8">{{ batch.seeds_per_cell }}</dd>
+                        
+                        <dt class="col-sm-4">Current Zone</dt>
+                        <dd class="col-sm-8">{{ batch.current_zone.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Soil Mix</dt>
+                        <dd class="col-sm-8">{{ batch.soil_mix_recipe.name|default:"-" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {% if batch.germination_date or batch.germination_count %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h5 class="mb-0">Germination</h5></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        {% if batch.germination_date %}
+                        <dt class="col-sm-4">Germination Date</dt>
+                        <dd class="col-sm-8">{{ batch.germination_date|date:"M d, Y" }}</dd>
+                        {% endif %}
+                        
+                        {% if batch.germination_count %}
+                        <dt class="col-sm-4">Germinated</dt>
+                        <dd class="col-sm-8">{{ batch.germination_count }} / {{ batch.cells_seeded }} ({{ batch.germination_rate }}%)</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if batch.transplant_date or batch.transplant_count %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h5 class="mb-0">Transplant</h5></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        {% if batch.transplant_date %}
+                        <dt class="col-sm-4">Transplant Date</dt>
+                        <dd class="col-sm-8">{{ batch.transplant_date|date:"M d, Y" }}</dd>
+                        {% endif %}
+                        
+                        {% if batch.transplant_count %}
+                        <dt class="col-sm-4">Plants Transplanted</dt>
+                        <dd class="col-sm-8">{{ batch.transplant_count }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if batch.notes %}
+            <div class="card shadow-sm">
+                <div class="card-header"><h5 class="mb-0">Notes</h5></div>
+                <div class="card-body">{{ batch.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'growroom:batch_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

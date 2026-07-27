@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-3"><i class="bi bi-clock me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% elif hourly %}
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover table-striped mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Time</th>
+                                <th class="text-end">Temp</th>
+                                <th class="text-end">Humidity</th>
+                                <th class="text-end">Dewpoint</th>
+                                <th class="text-center">Wind Dir</th>
+                                <th class="text-end">Wind</th>
+                                <th class="text-end">Gusts</th>
+                                <th class="text-end">Pressure</th>
+                                <th class="text-end">Precip %</th>
+                                <th>Conditions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in hourly %}
+                            <tr>
+                                <td class="fw-bold text-nowrap">{{ h.forecast_time|date:"D g:i A" }}</td>
+                                <td class="text-end">
+                                    {% if h.temperature_f != None %}
+                                        <span class="{% if h.temperature_f <= 32 %}text-primary fw-bold{% elif h.temperature_f >= 95 %}text-danger fw-bold{% endif %}">
+                                            {{ h.temperature_f|floatformat:0 }}°F
+                                        </span>
+                                    {% else %}—{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if h.humidity_pct != None %}{{ h.humidity_pct|floatformat:0 }}%{% else %}—{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if h.dewpoint_f != None %}{{ h.dewpoint_f|floatformat:0 }}°F{% else %}—{% endif %}
+                                </td>
+                                <td class="text-center">{{ h.wind_direction_cardinal|default:"—" }}</td>
+                                <td class="text-end">
+                                    {% if h.wind_speed_mph != None %}{{ h.wind_speed_mph|floatformat:0 }} mph{% else %}—{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if h.wind_gust_mph != None %}{{ h.wind_gust_mph|floatformat:0 }} mph{% else %}—{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if h.barometric_pressure_inhg != None %}{{ h.barometric_pressure_inhg|floatformat:2 }}{% else %}—{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if h.precipitation_probability_pct != None %}{{ h.precipitation_probability_pct }}%{% else %}—{% endif %}
+                                </td>
+                                <td>{{ h.conditions_text|default:"—" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No hourly forecast data available. Run <code>python manage.py fetch_weather</code> to populate.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

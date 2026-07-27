@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'growroom:seeding_plan_list' %}">Seeding Plans</a></li>
+            <li class="breadcrumb-item active">{{ plan.variety.variety_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col"><h1>{{ title }}</h1></div>
+        <div class="col-auto">
+            <a href="{% url 'growroom:seeding_plan_update' plan.pk %}" class="btn btn-primary me-2">
+                <i class="bi bi-pencil-square me-2"></i>Edit
+            </a>
+            <a href="{% url 'growroom:batch_create' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-2"></i>Start Batch
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h5 class="mb-0">Plan Details</h5></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Variety</dt>
+                        <dd class="col-sm-8">{{ plan.variety.variety_name }}</dd>
+                        
+                        <dt class="col-sm-4">Year</dt>
+                        <dd class="col-sm-8">{{ plan.year }}</dd>
+                        
+                        <dt class="col-sm-4">Seeding Date</dt>
+                        <dd class="col-sm-8">{{ plan.seeding_date|date:"M d, Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Target Transplant</dt>
+                        <dd class="col-sm-8">{{ plan.target_transplant_date|date:"M d, Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            {% if plan.status == 'PLANNED' %}<span class="badge bg-info">{{ plan.get_status_display }}</span>
+                            {% elif plan.status == 'IN_PROGRESS' %}<span class="badge bg-warning">{{ plan.get_status_display }}</span>
+                            {% elif plan.status == 'COMPLETED' %}<span class="badge bg-success">{{ plan.get_status_display }}</span>
+                            {% else %}<span class="badge bg-secondary">{{ plan.get_status_display }}</span>{% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h5 class="mb-0">Requirements</h5></div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Plants Needed</dt>
+                        <dd class="col-sm-8">{{ plan.plants_needed }}</dd>
+                        
+                        <dt class="col-sm-4">Seeds per Cell</dt>
+                        <dd class="col-sm-8">{{ plan.seeds_per_cell }}</dd>
+                        
+                        <dt class="col-sm-4">Expected Germination</dt>
+                        <dd class="col-sm-8">{{ plan.expected_germination_rate }}%</dd>
+                        
+                        <dt class="col-sm-4">Cells Needed</dt>
+                        <dd class="col-sm-8">{{ plan.cells_needed }}</dd>
+                        
+                        <dt class="col-sm-4">Trays Needed</dt>
+                        <dd class="col-sm-8">{{ plan.trays_needed }}</dd>
+                        
+                        <dt class="col-sm-4">Seeds Needed</dt>
+                        <dd class="col-sm-8">{{ plan.seeds_needed }}</dd>
+                        
+                        <dt class="col-sm-4">Tray Type</dt>
+                        <dd class="col-sm-8">{{ plan.tray_type.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Soil Mix</dt>
+                        <dd class="col-sm-8">{{ plan.soil_mix_recipe.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-4">Grow Zone</dt>
+                        <dd class="col-sm-8">{{ plan.grow_zone.name|default:"-" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {% if batches %}
+            <div class="card shadow-sm">
+                <div class="card-header"><h5 class="mb-0">Related Batches</h5></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Batch</th>
+                                    <th>Seeding Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in batches %}
+                                <tr>
+                                    <td><a href="{% url 'growroom:batch_detail' batch.pk %}">{{ batch.batch_code }}</a></td>
+                                    <td>{{ batch.seeding_date|date:"M d, Y" }}</td>
+                                    <td><span class="badge bg-secondary">{{ batch.get_status_display }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if plan.notes %}
+            <div class="card shadow-sm mt-4">
+                <div class="card-header"><h5 class="mb-0">Notes</h5></div>
+                <div class="card-body">{{ plan.notes }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'growroom:seeding_plan_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

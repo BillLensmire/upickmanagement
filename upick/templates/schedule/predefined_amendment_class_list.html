@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Amendment Classes - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Amendment Classes</h1>
+        <a class="btn btn-primary" href="{% url 'schedule:predefined_amendment_class_create' %}">Add Class</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if amendment_classes %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Effective Days</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in amendment_classes %}
+                            <tr>
+                                <td>{{ c.name }}</td>
+                                <td>{{ c.effective_days }}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'schedule:predefined_amendment_class_edit' c.pk %}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'schedule:predefined_amendment_class_delete' c.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="mb-0">No amendment classes yet. Click "Add Class" to create one.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

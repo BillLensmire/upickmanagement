@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ transcript.title }} - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:transcript_list' %}">Transcripts</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ transcript.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ transcript.title }}</h1>
+        <div>
+            <a href="{% url 'research:transcript_edit' transcript.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'research:transcript_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            {% if transcript.ai_summary %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-robot"></i> AI Summary</h5>
+                </div>
+                <div class="card-body">
+                    {{ transcript.ai_summary|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if transcript.key_topics %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Key Topics</h5>
+                </div>
+                <div class="card-body">
+                    {{ transcript.key_topics|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Transcript Text</h5>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    {% if transcript.cleaned_text %}
+                        {{ transcript.cleaned_text|linebreaks }}
+                    {% else %}
+                        {{ transcript.transcript_text|linebreaks }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl>
+                        <dt>Source</dt>
+                        <dd>
+                            {% if transcript.source %}
+                                <a href="{% url 'research:source_detail' transcript.source.pk %}">{{ transcript.source.name }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                        
+                        <dt>Research Entry</dt>
+                        <dd>
+                            {% if transcript.research_entry %}
+                                <a href="{% url 'research:entry_detail' transcript.research_entry.pk %}">{{ transcript.research_entry.title }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                        
+                        <dt>Status</dt>
+                        <dd>
+                            <span class="badge {% if transcript.status == 'PROCESSED' %}bg-success{% elif transcript.status == 'RAW' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {{ transcript.get_status_display }}
+                            </span>
+                        </dd>
+                        
+                        <dt>Word Count</dt>
+                        <dd>{{ transcript.word_count|default:"-" }}</dd>
+                        
+                        <dt>Whisper Model</dt>
+                        <dd>{{ transcript.whisper_model|default:"-" }}</dd>
+                        
+                        <dt>Processing Date</dt>
+                        <dd>{{ transcript.processing_date|date:"M d, Y"|default:"-" }}</dd>
+                        
+                        <dt>Created</dt>
+                        <dd>{{ transcript.created_at|date:"M d, Y" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {% if transcript.transcript_file %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Transcript File</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{{ transcript.transcript_file.url }}" class="btn btn-outline-primary" download>
+                        <i class="fas fa-download"></i> Download File
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

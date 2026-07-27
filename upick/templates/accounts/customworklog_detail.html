@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Work Log Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Work Log - {{ work_log.work_date|date:"m/d/Y" }}</h2>
+            <p class="text-muted">Client: <a href="{% url 'accounts:client_detail' work_log.client.pk %}">{{ work_log.client.name }}</a></p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'accounts:worklog_edit' work_log.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'accounts:client_detail' work_log.client.pk %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Client
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Work Details -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Work Details</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 40%;">Date:</th>
+                            <td>{{ work_log.work_date|date:"m/d/Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Client:</th>
+                            <td><a href="{% url 'accounts:client_detail' work_log.client.pk %}">{{ work_log.client.name }}</a></td>
+                        </tr>
+                        <tr>
+                            <th>Hours Worked:</th>
+                            <td>{{ work_log.hours_worked|floatformat:2|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Cost:</th>
+                            <td>${{ work_log.cost|floatformat:2|default:"0.00" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Performed -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Work Performed</h4>
+                </div>
+                <div class="card-body">
+                    {{ work_log.work_performed|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Materials Used -->
+    {% if work_log.materials_used %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Materials Used</h4>
+                </div>
+                <div class="card-body">
+                    {{ work_log.materials_used|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Notes -->
+    {% if work_log.notes %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Additional Notes</h4>
+                </div>
+                <div class="card-body">
+                    {{ work_log.notes|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Photos -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Photos</h4>
+                    <a href="{% url 'accounts:worklog_photo_create' worklog_id=work_log.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Photo
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if work_log.photos.all %}
+                    <div class="row">
+                        {% for photo in work_log.photos.all %}
+                        <div class="col-md-4 col-sm-6 mb-4">
+                            <div class="card h-100">
+                                <img src="{{ photo.photo.url }}" class="card-img-top" alt="{{ photo.caption }}" style="height: 200px; object-fit: cover;">
+                                <div class="card-body">
+                                    {% if photo.caption %}
+                                    <p class="card-text">{{ photo.caption }}</p>
+                                    {% endif %}
+                                    <small class="text-muted">{{ photo.created_at|date:"m/d/Y g:i A" }}</small>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <a href="{{ photo.photo.url }}" target="_blank" class="btn btn-sm btn-info" title="View Full Size">
+                                        <i class="fas fa-search-plus"></i>
+                                    </a>
+                                    <a href="{% url 'accounts:worklog_photo_edit' photo.pk %}" class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'accounts:worklog_photo_delete' photo.pk %}" class="btn btn-sm btn-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No photos yet. <a href="{% url 'accounts:worklog_photo_create' worklog_id=work_log.pk %}">Add the first photo</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <small class="text-muted">
+                        Created: {{ work_log.created_at|date:"m/d/Y g:i A" }} | 
+                        Last Updated: {{ work_log.updated_at|date:"m/d/Y g:i A" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Button -->
+    <div class="row">
+        <div class="col-12">
+            <a href="{% url 'accounts:worklog_delete' work_log.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete Work Log
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

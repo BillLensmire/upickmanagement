@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="bi bi-flower1 me-2"></i>{{ title }}</h1>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Active Batches</h5>
+                    <h2>{{ active_batches.count }}</h2>
+                    <a href="{% url 'growroom:batch_list' %}" class="text-white">View All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Upcoming Plans</h5>
+                    <h2>{{ upcoming_plans.count }}</h2>
+                    <a href="{% url 'growroom:seeding_plan_list' %}" class="text-white">View All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Active Zones</h5>
+                    <h2>{{ zones.count }}</h2>
+                    <a href="{% url 'growroom:zone_list' %}" class="text-white">View All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Actions</h5>
+                    <a href="{% url 'growroom:batch_create' %}" class="btn btn-sm btn-light mb-1">New Batch</a>
+                    <a href="{% url 'growroom:seeding_plan_create' %}" class="btn btn-sm btn-light">New Plan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Active Seeding Batches</h5>
+                    <a href="{% url 'growroom:batch_create' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle"></i> New
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if active_batches %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Batch</th>
+                                    <th>Variety</th>
+                                    <th>Status</th>
+                                    <th>Days</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in active_batches %}
+                                <tr>
+                                    <td><a href="{% url 'growroom:batch_detail' batch.pk %}">{{ batch.batch_code }}</a></td>
+                                    <td>{{ batch.variety.variety_name }}</td>
+                                    <td><span class="badge bg-secondary">{{ batch.get_status_display }}</span></td>
+                                    <td>{{ batch.days_since_seeding }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted p-3 mb-0">No active batches.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Upcoming Seeding Plans</h5>
+                    <a href="{% url 'growroom:seeding_plan_create' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle"></i> New
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if upcoming_plans %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Variety</th>
+                                    <th>Seed Date</th>
+                                    <th>Plants</th>
+                                    <th>Trays</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for plan in upcoming_plans %}
+                                <tr>
+                                    <td><a href="{% url 'growroom:seeding_plan_detail' plan.pk %}">{{ plan.variety.variety_name }}</a></td>
+                                    <td>{{ plan.seeding_date|date:"M d" }}</td>
+                                    <td>{{ plan.plants_needed }}</td>
+                                    <td>{{ plan.trays_needed }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted p-3 mb-0">No upcoming seeding plans.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:ingredient_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-box me-2"></i>Ingredients
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:recipe_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-journal-text me-2"></i>Recipes
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:tray_type_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-grid-3x3 me-2"></i>Tray Types
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:zone_list' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-house me-2"></i>Zones
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:equipment_list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-tools me-2"></i>Equipment
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:ingredient_inventory_list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-clipboard-data me-2"></i>Ingredient Inventory
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:tray_inventory_list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-stack me-2"></i>Tray Inventory
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'growroom:soil_mix_batch_list' %}" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-bucket me-2"></i>Soil Mix Batches
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

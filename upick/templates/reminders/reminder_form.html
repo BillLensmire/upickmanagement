@@ -1,0 +1,283 @@
+{% extends "reminders/base_reminder.html" %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}
+<!-- Bootstrap Datepicker CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker.min.css">
+<!-- Tempus Dominus CSS -->
+<link href="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.16/dist/css/tempus-dominus.min.css" rel="stylesheet">
+{% endblock %}
+
+{% block reminders_content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        {% if object %}Edit{% else %}New{% endif %} Reminder
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">{% if object %}Edit{% else %}New{% endif %} Reminder</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Title</label>
+                    <input type="text" class="form-control {% if form.title.errors %}is-invalid{% endif %}" 
+                           id="{{ form.title.id_for_label }}" name="{{ form.title.name }}"
+                           value="{{ form.title.value|default:'' }}" required>
+                    {% if form.title.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.title.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label">Notes</label>
+                    <input type="text" class="form-control {% if form.notes.errors %}is-invalid{% endif %}" 
+                           id="{{ form.notes.id_for_label }}" name="{{ form.notes.name }}"
+                           value="{{ form.notes.value|default:'' }}">
+                    {% if form.notes.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.notes.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                    <textarea class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                              id="{{ form.description.id_for_label }}" name="{{ form.description.name }}"
+                              rows="3" placeholder="Detailed description of the reminder...">{{ form.description.value|default:'' }}</textarea>
+                    {% if form.description.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.description.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label for="{{ form.location_url.id_for_label }}" class="form-label">Location URL</label>
+                    <input type="url" class="form-control {% if form.location_url.errors %}is-invalid{% endif %}" 
+                           id="{{ form.location_url.id_for_label }}" name="{{ form.location_url.name }}"
+                           value="{{ form.location_url.value|default:'' }}" placeholder="https://example.com">
+                    {% if form.location_url.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.location_url.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.due_date.id_for_label }}" class="form-label">Due Date</label>
+                        <div class="input-group date" id="datepicker">
+                            <input type="text" class="form-control {% if form.due_date.errors %}is-invalid{% endif %}" 
+                                   id="{{ form.due_date.id_for_label }}" name="{{ form.due_date.name }}"
+                                   value="{{ form.due_date.value|date:'m/d/Y'|default:'' }}"
+                                   placeholder="mm/dd/yyyy">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            {% if form.due_date.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.due_date.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="{{ form.due_time.id_for_label }}" class="form-label">Due Time</label>
+                        <div class="input-group">
+                            <input type="time" class="form-control {% if form.due_time.errors %}is-invalid{% endif %}"
+                                   id="{{ form.due_time.id_for_label }}" 
+                                   name="{{ form.due_time.name }}"
+                                   value="{{ form.due_time.value|time:'H:i'|default:'' }}">
+                            <span class="input-group-text">
+                                <i class="bi bi-clock"></i>
+                            </span>
+                            {% if form.due_time.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.due_time.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.priority.id_for_label }}" class="form-label">Priority</label>
+                        <select class="form-select {% if form.priority.errors %}is-invalid{% endif %}"
+                                id="{{ form.priority.id_for_label }}" name="{{ form.priority.name }}">
+                            {% for value, text in form.fields.priority.choices %}
+                            <option value="{{ value }}" {% if form.priority.value|stringformat:"i" == value|stringformat:"i" %}selected{% endif %}>
+                                {{ text }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.priority.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.priority.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="{{ form.repeat.id_for_label }}" class="form-label">Repeat</label>
+                        <select class="form-select {% if form.repeat.errors %}is-invalid{% endif %}"
+                                id="{{ form.repeat.id_for_label }}" name="{{ form.repeat.name }}">
+                            {% for value, text in form.fields.repeat.choices %}
+                            <option value="{{ value }}" {% if form.repeat.value|default:'none' == value %}selected{% endif %}>
+                                {{ text }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.repeat.errors %}
+                        <div class="invalid-feedback">
+                            {% for error in form.repeat.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- <div class="mb-3">
+                    <label for="{{ form.group.id_for_label }}" class="form-label">List</label>
+                    <select class="form-select {% if form.group.errors %}is-invalid{% endif %}"
+                            id="{{ form.group.id_for_label }}" name="{{ form.group.name }}">
+                        <option value="">None</option>
+                        {% for group in form.fields.group.queryset %}
+                        <option value="{{ group.id }}" {% if form.group.value|stringformat:"i" == group.id|stringformat:"i" %}selected{% endif %}>
+                            {{ group.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.group.errors %}
+                    <div class="invalid-feedback">
+                        {% for error in form.group.errors %}
+                        {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div> -->
+                
+                <!-- Notification Settings -->
+                <div class="mb-3">
+                    <label class="form-label">Notification Settings</label>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" 
+                                       id="{{ form.notify_2_hours_before.id_for_label }}" 
+                                       name="{{ form.notify_2_hours_before.name }}"
+                                       {% if form.notify_2_hours_before.value %}checked{% endif %}>
+                                <label class="form-check-label" for="{{ form.notify_2_hours_before.id_for_label }}">
+                                    2 hours before
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" 
+                                       id="{{ form.notify_1_hour_before.id_for_label }}" 
+                                       name="{{ form.notify_1_hour_before.name }}"
+                                       {% if form.notify_1_hour_before.value %}checked{% endif %}>
+                                <label class="form-check-label" for="{{ form.notify_1_hour_before.id_for_label }}">
+                                    1 hour before
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" 
+                                       id="{{ form.notify_15_minutes_before.id_for_label }}" 
+                                       name="{{ form.notify_15_minutes_before.name }}"
+                                       {% if form.notify_15_minutes_before.value %}checked{% endif %}>
+                                <label class="form-check-label" for="{{ form.notify_15_minutes_before.id_for_label }}">
+                                    15 minutes before
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">Select when you want to be notified before your reminder is due.</small>
+                </div>
+                
+                {% if object %}
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" 
+                           id="{{ form.completed.id_for_label }}" name="{{ form.completed.name }}"
+                           {% if form.completed.value %}checked{% endif %}>
+                    <label class="form-check-label" for="{{ form.completed.id_for_label }}">Completed</label>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-end">
+                    <a href="{% url 'reminders:reminder_list' %}" class="btn btn-secondary me-2">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<!-- Tempus Dominus JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.16/dist/js/tempus-dominus.min.js"></script>
+<script src="{% static 'reminders/js/timepicker.js' %}"></script>
+<script>
+    $(document).ready(function() {
+        // Initialize datepicker with mm/dd/yyyy format
+        $('#datepicker').datepicker({
+            format: 'mm/dd/yyyy',
+            autoclose: true,
+            todayHighlight: true,
+            clearBtn: true
+        });
+        
+        // Initialize timepicker
+        $('#timepicker').datetimepicker({
+            format: 'LT',
+            icons: {
+                time: 'bi bi-clock',
+            }
+        });
+    });
+</script>
+{% endblock %}

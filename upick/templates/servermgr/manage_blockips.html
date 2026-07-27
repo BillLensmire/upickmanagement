@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Manage Blocked IPs{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Manage Blocked IPs Configuration</h4>
+                    <a href="{% url 'servermgr:ip_logs' %}" class="btn btn-light btn-sm">
+                        <i class="bi bi-list-ul"></i> View IP Logs
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <p class="text-muted mb-4">
+                        This page allows you to manage the blocked IP addresses configuration file. 
+                        Each IP address should be on a new line in the format <code>deny IP_ADDRESS;</code>
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        
+                        <div class="d-flex justify-content-between mt-3">
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                            </a>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Save Configuration
+                                </button>
+                                <button type="button" class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#restartNginxModal">
+                                    <i class="bi bi-arrow-clockwise"></i> Reload Nginx
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <div class="small text-muted">
+                        <strong>Note:</strong> Changes to this file will take effect when your web server configuration is reloaded.
+                        Use the "Reload Nginx" button after saving your changes to apply them immediately.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restart Nginx Modal -->
+<div class="modal fade" id="restartNginxModal" tabindex="-1" aria-labelledby="restartNginxModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="restartNginxModalLabel">Confirm Nginx Reload</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to reload the Nginx configuration?</p>
+                <p>This will apply the changes you've made to the blocked IPs list.</p>
+            </div>
+            <div class="modal-footer">
+                <form action="{% url 'servermgr:restart_nginx' %}" method="post">
+                    {% csrf_token %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reload Nginx</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

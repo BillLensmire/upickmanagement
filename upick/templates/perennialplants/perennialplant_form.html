@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Perennial Plant{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Perennial Plant</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h5>Please correct the following errors:</h5>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Basic Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Basic Information</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.name|as_crispy_field }}
+                                        {{ form.supplier|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.root_stock|as_crispy_field }}
+                                        {{ form.plant_type|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        {{ form.description|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Planting & Growth Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Planting & Growth Information</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.spacing_between_plants|as_crispy_field }}
+                                        {{ form.spacing_between_rows|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.height_at_maturity|as_crispy_field }}
+                                        {{ form.width_at_maturity|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        {{ form.years_to_maturity|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Harvest Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Harvest Information</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="{{ form.harvest_start_date.id_for_label }}">{{ form.harvest_start_date.label }}</label>
+                                            <div class="input-group date" id="harvest_start_date_picker">
+                                                {{ form.harvest_start_date }}
+                                                <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                            </div>
+                                            {% if form.harvest_start_date.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.harvest_start_date.errors }}
+                                                </div>
+                                            {% endif %}
+                                            {% if form.harvest_start_date.help_text %}
+                                                <small class="form-text text-muted">{{ form.harvest_start_date.help_text }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="{{ form.harvest_end_date.id_for_label }}">{{ form.harvest_end_date.label }}</label>
+                                            <div class="input-group date" id="harvest_end_date_picker">
+                                                {{ form.harvest_end_date }}
+                                                <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                            </div>
+                                            {% if form.harvest_end_date.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.harvest_end_date.errors }}
+                                                </div>
+                                            {% endif %}
+                                            {% if form.harvest_end_date.help_text %}
+                                                <small class="form-text text-muted">{{ form.harvest_end_date.help_text }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Maintenance Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Maintenance Information</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.pruning_season|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        {{ form.pruning_notes|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Health & Compatibility -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Health & Compatibility</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        {{ form.pollination_requirements|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.disease_resistance|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.pest_susceptibility|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Additional Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Additional Information</h4>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12">
+                                        {{ form.research_notes|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Create{% endif %} Perennial Plant
+                            </button>
+                            {% if form.instance.pk %}
+                            <a href="{% url 'perennialplants:detail' pk=form.instance.pk %}" class="btn btn-secondary">Cancel</a>
+                            {% else %}
+                            <a href="{% url 'perennialplants:list' %}" class="btn btn-secondary">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Bootstrap datepickers for date fields
+        $('.datepicker').each(function() {
+            $(this).datepicker({
+                format: 'mm/dd',
+                autoclose: true,
+                todayHighlight: true,
+                clearBtn: true
+            });
+        });
+
+        // Specifically handle the harvest date fields
+        $('#harvest_start_date_picker .datepicker, #harvest_end_date_picker .datepicker').each(function() {
+            // Get the current value
+            var currentValue = $(this).val();
+            
+            // If it's in yyyy-mm-dd format, convert it to mm/dd
+            if (currentValue && currentValue.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                var dateParts = currentValue.split('-');
+                var month = dateParts[1];
+                var day = dateParts[2];
+                $(this).val(month + '/' + day);
+            }
+            
+            // Initialize with specific options for harvest dates
+            $(this).datepicker('destroy').datepicker({
+                format: 'mm/dd',
+                autoclose: true,
+                todayHighlight: true,
+                clearBtn: true
+            });
+        });
+
+        // Handle form submission to ensure dates are in proper format
+        $('form').on('submit', function(e) {
+            // Ensure harvest date fields have valid formats
+            $('#harvest_start_date_picker .datepicker, #harvest_end_date_picker .datepicker').each(function() {
+                var dateValue = $(this).val();
+                
+                // Skip empty fields
+                if (!dateValue || dateValue.trim() === '') {
+                    return;
+                }
+                
+                // Check if it's in MM/DD format
+                var dateParts = dateValue.split('/');
+                if (dateParts.length === 2) {
+                    var month = parseInt(dateParts[0], 10);
+                    var day = parseInt(dateParts[1], 10);
+                    var currentYear = new Date().getFullYear();
+                    
+                    // Validate month and day
+                    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                        // Format with leading zeros for month and day if needed
+                        var formattedMonth = month < 10 ? '0' + month : '' + month;
+                        var formattedDay = day < 10 ? '0' + day : '' + day;
+                        
+                        // Set the value in yyyy-mm-dd format for Django
+                        $(this).val(currentYear + '-' + formattedMonth + '-' + formattedDay);
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

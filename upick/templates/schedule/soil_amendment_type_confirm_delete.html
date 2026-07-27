@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Soil Amendment Type - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Delete Soil Amendment Type</h5>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to delete <strong>{{ amendment_type.name }}</strong>?</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger">Delete</button>
+                            <a class="btn btn-secondary" href="{% url 'schedule:soil_amendment_type_list' %}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

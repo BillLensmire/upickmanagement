@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Moment{% else %}Record a Moment{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:640px;">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">
+      <i class="bi bi-journal-heart text-success me-2"></i>
+      {% if object %}Edit Moment{% else %}Record a Moment{% endif %}
+    </h2>
+    <a href="{% if object %}{% url 'gratitude:moment_detail' object.pk %}{% else %}{% url 'gratitude:moment_list' %}{% endif %}"
+       class="btn btn-outline-secondary">Cancel</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <small class="text-muted d-block mb-2 mt-n2">
+          <i class="bi bi-phone me-1"></i>On a phone, tap the field and choose <strong>Take Photo</strong> from the menu.
+        </small>
+
+        {# Grouped category checkboxes #}
+        {% if form.sub_categories.field.queryset.exists %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Categories <span class="text-muted fw-normal">(optional)</span></label>
+          {% regroup form.sub_categories.field.queryset by category as grouped_cats %}
+          {% for grp in grouped_cats %}
+          <div class="mb-2">
+            <div class="text-muted small fw-semibold mb-1">{{ grp.grouper }}</div>
+            <div class="d-flex flex-wrap gap-2">
+              {% for sub in grp.list %}
+              <div class="form-check form-check-inline m-0">
+                <input class="form-check-input" type="checkbox" name="sub_categories"
+                       id="sub_{{ sub.pk }}" value="{{ sub.pk }}"
+                       {% if object and sub in object.sub_categories.all %}checked{% endif %}>
+                <label class="form-check-label" for="sub_{{ sub.pk }}">{{ sub.name }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="mt-3">
+          <button type="submit" class="btn btn-success me-2">
+            <i class="bi bi-save me-1"></i>{% if object %}Save Changes{% else %}Save Moment{% endif %}
+          </button>
+          <a href="{% if object %}{% url 'gratitude:moment_detail' object.pk %}{% else %}{% url 'gratitude:moment_list' %}{% endif %}"
+             class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if object and object.photos.all %}
+  <div class="card mt-4">
+    <div class="card-header"><strong>Existing Photos</strong></div>
+    <div class="card-body">
+      <div class="row g-2">
+        {% for photo in object.photos.all %}
+        <div class="col-4 col-md-3 position-relative">
+          <img src="{{ photo.file.url }}" class="img-fluid rounded" style="height:100px;object-fit:cover;width:100%" alt="">
+          <form method="post" action="{% url 'gratitude:moment_photo_delete' photo.pk %}"
+                class="position-absolute top-0 end-0 m-1">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm py-0 px-1"
+                    onclick="return confirm('Delete this photo?')" title="Delete photo">
+              <i class="bi bi-x"></i>
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      <small class="text-muted d-block mt-2">Upload more photos using the form above.</small>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

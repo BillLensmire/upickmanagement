@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if soil_amendment_schedule %}Edit{% else %}Add{% endif %} Amendment Schedule - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'schedule:view_planning_schedule' produceplan.id %}">Planting Schedule</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if soil_amendment_schedule %}Edit{% else %}Add{% endif %} Amendment Schedule</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if soil_amendment_schedule %}Edit{% else %}Add{% endif %} Amendment Schedule for {{ produceplan.name }}</h5>
+                </div>
+                <div class="card-body">
+                    {% crispy form %}
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <a href="{% url 'schedule:view_planning_schedule' produceplan.id %}">Back to planning schedule</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

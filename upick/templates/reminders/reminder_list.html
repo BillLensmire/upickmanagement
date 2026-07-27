@@ -1,0 +1,493 @@
+{% extends "reminders/base_reminder.html" %}
+{% load static %}
+
+{% block reminders_content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">Reminders</h2>
+        </div>
+        <div class="col-auto d-flex align-items-center">
+                <a href="{% url 'reminders:reminder_create' %}" class="btn btn-primary {% if request.resolver_match.url_name == 'reminder_create' %}active{% endif %}">
+                    <i class="bi bi-plus-lg me-1"></i> Add Reminder
+                </a>
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                <a href="{% url 'log:log_parent_list' %}" class="btn btn-secondary {% if request.resolver_match.url_name == 'log_parent_list' %}active{% endif %}">
+                    <i class="bi bi-leaf me-1"></i> Garden Log
+                </a>
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                <a href="{% url 'gratitude:moment_list' %}" class="btn btn-secondary {% if request.resolver_match.url_name == 'moment_list' %}active{% endif %}">
+                    <i class="bi bi-leaf me-1"></i> Add Moment
+                </a>
+            </div>
+            <div class="col-auto d-flex align-items-center">
+                <div class="form-check form-switch me-3">
+                    <input class="form-check-input" type="checkbox" id="show-completed-toggle">
+                    <label class="form-check-label" for="show-completed-toggle">Show Completed</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar File Drop Zone -->
+    <div class="card shadow-sm mb-4" id="calendar-drop-zone" style="border: 2px dashed #dee2e6;">
+        <div class="card-body text-center py-4">
+            <div class="drop-zone-content">
+                <p class="text-muted mb-3">Drag and drop your .ics calendar file here to create reminders</p>
+                <input type="file" id="calendar-file-input" accept=".ics" style="display: none;">
+                <button type="button" class="btn btn-outline-primary btn-sm" id="browse-calendar-btn">
+                    <i class="bi bi-folder2-open me-1"></i>Or click to browse
+                </button>
+            </div>
+            <div class="drop-zone-processing d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Processing...</span>
+                </div>
+                <p class="mt-2 mb-0">Processing calendar file...</p>
+            </div>
+        </div>
+    </div>
+
+    {% if reminders_by_today or reminders_by_tomorrow or reminders_by_future_date or reminders_completed or reminders_past_due %}
+        <!-- Past Due Section -->
+        {% if reminders_past_due %}
+            <div class="card shadow-sm mb-4" style="z-index: 3">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Past Due</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_past_due.items %}
+                            <li class="mb-2 day-drop-zone" data-date="{{ date }}">
+                                <h6 class="mb-0">{{ date }}</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                    {% if reminder.class_type == 'reminders' %}
+                                        {% include "reminders/includes/reminder_item.html" %}
+                                    {% elif reminder.class_type == 'foliar1' %}
+                                        {% include "reminders/includes/foliar1_item.html" %}
+                                    {% elif reminder.class_type == 'todotask' %}
+                                        {% include "reminders/includes/todotask_item.html" %}
+                                    {% elif reminder.class_type == 'plantingschedule' %}
+                                        {% include "reminders/includes/plantschedule_item.html" %}
+                                    {% elif reminder.class_type == 'amendmentschedule' %}
+                                        {% include "reminders/includes/amendmentschedule_item.html" %}
+                                    {% endif %}
+                                {% endfor %}
+                                    <!-- Quick Add Form for Past Due -->                                    
+                                    <li class="quick-add-form mt-2">
+                                        <form action="{% url 'reminders:quick_add_reminder' %}" method="post" class="d-flex quick-reminder-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="due_date" value="{{ date }}">
+                                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a reminder..." required>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Add</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+        <!-- Today Section -->
+        {% if reminders_by_today %}
+            <div class="card shadow-sm mb-4" style="z-index: 2">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Today</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_by_today.items %}
+                            <li class="mb-2 day-drop-zone" data-date="{{ date }}"> 
+                                <h6 class="mb-0">{{ date }}</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                        {% if reminder.class_type == 'reminders' %}
+                                            {% include "reminders/includes/reminder_item.html" %}
+                                        {% elif reminder.class_type == 'foliar1' %}
+                                            {% include "reminders/includes/foliar1_item.html" %}
+                                        {% elif reminder.class_type == 'todotask' %}
+                                            {% include "reminders/includes/todotask_item.html" %}
+                                        {% elif reminder.class_type == 'plantingschedule' %}
+                                            {% include "reminders/includes/plantschedule_item.html" %}
+                                        {% elif reminder.class_type == 'amendmentschedule' %}
+                                            {% include "reminders/includes/amendmentschedule_item.html" %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <!-- Quick Add Form for Past Due -->
+                                    <li class="quick-add-form mt-2">
+                                        <form action="{% url 'reminders:quick_add_reminder' %}" method="post" class="d-flex quick-reminder-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="due_date" value="{{ date }}">
+                                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a reminder..." required>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Add</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+        <!-- Tomorrow Section -->
+        {% if reminders_by_tomorrow %}
+            <div class="card shadow-sm mb-4" style="z-index: 1">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Tomorrow</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_by_tomorrow.items %}
+                            <li class="mb-2 day-drop-zone" data-date="{{ date }}">
+                                <h6 class="mb-0">{{ date }}</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                        {% if reminder.class_type == 'reminders' %}
+                                            {% include "reminders/includes/reminder_item.html" %}
+                                        {% elif reminder.class_type == 'foliar1' %}
+                                            {% include "reminders/includes/foliar1_item.html" %}
+                                        {% elif reminder.class_type == 'todotask' %}
+                                            {% include "reminders/includes/todotask_item.html" %}
+                                        {% elif reminder.class_type == 'plantingschedule' %}
+                                            {% include "reminders/includes/plantschedule_item.html" %}
+                                        {% elif reminder.class_type == 'amendmentschedule' %}
+                                            {% include "reminders/includes/amendmentschedule_item.html" %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <!-- Quick Add Form for Tomorrow -->
+                                    <li class="quick-add-form mt-2">
+                                        <form action="{% url 'reminders:quick_add_reminder' %}" method="post" class="d-flex quick-reminder-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="due_date" value="{{ date }}">
+                                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a reminder..." required>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Add</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+        <!-- Future Date Section -->
+        {% if reminders_by_future_date %}
+            <div class="card shadow-sm mb-4" style="z-index: 1">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Future</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_by_future_date.items %}
+                            <li class="mb-2 day-drop-zone" data-date="{{ date }}">
+                                <h6 class="mb-0">{{ date }}</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                        {% if reminder.class_type == 'reminders' %}
+                                            {% include "reminders/includes/reminder_item.html" %}
+                                        {% elif reminder.class_type == 'foliar1' %}
+                                            {% include "reminders/includes/foliar1_item.html" %}
+                                        {% elif reminder.class_type == 'todotask' %}
+                                            {% include "reminders/includes/todotask_item.html" %}
+                                        {% elif reminder.class_type == 'plantingschedule' %}
+                                            {% include "reminders/includes/plantschedule_item.html" %}
+                                        {% elif reminder.class_type == 'amendmentschedule' %}
+                                            {% include "reminders/includes/amendmentschedule_item.html" %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <!-- Quick Add Form for Future Date -->
+                                    <li class="quick-add-form mt-2">
+                                        <form action="{% url 'reminders:quick_add_reminder' %}" method="post" class="d-flex quick-reminder-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="due_date" value="{{ date }}">
+                                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a reminder..." required>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Add</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Completed Section -->
+        {% if reminders_completed %}
+            <div class="card shadow-sm completed-section d-none" style="z-index: 0">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">Completed (past 90 days)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_completed.items %}
+                            <li class="mb-2 day-drop-zone" data-date="{{ date }}">
+                                <h6 class="mb-0">{{ date }}</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                        {% if reminder.class_type == 'reminders' %}
+                                            {% include "reminders/includes/reminder_item.html" %}
+                                        {% elif reminder.class_type == 'foliar1' %}
+                                            {% include "reminders/includes/foliar1_item.html" %}
+                                        {% elif reminder.class_type == 'todotask' %}
+                                            {% include "reminders/includes/todotask_item.html" %}
+                                        {% elif reminder.class_type == 'plantschedule' %}
+                                            {% include "reminders/includes/plantschedule_item.html" %}
+                                        {% elif reminder.class_type == 'amendmentschedule' %}
+                                            {% include "reminders/includes/amendmentschedule_item.html" %}
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+    $(document).ready(function() {
+        const showCompletedToggle = document.getElementById('show-completed-toggle');
+        const completedSection = document.querySelector('.completed-section');
+        
+        if (showCompletedToggle && completedSection) {
+            $(showCompletedToggle).on('change', function() {
+                if (this.checked) {
+                    completedSection.classList.remove('d-none');
+                } else {
+                    completedSection.classList.add('d-none');
+                }
+            });
+        }
+        
+        // Calendar file drag and drop functionality
+        const dropZone = document.getElementById('calendar-drop-zone');
+        const fileInput = document.getElementById('calendar-file-input');
+        const browseBtn = document.getElementById('browse-calendar-btn');
+        const dropContent = dropZone.querySelector('.drop-zone-content');
+        const processingContent = dropZone.querySelector('.drop-zone-processing');
+        
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        // Highlight drop zone when item is dragged over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, unhighlight, false);
+        });
+        
+        // Handle dropped files
+        dropZone.addEventListener('drop', handleDrop, false);
+        
+        // Handle browse button click
+        browseBtn.addEventListener('click', () => fileInput.click());
+        
+        // Handle file selection via browse
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+            }
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        function highlight() {
+            dropZone.style.borderColor = '#007bff';
+            dropZone.style.backgroundColor = '#f8f9ff';
+        }
+        
+        function unhighlight() {
+            dropZone.style.borderColor = '#dee2e6';
+            dropZone.style.backgroundColor = '';
+        }
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+        
+        function handleFiles(files) {
+            const file = files[0];
+            
+            if (!file) return;
+            
+            // Check if it's an .ics file
+            if (!file.name.toLowerCase().endsWith('.ics')) {
+                alert('Please select a valid .ics calendar file.');
+                return;
+            }
+            
+            // Show processing state
+            dropContent.classList.add('d-none');
+            processingContent.classList.remove('d-none');
+            
+            // Create FormData and upload
+            const formData = new FormData();
+            formData.append('calendar_file', file);
+            formData.append('csrfmiddlewaretoken', $('[name=csrfmiddlewaretoken]').val());
+            
+            $.ajax({
+                url: '{% url "reminders:import_calendar" %}',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        alert(`Successfully imported ${response.imported_count} reminder(s) from calendar file!`);
+                        window.location.reload();
+                    } else {
+                        alert('Error importing calendar: ' + response.error);
+                        resetDropZone();
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'An error occurred while importing the calendar file.';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    alert('Error: ' + errorMsg);
+                    resetDropZone();
+                }
+            });
+        }
+        
+        function resetDropZone() {
+            dropContent.classList.remove('d-none');
+            processingContent.classList.add('d-none');
+            fileInput.value = '';
+        }
+        
+        // Drag and drop for reminders between days
+        const draggables = document.querySelectorAll('.reminder-item[draggable="true"]');
+        const dropZones = document.querySelectorAll('.day-drop-zone');
+
+        draggables.forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+                e.dataTransfer.setData('text/plain', JSON.stringify({
+                    id: item.dataset.reminderId,
+                    classType: item.dataset.classtype
+                }));
+                item.classList.add('dragging');
+            });
+
+            item.addEventListener('dragend', function() {
+                item.classList.remove('dragging');
+            });
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', function() {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+
+                const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+                const targetDate = zone.dataset.date;
+
+                if (!targetDate || targetDate === 'No Date') {
+                    return;
+                }
+
+                if (data.classType !== 'reminders') {
+                    alert('Only Reminder items can be moved between days.');
+                    return;
+                }
+
+                $.ajax({
+                    url: `/reminders/${data.id}/move/`,
+                    type: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    data: {
+                        new_date: targetDate,
+                        class_type: data.classType
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + (response.error || 'Could not move reminder'));
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMsg = 'An error occurred while moving the reminder.';
+                        if (xhr.responseJSON && xhr.responseJSON.error) {
+                            errorMsg = xhr.responseJSON.error;
+                        }
+                        alert('Error: ' + errorMsg);
+                    }
+                });
+            });
+        });
+
+        // Handle quick add form submissions via AJAX
+        $('.quick-reminder-form').on('submit', function(e) {
+            e.preventDefault();
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalBtnText = submitBtn.text();
+            
+            // Disable button and show loading state
+            submitBtn.prop('disabled', true).text('Adding...');
+            
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                dataType: 'json',
+                success: function(response) {
+                    if (response.success) {
+                        // Clear the input field
+                        form.find('input[name="title"]').val('');
+                        
+                        // Reload the page to show the new reminder
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'An error occurred while adding the reminder.';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    alert('Error: ' + errorMsg);
+                },
+                complete: function() {
+                    // Re-enable button and restore text
+                    submitBtn.prop('disabled', false).text(originalBtnText);
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

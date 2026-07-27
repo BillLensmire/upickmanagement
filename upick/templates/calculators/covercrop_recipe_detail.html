@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_recipe_list' %}">Recipes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ recipe.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <a href="{% url 'calculators:covercrop_recipe_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <a href="{% url 'calculators:covercrop_recipe_update' recipe.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'calculators:covercrop_recipe_duplicate' recipe.pk %}" class="btn btn-info">
+                    <i class="fas fa-copy"></i> Duplicate
+                </a>
+                <a href="{% url 'calculators:covercrop_recipe_delete' recipe.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Recipe Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">{{ recipe.name }}</dd>
+
+                        <dt class="col-sm-4">Description:</dt>
+                        <dd class="col-sm-8">{{ recipe.description|default:"N/A"|linebreaks }}</dd>
+
+                        <dt class="col-sm-4">Total Rate:</dt>
+                        <dd class="col-sm-8">{{ recipe.total_rate_oz_per_acre|floatformat:2 }} oz/acre</dd>
+
+                        <dt class="col-sm-4">Created:</dt>
+                        <dd class="col-sm-8">{{ recipe.created_at|date:"m/d/Y" }}</dd>
+
+                        <dt class="col-sm-4">Created By:</dt>
+                        <dd class="col-sm-8">{{ recipe.user.get_full_name|default:recipe.user.username }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <a href="{% url 'calculators:covercrop_calculator' %}?recipe={{ recipe.pk }}" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-calculator"></i> Use in Calculator
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Seeds in Mix</h5>
+                    <a href="{% url 'calculators:covercrop_recipe_item_create' recipe.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Seed
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recipe_items %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Seed</th>
+                                    <th>Family</th>
+                                    <th>Rate (oz/ac)</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recipe_items %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'calculators:covercrop_seed_detail' item.seed.pk %}">
+                                            {{ item.seed.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ item.seed.plant_family.name|default:"-" }}</td>
+                                    <td>{{ item.rate_oz_per_acre|floatformat:2 }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'calculators:covercrop_recipe_item_update' item.pk %}" class="btn btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'calculators:covercrop_recipe_item_delete' item.pk %}" class="btn btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-success">
+                                    <th colspan="2">Total</th>
+                                    <th>{{ recipe.total_rate_oz_per_acre|floatformat:2 }} oz/ac</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No seeds added yet. <a href="{% url 'calculators:covercrop_recipe_item_create' recipe.pk %}">Add seeds to this recipe</a>.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<li class="reminder-item {% if reminder.priority == 1 %}reminder-priority-1{% elif reminder.priority == 2 %}reminder-priority-2{% elif reminder.priority == 3 %}reminder-priority-3{% endif %}">
+    <div class="d-flex align-items-start"> 
+        <div class="reminder-checkbox me-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" 
+                       {% if reminder.completed %}checked="true"{% endif %} 
+                       data-reminder-id="{{ reminder.id }}"
+                       data-classtype="{{ reminder.class_type }}">
+            </div>
+        </div>
+        <div class="flex-grow-1"> 
+            <a href="{% url 'schedule:amendmentschedule_detail' reminder.pk %}?returnto=reminders" class="text-decoration-none">
+                <div class="reminder-title fw-medium {% if reminder.applied %}reminder-completed{% endif %} {% if reminder.is_overdue %}reminder-overdue{% endif %}">
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {{ reminder.title_reminder }}
+                </div>
+            </a>
+            {% if reminder.notes %}
+                <div class="text-muted small mt-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ reminder.notes }}</div>
+            {% endif %}
+        </div>
+    </div>
+</li> 

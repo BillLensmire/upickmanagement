@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Boron Sources{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Boron Sources</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Boron Sources</h1>
+            <p class="lead">Manage boron source materials and their elemental boron percentages</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'calculators:boron_source_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Add Boron Source
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if boron_sources %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Boron %</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for source in boron_sources %}
+                                <tr{% if not source.is_active %} class="table-secondary"{% endif %}>
+                                    <td><strong>{{ source.name }}</strong></td>
+                                    <td>{{ source.boron_percentage }}%</td>
+                                    <td>{{ source.description|default:"-"|truncatewords:15 }}</td>
+                                    <td>
+                                        {% if source.is_active %}
+                                            <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'calculators:boron_source_update' source.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if source.is_active %}
+                                        <form method="post" action="{% url 'calculators:boron_source_delete' source.pk %}" class="d-inline" onsubmit="return confirm('Deactivate this boron source?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No boron sources added yet. Click "Add Boron Source" to create one.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

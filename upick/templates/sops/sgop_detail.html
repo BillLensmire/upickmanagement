@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ sgop.title }} - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sops:sgop_list' %}">Growing Procedures</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ sgop.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            {{ sgop.title }}
+            <span class="badge {% if sgop.status == 'ACTIVE' %}bg-success{% elif sgop.status == 'DRAFT' %}bg-warning{% else %}bg-secondary{% endif %}">
+                {{ sgop.get_status_display }}
+            </span>
+        </h1>
+        <div>
+            <a href="{% url 'sops:sgop_edit' sgop.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'sops:sgop_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            {% if sgop.description %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Description</h5>
+                </div>
+                <div class="card-body">
+                    {{ sgop.description|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if sgop.key_success_factors %}
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-check-circle"></i> Key Success Factors</h5>
+                </div>
+                <div class="card-body">
+                    {{ sgop.key_success_factors|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if sgop.common_problems %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Common Problems</h5>
+                </div>
+                <div class="card-body">
+                    {{ sgop.common_problems|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Phases</h5>
+                    <a href="{% url 'sops:phase_create' sgop_id=sgop.pk %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Add Phase
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if phases %}
+                        <div class="accordion" id="phasesAccordion">
+                            {% for phase in phases %}
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="heading{{ phase.pk }}">
+                                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ phase.pk }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ phase.pk }}">
+                                            <span class="badge bg-primary me-2">{{ phase.order }}</span>
+                                            {{ phase.name }}
+                                            <span class="badge bg-secondary ms-2">{{ phase.get_phase_type_display }}</span>
+                                            {% if phase.days_from_start_low and phase.days_from_start_high %}
+                                                <small class="text-muted ms-2">Days {{ phase.days_from_start_low }}-{{ phase.days_from_start_high }}</small>
+                                            {% endif %}
+                                        </button>
+                                    </h2>
+                                    <div id="collapse{{ phase.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ phase.pk }}" data-bs-parent="#phasesAccordion">
+                                        <div class="accordion-body">
+                                            {% if phase.description %}
+                                                <p>{{ phase.description }}</p>
+                                            {% endif %}
+                                            
+                                            {% if phase.key_actions %}
+                                                <h6>Key Actions</h6>
+                                                <p>{{ phase.key_actions|linebreaks }}</p>
+                                            {% endif %}
+                                            
+                                            {% if phase.mineral_focus %}
+                                                <h6>Mineral Focus</h6>
+                                                <p>{{ phase.mineral_focus|linebreaks }}</p>
+                                            {% endif %}
+                                            
+                                            {% if phase.cpoi_stage %}
+                                                <p><strong>CPOI Stage:</strong> {{ phase.cpoi_stage }}</p>
+                                            {% endif %}
+                                            
+                                            <h6 class="mt-3">Steps</h6>
+                                            {% if phase.steps.all %}
+                                                <ul class="list-group">
+                                                    {% for step in phase.steps.all %}
+                                                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                                                            <div class="ms-2 me-auto">
+                                                                <div class="fw-bold">
+                                                                    {{ step.step_number }}. {{ step.title }}
+                                                                    {% if step.is_critical %}
+                                                                        <span class="badge bg-danger">Critical</span>
+                                                                    {% endif %}
+                                                                </div>
+                                                                <small>{{ step.instruction|truncatechars:100 }}</small>
+                                                            </div>
+                                                            <div>
+                                                                <a href="{% url 'sops:step_edit' step.pk %}" class="btn btn-sm btn-outline-primary">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </a>
+                                                                <a href="{% url 'sops:step_delete' step.pk %}" class="btn btn-sm btn-outline-danger">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </a>
+                                                            </div>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% else %}
+                                                <p class="text-muted">No steps defined yet.</p>
+                                            {% endif %}
+                                            
+                                            <div class="mt-3">
+                                                <a href="{% url 'sops:step_create' phase_id=phase.pk %}" class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-plus"></i> Add Step
+                                                </a>
+                                                <a href="{% url 'sops:phase_edit' phase.pk %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i> Edit Phase
+                                                </a>
+                                                <a href="{% url 'sops:phase_delete' phase.pk %}" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i> Delete Phase
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            No phases defined yet. <a href="{% url 'sops:phase_create' sgop_id=sgop.pk %}">Add the first phase</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl>
+                        <dt>Plant Type</dt>
+                        <dd>{{ sgop.get_plant_type_display }}</dd>
+                        
+                        <dt>Plant</dt>
+                        <dd>
+                            {% if sgop.plant %}
+                                {{ sgop.plant.name }}
+                            {% elif sgop.perennial_plant %}
+                                {{ sgop.perennial_plant.name }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </dd>
+                        
+                        {% if sgop.variety %}
+                        <dt>Variety</dt>
+                        <dd>{{ sgop.variety.name }}</dd>
+                        {% endif %}
+                        
+                        {% if sgop.cpoi_plant_type %}
+                        <dt>CPOI Plant Type</dt>
+                        <dd>{{ sgop.cpoi_plant_type.name }}</dd>
+                        {% endif %}
+                        
+                        <dt>Version</dt>
+                        <dd>{{ sgop.version }}</dd>
+                        
+                        {% if sgop.growing_season_start %}
+                        <dt>Growing Season</dt>
+                        <dd>{{ sgop.growing_season_start|date:"M d" }} - {{ sgop.growing_season_end|date:"M d" }}</dd>
+                        {% endif %}
+                        
+                        <dt>Created By</dt>
+                        <dd>{{ sgop.created_by.get_full_name|default:sgop.created_by.username }}</dd>
+                        
+                        <dt>Created</dt>
+                        <dd>{{ sgop.created_at|date:"M d, Y" }}</dd>
+                        
+                        <dt>Updated</dt>
+                        <dd>{{ sgop.updated_at|date:"M d, Y" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

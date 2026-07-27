@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-3"><i class="bi bi-thermometer-half me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% else %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="lead mb-0">Track Growing Degree Unit accumulation for your crops</p>
+        <a href="{% url 'weather:gdu_create' %}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i>Add Tracker
+        </a>
+    </div>
+
+    {% if trackers %}
+        <div class="row">
+            {% for tracker in trackers %}
+            <div class="col-lg-6 col-xl-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 fw-bold">{{ tracker.name }}</h6>
+                        <div>
+                            <a href="{% url 'weather:gdu_update' tracker.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{% url 'weather:gdu_delete' tracker.pk %}" class="d-inline" onsubmit="return confirm('Deactivate this tracker?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% if tracker.plant %}
+                            <p class="mb-1"><strong>Crop:</strong> {{ tracker.plant.name }}
+                                {% if tracker.variety %} — {{ tracker.variety.variety_name }}{% endif %}
+                            </p>
+                        {% endif %}
+                        <p class="mb-1"><strong>Planted:</strong> {{ tracker.planting_date|date:"M d, Y" }}</p>
+                        <p class="mb-1"><strong>Base Temp:</strong> {{ tracker.base_temp_f }}°F</p>
+
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="fw-bold">Accumulated GDU</span>
+                                <span class="fw-bold">{{ tracker.accumulated_gdu|floatformat:0 }}
+                                    {% if tracker.target_gdu %}/ {{ tracker.target_gdu|floatformat:0 }}{% endif %}
+                                </span>
+                            </div>
+                            {% if tracker.target_gdu %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if tracker.progress_pct >= 90 %}bg-success{% elif tracker.progress_pct >= 50 %}bg-info{% else %}bg-warning{% endif %}"
+                                     role="progressbar"
+                                     style="width: {{ tracker.progress_pct }}%"
+                                     aria-valuenow="{{ tracker.progress_pct|floatformat:0 }}"
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    {{ tracker.progress_pct|floatformat:0 }}%
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if tracker.growth_stage %}
+                        <div class="mt-2">
+                            <span class="badge bg-secondary">{{ tracker.growth_stage }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if tracker.last_calculated_date %}
+                        <small class="text-muted d-block mt-2">Last calculated: {{ tracker.last_calculated_date|date:"M d, Y" }}</small>
+                        {% endif %}
+
+                        {% if tracker.notes %}
+                        <p class="small text-muted mt-2 mb-0">{{ tracker.notes|truncatewords:20 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No GDU trackers yet. Click "Add Tracker" to start monitoring heat unit accumulation for your crops.
+        </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

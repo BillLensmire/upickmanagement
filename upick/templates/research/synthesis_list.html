@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Knowledge Synthesis - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Knowledge Synthesis</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Knowledge Synthesis</h1>
+        <a href="{% url 'research:synthesis_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Create Synthesis
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if syntheses %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Published</th>
+                                <th>Sources</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for synthesis in syntheses %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'research:synthesis_detail' synthesis.pk %}">
+                                            {{ synthesis.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ synthesis.get_synthesis_type_display }}</td>
+                                    <td>
+                                        {% if synthesis.is_published %}
+                                            <span class="badge bg-success">Published</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Draft</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ synthesis.source_entries.count }}</td>
+                                    <td>{{ synthesis.updated_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'research:synthesis_edit' synthesis.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteSynthesisModal{{ synthesis.pk }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        
+                                        <div class="modal fade" id="deleteSynthesisModal{{ synthesis.pk }}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Confirm Delete</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Are you sure you want to delete <strong>{{ synthesis.title }}</strong>?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <form action="{% url 'research:synthesis_delete' synthesis.pk %}" method="post" style="display: inline;">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No knowledge syntheses found. <a href="{% url 'research:synthesis_create' %}">Create your first synthesis</a>.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

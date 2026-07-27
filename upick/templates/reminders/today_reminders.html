@@ -1,0 +1,39 @@
+{% extends "reminders/base_reminder.html" %}
+
+{% block reminders_content %}
+<div class="container">
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if reminders_by_today %}
+            <div class="card shadow-sm mb-4" style="z-index: 2">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Today</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-unstyled mb-0">
+                        {% for date, reminders in reminders_by_today.items %}
+                            <li class="mb-2">
+                                <h5 class="mb-0">{{ date }}</h5>
+                                <ul class="list-unstyled mb-0">
+                                    {% for reminder in reminders %}
+                                        {% include "reminders/includes/reminder_item.html" %}
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-check display-4 text-muted"></i>
+                    <p class="mt-3 text-muted">No reminders for today</p>
+                    <a href="{% url 'reminders:reminder_create' %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-lg me-1"></i> Add Reminder
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Import Growth Stages - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="mb-0">Import Predefined Growth Stages</h1>
+                <a class="btn btn-outline-secondary" href="{% url 'schedule:growth_stage_list' %}">Back</a>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <button type="submit" class="btn btn-primary">Import</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-3" role="alert">
+                Select a target plant (annual or perennial), choose a predefined plant profile, then select which stages to import.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const profile = document.getElementById('id_predefined_plant_profile');
+        if (!profile) return;
+
+        profile.addEventListener('change', function () {
+            const annual = document.getElementById('id_target_annual_plant');
+            const perennial = document.getElementById('id_target_perennial_plant');
+
+            const params = new URLSearchParams();
+            if (annual && annual.value) params.set('target_annual_plant', annual.value);
+            if (perennial && perennial.value) params.set('target_perennial_plant', perennial.value);
+            if (profile.value) params.set('predefined_plant_profile', profile.value);
+
+            window.location.search = params.toString();
+        });
+    })();
+</script>
+{% endblock %}

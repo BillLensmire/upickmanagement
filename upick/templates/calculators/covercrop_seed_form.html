@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_seed_list' %}">Seeds</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}Add{% endif %}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.plant_family.id_for_label }}" class="form-label">
+                                Plant Family <span class="text-danger">*</span>
+                            </label>
+                            {{ form.plant_family }}
+                            {% if form.plant_family.errors %}
+                            <div class="invalid-feedback d-block">{{ form.plant_family.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.plant_family.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.plant_species.id_for_label }}" class="form-label">
+                                Plant Species
+                            </label>
+                            {{ form.plant_species }}
+                            {% if form.plant_species.errors %}
+                            <div class="invalid-feedback d-block">{{ form.plant_species.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.plant_species.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Description
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Active
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'calculators:covercrop_seed_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">{{ submit_text }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

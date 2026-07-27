@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Material Purchases - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Material Purchases</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Material Purchases</h1>
+            <p class="lead">Track purchase history and costs for materials</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:purchase_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Record Purchase
+            </a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="material" class="form-label">Filter by Material</label>
+                    <select name="material" id="material" class="form-select">
+                        <option value="">All Materials</option>
+                        {% for material in materials %}
+                            <option value="{{ material.id }}" {% if selected_material == material.id|stringformat:"s" %}selected{% endif %}>
+                                {{ material.name }} ({{ material.get_material_type_display }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-2"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if purchases %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Material</th>
+                                <th>Quantity</th>
+                                <th>Total Cost</th>
+                                <th>Cost/Gram</th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for purchase in purchases %}
+                                <tr>
+                                    <td>{{ purchase.purchase_date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <strong>{{ purchase.material.name }}</strong>
+                                        <br><small class="text-muted">{{ purchase.material.get_material_type_display }}</small>
+                                    </td>
+                                    <td>
+                                        {{ purchase.quantity_grams|floatformat:2 }}g
+                                        <br><small class="text-muted">
+                                            {{ purchase.quantity_kg|floatformat:3 }}kg / {{ purchase.quantity_lbs|floatformat:3 }}lbs
+                                        </small>
+                                    </td>
+                                    <td>${{ purchase.total_cost|floatformat:2 }}</td>
+                                    <td>${{ purchase.cost_per_gram|floatformat:4 }}</td>
+                                    <td>{{ purchase.supplier|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'chemistry:purchase_update' purchase.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:purchase_delete' purchase.pk %}" class="d-inline" onsubmit="return confirm('Delete this purchase record?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if selected_material %}&material={{ selected_material }}{% endif %}">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_material %}&material={{ selected_material }}{% endif %}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_material %}&material={{ selected_material }}{% endif %}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if selected_material %}&material={{ selected_material }}{% endif %}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="text-muted">No purchases recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

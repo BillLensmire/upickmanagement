@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-3"><i class="bi bi-gear me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Farm Location</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <h6 class="fw-bold mb-3">Address (Optional)</h6>
+                        <div class="row">
+                            <div class="col-md-5 mb-3">
+                                <label for="{{ form.city.id_for_label }}" class="form-label">City</label>
+                                {{ form.city }}
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="{{ form.state.id_for_label }}" class="form-label">State</label>
+                                {{ form.state }}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.zip_code.id_for_label }}" class="form-label">ZIP Code</label>
+                                {{ form.zip_code }}
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">Coordinates <span class="text-danger">*</span></h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.latitude.id_for_label }}" class="form-label">Latitude</label>
+                                {{ form.latitude }}
+                                {% if form.latitude.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.latitude.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.longitude.id_for_label }}" class="form-label">Longitude</label>
+                                {{ form.longitude }}
+                                {% if form.longitude.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.longitude.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="form-text">Latitude and longitude are required. NWS grid data will be auto-resolved on save.</p>
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <h6 class="fw-bold mb-3 mt-3">Notification Settings</h6>
+                        <div class="mb-3 form-check">
+                            {{ form.weather_alerts_enabled }}
+                            <label class="form-check-label" for="{{ form.weather_alerts_enabled.id_for_label }}">
+                                Enable weather alert monitoring
+                            </label>
+                        </div>
+                        <div class="mb-3 form-check">
+                            {{ form.weather_email_enabled }}
+                            <label class="form-check-label" for="{{ form.weather_email_enabled.id_for_label }}">
+                                Enable email notifications for weather alerts
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'weather:dashboard' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Save Configuration</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">NWS Grid Info</h5>
+                </div>
+                <div class="card-body">
+                    {% if config.nws_grid_office %}
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr><td><strong>Forecast Office</strong></td><td>{{ config.nws_grid_office }}</td></tr>
+                            <tr><td><strong>Grid Point</strong></td><td>{{ config.nws_grid_x }}, {{ config.nws_grid_y }}</td></tr>
+                            <tr><td><strong>Observation Station</strong></td><td>{{ config.nws_station_id|default:"—" }}</td></tr>
+                            <tr><td><strong>Radar Station</strong></td><td>{{ config.nws_radar_station|default:"—" }}</td></tr>
+                            <tr><td><strong>County Zone</strong></td><td>{{ config.nws_county_zone|default:"—" }}</td></tr>
+                        </table>
+                    {% else %}
+                        <p class="text-muted mb-0">Not yet configured. Enter coordinates and save to auto-resolve NWS grid data.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Cron Setup</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small mb-2">Add these to your crontab to enable automatic weather data collection and alerts:</p>
+                    <pre class="bg-light p-2 small mb-0"># Fetch weather data every 15 min
+*/15 * * * * cd /path/to/upick && .venv/bin/python manage.py fetch_weather
+
+# Daily summary at 11:55 PM
+55 23 * * * cd /path/to/upick && .venv/bin/python manage.py fetch_daily_summary
+
+# Send alert emails every 30 min
+*/30 * * * * cd /path/to/upick && .venv/bin/python manage.py send_weather_alerts</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

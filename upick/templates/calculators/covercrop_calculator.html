@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Cover Crop Calculator</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+            <p class="lead">Calculate seed requirements for your cover crop mix based on bed dimensions.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{% translate "Calculator Inputs" %}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.recipe.id_for_label }}" class="form-label">
+                                {% translate "Cover Crop Recipe" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.recipe }}
+                            {% if form.recipe.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.recipe.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                {{ form.recipe.help_text }}
+                                <a href="{% url 'calculators:covercrop_recipe_list' %}">Manage Recipes</a>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <label for="{{ form.bed_width.id_for_label }}" class="form-label">
+                                {% translate "Bed Width (inches)" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.bed_width }}
+                            {% if form.bed_width.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.bed_width.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.bed_width.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.bed_length.id_for_label }}" class="form-label">
+                                {% translate "Bed Length (feet)" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.bed_length }}
+                            {% if form.bed_length.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.bed_length.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.bed_length.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.number_of_beds.id_for_label }}" class="form-label">
+                                {% translate "Number of Beds" %} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.number_of_beds }}
+                            {% if form.number_of_beds.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.number_of_beds.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.number_of_beds.help_text }}</div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calculator"></i> {% translate "Calculate" %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Quick Links</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'calculators:covercrop_seed_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-seedling"></i> Manage Seeds
+                        </a>
+                        <a href="{% url 'calculators:covercrop_recipe_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list"></i> Manage Recipes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            {% if results %}
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">{% translate "Calculation Results" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">{% translate "Recipe" %}</h6>
+                            <h4>{{ results.recipe_name }}</h4>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">{% translate "Bed Information" %}</h6>
+                        </div>
+                        <div class="col-6"><strong>Bed Width:</strong></div>
+                        <div class="col-6 text-end">{{ results.bed_width_inches|floatformat:2 }} inches</div>
+                        <div class="col-6"><strong>Bed Length:</strong></div>
+                        <div class="col-6 text-end">{{ results.bed_length_feet|floatformat:2 }} feet</div>
+                        <div class="col-6"><strong>Number of Beds:</strong></div>
+                        <div class="col-6 text-end">{{ results.number_of_beds }}</div>
+                        <div class="col-6"><strong>Area per Bed:</strong></div>
+                        <div class="col-6 text-end">{{ results.bed_area_sq_ft|floatformat:2 }} sq ft</div>
+                        <div class="col-6"><strong>Total Area:</strong></div>
+                        <div class="col-6 text-end">{{ results.total_area_sq_ft|floatformat:2 }} sq ft ({{ results.total_area_acres|floatformat:4 }} acres)</div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted">{% translate "Seed Requirements" %}</h6>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Seed</th>
+                                    <th>Family</th>
+                                    <th class="text-end">Rate (oz/ac)</th>
+                                    <th class="text-end">Amount (oz)</th>
+                                    <th class="text-end">Amount (lbs)</th>
+                                    <th class="text-end">Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seed in results.seed_details %}
+                                <tr>
+                                    <td>{{ seed.name }}</td>
+                                    <td>{{ seed.plant_family|default:"-" }}</td>
+                                    <td class="text-end">{{ seed.rate_oz_per_acre|floatformat:2 }}</td>
+                                    <td class="text-end">{{ seed.oz_needed|floatformat:2 }}</td>
+                                    <td class="text-end">{{ seed.lbs_needed|floatformat:3 }}</td>
+                                    <td class="text-end">
+                                        {% if seed.has_purchase %}
+                                            ${{ seed.cost|floatformat:2 }}
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-success fw-bold">
+                                    <td colspan="5" class="text-end">Total Cost:</td>
+                                    <td class="text-end">${{ results.total_cost|floatformat:2 }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'calculators:covercrop_calculator' %}?clear_results=1" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-redo"></i> {% translate "New Calculation" %}
+                            </a>
+                            <a href="{% url 'calculators:covercrop_calculator_pdf' %}" class="btn btn-outline-danger btn-sm" target="_blank">
+                                <i class="fas fa-file-pdf"></i> {% translate "Export PDF" %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center text-muted">
+                    <i class="fas fa-seedling fa-3x mb-3"></i>
+                    <p>{% translate "Select a recipe and enter bed dimensions to calculate seed requirements." %}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

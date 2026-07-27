@@ -1,0 +1,375 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Purchase Record Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'perennialplants:purchase_record_list' %}">Purchase Records</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Details</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Purchase Record Details</h3>
+            <div>
+                <a href="{% url 'perennialplants:purchase_record_edit' purchase_record.id %}" class="btn btn-light btn-sm">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'perennialplants:purchase_record_delete' purchase_record.id %}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>General Information</h5>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Purchase Date</th>
+                            <td>{{ purchase_record.purchase_date|date:"m/d/Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Supplier</th>
+                            <td>{{ purchase_record.supplier.name|default:"Not specified" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Expected Delivery Date</th>
+                            <td>{{ purchase_record.expected_delivery_date|date:"m/d/Y"|default:"Not specified" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Deposit Amount</th>
+                            <td>{% if purchase_record.deposit_amount %}${{ purchase_record.deposit_amount }}{% else %}None{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Shipping Cost</th>
+                            <td>{% if purchase_record.shipping_cost %}${{ purchase_record.shipping_cost }}{% else %}None{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Tax Amount</th>
+                            <td>{% if purchase_record.tax_amount %}${{ purchase_record.tax_amount }}{% else %}None{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Other Cost</th>
+                            <td>{% if purchase_record.other_cost %}${{ purchase_record.other_cost }}{% else %}None{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Cost</th>
+                            <td>${{ purchase_record.total_purchase_calculated_cost|floatformat:2 }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <h5>Notes</h5>
+                    <div class="card">
+                        <div class="card-body">
+                            {% if purchase_record.notes %}
+                                <div class="notes-content">
+                                    {% for line in purchase_record.notes.splitlines %}
+                                        {{ line }}<br>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No notes available</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Items Section -->
+            <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Purchase Items</h5>
+                    <small class="text-muted">(Perennial Plants need to exist before adding purchase items)</small>
+                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#addItemModal">
+                        <i class="bi bi-plus-circle"></i> Add Purchase Item
+                    </button>
+                </div>
+                
+                {% if purchase_record.perennialplantpurchaseitem_set.all %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Plant</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Royalty Fee</th>
+                                <th>Plant Size</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in purchase_record.perennialplantpurchaseitem_set.all %}
+                            <tr>
+                                <td>{{ item.perennialplant.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>${{ item.unit_price }}</td>
+                                <td>{% if item.royalty_fee %}${{ item.royalty_fee }}{% else %}N/A{% endif %}</td>
+                                <td>{{ item.plant_size }}</td>
+                                <td>${{ item.total_calculated_cost|floatformat:2 }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editItemModal{{ item.id }}">Edit</button>
+                                        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteItemModal{{ item.id }}">Delete</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No purchase items found for this record. Add items using the button above.
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Documents Section -->
+            <div class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Documents</h5>
+                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addDocumentModal">
+                        <i class="bi bi-plus-circle"></i> Add Document
+                    </button>
+                </div>
+                
+                {% if documents %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Description</th>
+                                <th>Uploaded</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for document in documents %}
+                            <tr>
+                                <td>{{ document.short_description|slice:":30" }}{% if document.short_description|length > 30 %}...{% endif %}</td>
+                                <td>{{ document.short_description|default:"No description" }}</td>
+                                <td>{{ document.uploaded_at|date:"m/d/Y H:i" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ document.file.url }}" class="btn btn-sm btn-outline-primary" target="_blank" title="View in new tab">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a href="{{ document.file.url }}" class="btn btn-sm btn-outline-secondary" download title="Download">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <a href="{% url 'perennialplants:purchase_document_edit' purchase_record.id document.id %}" class="btn btn-sm btn-outline-info" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'perennialplants:purchase_document_delete' purchase_record.id document.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this document?')" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    No documents found for this purchase record. Add documents using the button above.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Add Document Modal -->
+        <div class="modal fade" id="addDocumentModal" tabindex="-1" aria-labelledby="addDocumentModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="addDocumentModalLabel">Add Document</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form method="post" action="{% url 'perennialplants:purchase_document_create' purchase_record.id %}" enctype="multipart/form-data">
+                        <div class="modal-body">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="id_file" class="form-label">File</label>
+                                <input type="file" name="file" class="form-control" id="id_file" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="id_short_description" class="form-label">Description (Optional)</label>
+                                <input type="text" name="short_description" class="form-control" id="id_short_description" 
+                                       placeholder="Enter a brief description of the document" maxlength="100">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Upload Document</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-footer">
+            <a href="{% url 'perennialplants:purchase_record_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for adding purchase items -->
+<div class="modal fade" id="addItemModal" tabindex="-1" aria-labelledby="addItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addItemModalLabel">Add Purchase Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'perennialplants:purchase_item_create' purchase_record_id=purchase_record.id %}">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="id_perennialplant" class="form-label">Plant:</label>
+                                <select name="perennialplant" class="form-select" id="id_perennialplant" required>
+                                    <option value="">---------</option>
+                                    {% for plant in perennial_plants %}
+                                        <option value="{{ plant.id }}">{{ plant.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_quantity" class="form-label">Quantity:</label>
+                                <input type="number" name="quantity" class="form-control" id="id_quantity" min="1" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_plant_size" class="form-label">Plant Size:</label>
+                                <input type="text" name="plant_size" class="form-control" id="id_plant_size" required>
+                                <small class="text-muted">E.g., "1 gallon", "Bare root", "4-inch pot"</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="id_unit_price" class="form-label">Unit Price ($):</label>
+                                <input type="number" name="unit_price" class="form-control" id="id_unit_price" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_royalty_fee" class="form-label">Royalty Fee ($):</label>
+                                <input type="number" name="royalty_fee" class="form-control" id="id_royalty_fee" step="0.01" min="0">
+                                <small class="text-muted">Optional. Leave blank if no royalty fee applies.</small>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_notes" class="form-label">Notes:</label>
+                                <textarea name="notes" class="form-control" id="id_notes" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Modal for editing purchase items -->
+{% for item in purchase_record.perennialplantpurchaseitem_set.all %}
+<div class="modal fade" id="editItemModal{{ item.id }}" tabindex="-1" aria-labelledby="editItemModalLabel{{ item.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editItemModalLabel{{ item.id }}">Edit Purchase Item</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'perennialplants:purchase_item_edit' purchase_record_id=purchase_record.id item_id=item.id %}">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="id_perennialplant_{{ item.id }}" class="form-label">Plant:</label>
+                                <select name="perennialplant" class="form-select" id="id_perennialplant_{{ item.id }}" required>
+                                    <option value="">---------</option>
+                                    {% for plant in perennial_plants %}
+                                        <option value="{{ plant.id }}" {% if plant.id == item.perennialplant.id %}selected{% endif %}>
+                                            {{ plant.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_quantity_{{ item.id }}" class="form-label">Quantity:</label>
+                                <input type="number" name="quantity" class="form-control" id="id_quantity_{{ item.id }}" min="1" value="{{ item.quantity }}" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_plant_size_{{ item.id }}" class="form-label">Plant Size:</label>
+                                <input type="text" name="plant_size" class="form-control" id="id_plant_size_{{ item.id }}" value="{{ item.plant_size }}" required>
+                                <small class="text-muted">E.g., "1 gallon", "Bare root", "4-inch pot"</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="id_unit_price_{{ item.id }}" class="form-label">Unit Price ($):</label>
+                                <input type="number" name="unit_price" class="form-control" id="id_unit_price_{{ item.id }}" step="0.01" min="0" value="{{ item.unit_price }}" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_royalty_fee_{{ item.id }}" class="form-label">Royalty Fee ($):</label>
+                                <input type="number" name="royalty_fee" class="form-control" id="id_royalty_fee_{{ item.id }}" step="0.01" min="0" value="{{ item.royalty_fee|default:'' }}">
+                                <small class="text-muted">Optional. Leave blank if no royalty fee applies.</small>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label for="id_notes_{{ item.id }}" class="form-label">Notes:</label>
+                                <textarea name="notes" class="form-control" id="id_notes_{{ item.id }}" rows="3">{{ item.notes|default:'' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modal for deleting purchase items -->
+{% for item in purchase_record.perennialplantpurchaseitem_set.all %}
+<div class="modal fade" id="deleteItemModal{{ item.id }}" tabindex="-1" aria-labelledby="deleteItemModalLabel{{ item.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteItemModalLabel{{ item.id }}">Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the purchase item for <strong>{{ item.perennialplant.name }}</strong>?</p>
+                <p class="text-danger"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'perennialplants:purchase_item_delete' purchase_record_id=purchase_record.id item_id=item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

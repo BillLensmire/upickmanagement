@@ -1,0 +1,93 @@
+{% extends "reminders/base_reminder.html" %}
+
+{% block reminders_content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">{{ group.name }}</h2>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if reminders %}
+                <ul class="list-unstyled mb-0">
+                    {% for reminder in reminders %}
+                        <li class="reminder-item p-3 {% if reminder.priority == 1 %}reminder-priority-1{% elif reminder.priority == 2 %}reminder-priority-2{% elif reminder.priority == 3 %}reminder-priority-3{% endif %}">
+                            <div class="d-flex align-items-start">
+                                <div class="reminder-checkbox me-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               {% if reminder.completed %}checked{% endif %} 
+                                               data-reminder-id="{{ reminder.id }}">
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <a href="{% url 'reminders:reminder_detail' reminder.pk %}" class="text-decoration-none">
+                                        <div class="reminder-title fw-medium {% if reminder.completed %}reminder-completed{% endif %} {% if reminder.is_overdue %}reminder-overdue{% endif %}">
+                                            {{ reminder.title }}
+                                        </div>
+                                        {% if reminder.notes %}
+                                            <div class="text-muted small mt-1">{{ reminder.notes }}</div>
+                                        {% endif %}
+                                        <div class="d-flex align-items-center mt-2">
+                                            {% if reminder.due_date %}
+                                                <span class="badge bg-light text-dark me-2">
+                                                    <i class="bi bi-calendar-event me-1"></i>
+                                                    {{ reminder.due_date|date:"m/d/Y" }}
+                                                    {% if reminder.due_time %}
+                                                        {{ reminder.due_time|time:"g:i A" }}
+                                                    {% endif %}
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if reminder.repeat > 0 %}
+                                                <span class="badge bg-light text-dark me-2" data-bs-toggle="tooltip" title="Repeats: {{ reminder.get_repeat_display }}">
+                                                    <i class="bi bi-arrow-repeat"></i>
+                                                </span>
+                                            {% endif %}
+                                            
+                                            {% if reminder.priority == 1 %}
+                                                <span class="badge bg-danger me-2" data-bs-toggle="tooltip" title="High Priority">
+                                                    <i class="bi bi-exclamation-circle"></i>
+                                                </span>
+                                            {% elif reminder.priority == 2 %}
+                                                <span class="badge bg-warning text-dark me-2" data-bs-toggle="tooltip" title="Medium Priority">
+                                                    <i class="bi bi-exclamation"></i>
+                                                </span>
+                                            {% elif reminder.priority == 3 %}
+                                                <span class="badge bg-primary me-2" data-bs-toggle="tooltip" title="Low Priority">
+                                                    <i class="bi bi-arrow-down"></i>
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </a>
+                                </div>
+                                <div>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><a class="dropdown-item" href="{% url 'reminders:reminder_update' reminder.pk %}">Edit</a></li>
+                                            <li><a class="dropdown-item" href="{% url 'reminders:reminder_delete' reminder.pk %}">Delete</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-collection display-4 text-muted"></i>
+                    <p class="mt-3 text-muted">No reminders in this list</p>
+                    <a href="{% url 'reminders:reminder_create' %}" class="btn btn-primary mt-2">
+                        <i class="bi bi-plus-lg me-1"></i> Add Reminder
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

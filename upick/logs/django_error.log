@@ -1,0 +1,26 @@
+ERROR 2025-12-23 11:24:19,746 log 42510 135254146852544 Invalid content type: 
+Traceback (most recent call last):
+  File "/var/www/upickmanagement/.venv/lib/python3.12/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/upickmanagement/.venv/lib/python3.12/site-packages/django/utils/deprecation.py", line 119, in __call__
+    response = self.process_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/www/upickmanagement/upick/apps/security/middleware.py", line 266, in process_request
+    raise SuspiciousOperation(f"Invalid content type: {content_type}")
+django.core.exceptions.SuspiciousOperation: Invalid content type: 
+ERROR 2026-07-08 07:55:58,291 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:55:59,944 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:16,067 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:16,917 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:17,434 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:17,921 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:24,793 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:26,579 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:29,276 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:41,143 basehttp 1178319 126719302112832 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:41,149 basehttp 1178319 126719179400768 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:43,847 basehttp 1178319 126719179400768 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:43,849 basehttp 1178319 126719179400768 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:44,489 basehttp 1178319 126719179400768 You're accessing the development server over HTTPS, but it only supports HTTP.
+ERROR 2026-07-08 07:56:44,504 basehttp 1178319 126719179400768 You're accessing the development server over HTTPS, but it only supports HTTP.

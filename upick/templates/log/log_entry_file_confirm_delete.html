@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'log:log_parent_list' %}">Garden Log</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'log:log_parent_detail' log_parent.pk %}">{{ log_parent.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                Are you sure you want to delete this file? This action cannot be undone.
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6 mx-auto">
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="card-title mb-0">File to Delete</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Filename:</strong> {{ object.file.name|cut:"files/log_files/" }}</p>
+                            {% if object.description %}
+                            <p><strong>Description:</strong> {{ object.description }}</p>
+                            {% endif %}
+                            <a href="{{ object.file.url }}" class="btn btn-outline-primary" target="_blank">
+                                <i class="bi bi-file-earmark me-1"></i>View File
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'log:log_parent_detail' log_parent.pk %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

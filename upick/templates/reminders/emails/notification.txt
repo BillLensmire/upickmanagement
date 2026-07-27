@@ -1,0 +1,27 @@
+REMINDER NOTIFICATION - {{ notification.get_notification_type_display }}
+
+Hello {{ user.get_full_name|default:user.username }},
+
+This is a friendly reminder about an upcoming task:
+
+REMINDER DETAILS:
+{{ reminder.title }}
+
+{% if reminder.notes %}Notes: {{ reminder.notes }}
+{% endif %}
+{% if reminder.description %}Description: {{ reminder.description }}
+{% endif %}
+{% if reminder.location_url %}Event Link: {{ reminder.location_url }}
+{% endif %}
+Due: {{ reminder.due_date|date:"l, F d, Y" }}{% if reminder.due_time %} at {{ reminder.due_time|time:"g:i A" }}{% endif %}
+
+{% if reminder.priority > 0 %}Priority: {% if reminder.priority == 1 %}High{% elif reminder.priority == 2 %}Medium{% elif reminder.priority == 3 %}Low{% endif %}
+{% endif %}
+
+View your reminder online: {{ base_url }}{{ reminder_url }}
+
+Don't forget to mark it as complete when you're done!
+
+---
+This is an automated notification from your reminder system.
+To modify your notification preferences, edit the reminder in your account.

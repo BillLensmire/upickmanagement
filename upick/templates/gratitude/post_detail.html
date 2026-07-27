@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">{{ post.title }}</h2>
+    <div>
+      <a href="{% url 'gratitude:post_update' post.pk %}" class="btn btn-outline-primary me-2">
+        <i class="bi bi-pencil me-1"></i>Edit
+      </a>
+      {% if post.status == 'FAILED' %}
+      <form method="post" action="{% url 'gratitude:post_retry' post.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning me-2"><i class="bi bi-arrow-repeat me-1"></i>Retry</button>
+      </form>
+      {% endif %}
+      <a href="{% url 'gratitude:post_delete' post.pk %}" class="btn btn-outline-danger me-2">
+        <i class="bi bi-trash me-1"></i>Delete
+      </a>
+      <a href="{% url 'gratitude:dashboard' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-sm-3">
+      <span class="badge fs-6
+        {% if post.status == 'PUBLISHED' %}bg-success
+        {% elif post.status == 'SCHEDULED' %}bg-primary
+        {% elif post.status == 'FAILED' %}bg-danger
+        {% else %}bg-secondary{% endif %}">
+        {{ post.get_status_display }}
+      </span>
+    </div>
+    <div class="col-sm-3"><strong>Platform:</strong> {{ post.get_platforms_display }}</div>
+    {% if post.scheduled_at %}
+    <div class="col-sm-3"><strong>Scheduled:</strong> {{ post.scheduled_at|date:"D, M j, Y g:i a" }}</div>
+    {% endif %}
+    {% if post.published_at %}
+    <div class="col-sm-3"><strong>Published:</strong> {{ post.published_at|date:"D, M j, Y g:i a" }}</div>
+    {% endif %}
+  </div>
+
+  {% if post.attached_photos.all %}
+  <div class="card mb-3">
+    <div class="card-header"><strong>Attached Photos</strong></div>
+    <div class="card-body">
+      <div class="row g-2">
+        {% for photo in post.attached_photos.all %}
+        <div class="col-3 col-md-2">
+          <img src="{{ photo.file.url }}" class="img-fluid rounded" alt="{{ photo.caption }}" style="max-height:100px;object-fit:cover;width:100%">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-3">
+    {% if post.facebook_content %}
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-facebook text-primary"></i><strong>Facebook</strong>
+        </div>
+        <div class="card-body">
+          <p style="white-space:pre-wrap;">{{ post.facebook_content }}</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% if post.x_content %}
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-twitter-x"></i><strong>X (Twitter)</strong>
+        </div>
+        <div class="card-body">
+          <p style="white-space:pre-wrap;">{{ post.x_content }}</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if post.publish_logs.all %}
+  <div class="card mt-3">
+    <div class="card-header"><strong>Publish Log</strong></div>
+    <div class="card-body p-0">
+      <table class="table mb-0">
+        <thead><tr><th>Platform</th><th>Status</th><th>Time</th><th>Response</th></tr></thead>
+        <tbody>
+          {% for log in post.publish_logs.all %}
+          <tr>
+            <td>{{ log.platform }}</td>
+            <td>
+              {% if log.success %}<span class="badge bg-success">OK</span>
+              {% else %}<span class="badge bg-danger">Failed</span>{% endif %}
+            </td>
+            <td>{{ log.timestamp|date:"M j, g:i a" }}</td>
+            <td><small class="text-muted">{{ log.response_text|truncatechars:100 }}</small></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

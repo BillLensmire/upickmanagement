@@ -1,0 +1,45 @@
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'weather:dashboard' %}">
+            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'hourly' %}active{% endif %}" href="{% url 'weather:hourly' %}">
+            <i class="bi bi-clock me-1"></i> Hourly
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'forecast' %}active{% endif %}" href="{% url 'weather:forecast' %}">
+            <i class="bi bi-calendar-week me-1"></i> Forecast
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'visual_forecast' %}active{% endif %}" href="{% url 'weather:visual_forecast' %}">
+            <i class="bi bi-bar-chart-line me-1"></i> Visual
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'historical' %}active{% endif %}" href="{% url 'weather:historical' %}">
+            <i class="bi bi-graph-up me-1"></i> Historical
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'gdu_list' or request.resolver_match.url_name == 'gdu_create' or request.resolver_match.url_name == 'gdu_update' %}active{% endif %}" href="{% url 'weather:gdu_list' %}">
+            <i class="bi bi-thermometer-half me-1"></i> GDU Tracker
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'alerts' %}active{% endif %}" href="{% url 'weather:alerts' %}">
+            <i class="bi bi-exclamation-triangle me-1"></i> Alerts
+            {% if unack_crop_alert_count or active_alert_count %}
+                <span class="badge bg-danger">{{ unack_crop_alert_count|add:active_alert_count }}</span>
+            {% endif %}
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'config' %}active{% endif %}" href="{% url 'weather:config' %}">
+            <i class="bi bi-gear me-1"></i> Config
+        </a>
+    </li>
+</ul>

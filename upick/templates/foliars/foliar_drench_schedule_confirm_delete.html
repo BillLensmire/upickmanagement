@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Foliar Schedule{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="card-title h5 mb-0">Delete Foliar Schedule</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-4">Are you sure you want to delete the foliar schedule for <strong>{{ foliar_drench_schedule.foliar_drench_crop.crop_name }}</strong> scheduled on <strong>{{ foliar_drench_schedule.scheduled_date|date:"m/d/Y" }}</strong>?</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

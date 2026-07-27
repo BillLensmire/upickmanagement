@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Maintenance Task{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">  <!-- Increased width for more complex form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Maintenance Task</h2>
+                    <p class="text-muted mb-0">For {{ perennial_plant.name }} ({{ perennial_plant.get_plant_type_display }})</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h5>Please correct the following errors:</h5>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Basic Information -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Basic Information</h4>
+                                <p class="text-muted mb-0 small">Name, description and task type</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        {{ form.name|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form.task_type|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        {{ form.description|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Labor and Material Costs -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Labor and Material Costs</h4>
+                                <p class="text-muted mb-0 small">Labor rate, time required, and material costs</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.hourly_rate|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.estimated_hours_per_occurrence|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.material_cost_per_occurrence|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.material_description|as_crispy_field }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.plants_per_occurrence|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.applicable_years|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Seasonal Task Details (conditionally shown) -->
+                        <div class="card mb-4" id="seasonal-details">
+                            <div class="card-header">
+                                <h4 class="mb-0">Seasonal Task Details</h4>
+                                <p class="text-muted mb-0 small">When during the year this task is performed</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        {{ form.start_month|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form.start_week|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form.end_month|as_crispy_field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form.end_week|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recurring Task Details (conditionally shown) -->
+                        <div class="card mb-4" id="recurring-details">
+                            <div class="card-header">
+                                <h4 class="mb-0">Recurring Task Details</h4>
+                                <p class="text-muted mb-0 small">How often this task is performed each year</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.occurrences_per_year|as_crispy_field }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Per-plant scaling (conditionally shown) -->
+                        <div class="card mb-4" id="per-plant-details">
+                            <div class="card-header">
+                                <h4 class="mb-0">Per-Plant Task Details</h4>
+                                <p class="text-muted mb-0 small">How this task scales with the number of plants</p>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    For per-plant tasks, the cost scales proportionally with the number of plants. 
+                                    The time and materials entered above are per plant.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Fixed Task Details -->
+                        <div class="card mb-4" id="fixed-details">
+                            <div class="card-header">
+                                <h4 class="mb-0">Fixed Task Details</h4>
+                                <p class="text-muted mb-0 small">Tasks with fixed costs regardless of plant count</p>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    Fixed tasks have the same cost regardless of how many plants you have.
+                                    The time and materials entered above are for the entire task.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <button type="submit" class="btn btn-primary">Save Task</button>
+                            <a href="{% url 'perennialplants:detail' pk=perennial_plant.id %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+
+                        <!-- At a glance calculation -->
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h4 class="mb-0">Cost Estimate Preview</h4>
+                                <p class="text-muted mb-0 small">Based on your inputs above</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Labor Cost Per Occurrence:</label>
+                                            <div class="input-group">
+                                                <div class="form-control bg-light" id="labor-cost-preview">$0.00</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Total Cost Per Occurrence:</label>
+                                            <div class="input-group">
+                                                <div class="form-control bg-light" id="total-cost-preview">$0.00</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label>Estimated Annual Cost:</label>
+                                            <div class="input-group">
+                                                <div class="form-control bg-light" id="annual-cost-preview">$0.00</div>
+                                            </div>
+                                            <div class="form-text text-muted small">
+                                    <i class="fas fa-info-circle"></i> Cost for maintaining plants based on your inputs
+                                </div>            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get form elements
+        const taskTypeField = document.getElementById('id_task_type');
+        const seasonalDetails = document.getElementById('seasonal-details');
+        const recurringDetails = document.getElementById('recurring-details');
+        const perPlantDetails = document.getElementById('per-plant-details');
+        const fixedDetails = document.getElementById('fixed-details');
+        
+        const hourlyRateField = document.getElementById('id_hourly_rate');
+        const hoursPerOccurrenceField = document.getElementById('id_estimated_hours_per_occurrence');
+        const materialCostField = document.getElementById('id_material_cost_per_occurrence');
+        const occurrencesPerYearField = document.getElementById('id_occurrences_per_year');
+        const startMonthField = document.getElementById('id_start_month');
+        const endMonthField = document.getElementById('id_end_month');
+        const plantsPerOccurrenceField = document.getElementById('id_plants_per_occurrence');
+        
+        // Preview elements
+        const laborCostPreview = document.getElementById('labor-cost-preview');
+        const totalCostPreview = document.getElementById('total-cost-preview');
+        const annualCostPreview = document.getElementById('annual-cost-preview');
+        
+        // Function to toggle sections based on task type
+        function updateVisibility() {
+            // Hide all conditional sections first
+            seasonalDetails.style.display = 'none';
+            recurringDetails.style.display = 'none';
+            perPlantDetails.style.display = 'none';
+            fixedDetails.style.display = 'none';
+            
+            // Show relevant sections based on task type
+            if (taskTypeField.value === 'SEASONAL') {
+                seasonalDetails.style.display = 'block';
+            } else if (taskTypeField.value === 'RECURRING') {
+                recurringDetails.style.display = 'block';
+            } else if (taskTypeField.value === 'PER_PLANT') {
+                perPlantDetails.style.display = 'block';
+            } else if (taskTypeField.value === 'FIXED') {
+                fixedDetails.style.display = 'block';
+            }
+            
+            // Update calculations
+            updateCalculations();
+        }
+        
+        // Function to update cost calculations
+        function updateCalculations() {
+            const hourlyRate = parseFloat(hourlyRateField.value) || 0;
+            const hoursPerOccurrence = parseFloat(hoursPerOccurrenceField.value) || 0;
+            const materialCost = parseFloat(materialCostField.value) || 0;
+            const plantsPerOccurrence = parseInt(plantsPerOccurrenceField.value) || 1;
+            
+            // Labor cost per occurrence
+            const laborCost = hourlyRate * hoursPerOccurrence;
+            laborCostPreview.textContent = '$' + laborCost.toFixed(2);
+            
+            // Total cost per occurrence (labor + materials)
+            const totalCostPerOccurrence = laborCost + materialCost;
+            totalCostPreview.textContent = '$' + totalCostPerOccurrence.toFixed(2);
+            
+            // Estimate annual cost based on occurrences
+            let occurrencesPerYear = 0;
+            
+            if (taskTypeField.value === 'RECURRING') {
+                occurrencesPerYear = parseInt(occurrencesPerYearField.value) || 0;
+            } else if (taskTypeField.value === 'SEASONAL') {
+                // Rough estimate based on months
+                const startMonth = parseInt(startMonthField.value) || 0;
+                const endMonth = parseInt(endMonthField.value) || 0;
+                
+                if (startMonth && endMonth) {
+                    if (endMonth >= startMonth) {
+                        occurrencesPerYear = (endMonth - startMonth + 1); 
+                    } else {
+                        // Handles wrap around the year
+                        occurrencesPerYear = (12 - startMonth + endMonth + 1);
+                    }
+                }
+            } else {
+                // For PER_PLANT and FIXED tasks, assume 1 occurrence per year if not otherwise specified
+                occurrencesPerYear = 1;
+            }
+            
+            // Basic annual cost for the given number of occurrences
+            const baseAnnualCost = totalCostPerOccurrence * occurrencesPerYear;
+            
+            let annualCost = baseAnnualCost;
+            // If task type is SEASONAL or RECURRING, we account for plants per occurrence
+            if (taskTypeField.value === 'SEASONAL' || taskTypeField.value === 'RECURRING') {
+                // Show cost for 10 plants as a sample
+                const samplePlants = 10;
+                // Calculate batches needed (ceiling division: Math.ceil(10/plantsPerOccurrence))
+                const batchesNeeded = Math.ceil(samplePlants / plantsPerOccurrence);
+                annualCost = baseAnnualCost * batchesNeeded;
+                // Update the label to show what we're calculating
+                document.querySelector('#annual-cost-preview').closest('.form-group').querySelector('label').textContent = 
+                    `Estimated Cost for ${samplePlants} Plants:`;
+            }
+            
+            annualCostPreview.textContent = '$' + annualCost.toFixed(2);
+        }
+        
+        // Initial visibility setup
+        updateVisibility();
+        
+        // Set up event listeners for changes
+        taskTypeField.addEventListener('change', updateVisibility);
+        
+        // Add listeners for calculation fields
+        hourlyRateField.addEventListener('input', updateCalculations);
+        hoursPerOccurrenceField.addEventListener('input', updateCalculations);
+        materialCostField.addEventListener('input', updateCalculations);
+        occurrencesPerYearField.addEventListener('input', updateCalculations);
+        plantsPerOccurrenceField.addEventListener('input', updateCalculations);
+        startMonthField.addEventListener('change', updateCalculations);
+        endMonthField.addEventListener('change', updateCalculations);
+    });
+</script>
+{% endblock %}

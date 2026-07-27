@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Gratitude Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0"><i class="bi bi-heart-fill text-success me-2"></i>Gratitude</h2>
+    <div>
+      <a href="{% url 'gratitude:moment_create' %}" class="btn btn-success me-2">
+        <i class="bi bi-plus-circle me-1"></i>Record a Moment
+      </a>
+      <a href="{% url 'gratitude:moment_list' %}" class="btn btn-outline-success me-2">
+        <i class="bi bi-journal-heart me-1"></i>Moments
+      </a>
+      <a href="{% url 'gratitude:weekly_session' %}" class="btn btn-primary me-2">
+        <i class="bi bi-calendar-week me-1"></i>Weekly Session
+      </a>
+      <a href="{% url 'gratitude:post_create' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-plus me-1"></i>New Post
+      </a>
+    </div>
+  </div>
+
+  {% if not session_this_week %}
+  <div class="alert alert-warning d-flex align-items-center justify-content-between mb-3" role="alert">
+    <span><i class="bi bi-exclamation-circle me-2"></i>You haven't run a weekly session yet this week (starting {{ iso_week_start }}).</span>
+    <a href="{% url 'gratitude:weekly_session' %}" class="btn btn-warning btn-sm ms-3">Start Session</a>
+  </div>
+  {% elif not session_this_week.completed %}
+  <div class="alert alert-info d-flex align-items-center justify-content-between mb-3" role="alert">
+    <span><i class="bi bi-info-circle me-2"></i>Weekly session in progress — finish it to lock the week.</span>
+    <a href="{% url 'gratitude:weekly_session' %}" class="btn btn-info btn-sm ms-3">Continue Session</a>
+  </div>
+  {% endif %}
+
+  {% if failed %}
+  <div class="alert alert-danger mb-3" role="alert">
+    <strong><i class="bi bi-x-circle me-2"></i>{{ failed.count }} post(s) failed to publish:</strong>
+    <ul class="mb-1 mt-1">
+      {% for post in failed %}
+      <li class="d-flex align-items-center gap-2">
+        <a href="{% url 'gratitude:post_detail' post.pk %}">{{ post.title }}</a>
+        <small class="text-muted">{{ post.updated_at|date:"M j, g:i a" }}</small>
+        <form method="post" action="{% url 'gratitude:post_retry' post.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-danger">Retry</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="row g-3">
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong><i class="bi bi-clock me-1"></i>Upcoming Scheduled</strong>
+          <a href="{% url 'gratitude:post_list' %}" class="btn btn-sm btn-outline-secondary">All Posts</a>
+        </div>
+        <div class="card-body p-0">
+          {% if upcoming %}
+          <ul class="list-group list-group-flush">
+            {% for post in upcoming %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <a href="{% url 'gratitude:post_detail' post.pk %}" class="fw-semibold text-decoration-none">{{ post.title }}</a>
+                <span class="badge bg-{{ post.platforms|lower|slugify }}
+                  {% if post.platforms == 'FB' %}bg-primary{% elif post.platforms == 'X' %}bg-dark{% else %}bg-success{% endif %} ms-2">
+                  {{ post.get_platforms_display }}
+                </span>
+              </div>
+              <small class="text-muted">{{ post.scheduled_at|date:"D, M j g:i a" }}</small>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="p-3 text-center text-muted">No posts scheduled yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong><i class="bi bi-pencil me-1"></i>Drafts</strong>
+          <a href="{% url 'gratitude:idea_list' %}" class="btn btn-sm btn-outline-secondary">Ideas</a>
+        </div>
+        <div class="card-body p-0">
+          {% if drafts %}
+          <ul class="list-group list-group-flush">
+            {% for post in drafts %}
+            <li class="list-group-item">
+              <a href="{% url 'gratitude:post_detail' post.pk %}" class="text-decoration-none">{{ post.title }}</a>
+              <small class="d-block text-muted">{{ post.created_at|date:"M j" }}</small>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="p-3 text-center text-muted">No drafts.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header">
+          <strong><i class="bi bi-check-circle me-1"></i>Recently Published</strong>
+        </div>
+        <div class="card-body p-0">
+          {% if published %}
+          <ul class="list-group list-group-flush">
+            {% for post in published %}
+            <li class="list-group-item">
+              <a href="{% url 'gratitude:post_detail' post.pk %}" class="text-decoration-none">{{ post.title }}</a>
+              <small class="d-block text-muted">{{ post.published_at|date:"M j, g:i a" }}</small>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="p-3 text-center text-muted">Nothing published yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center">
+          <span class="display-6">{{ streak }}</span>
+          <span class="text-muted ms-2">week{% if streak != 1 %}s{% endif %} streak</span>
+          {% if streak >= 4 %}
+          <span class="badge bg-warning text-dark ms-2"><i class="bi bi-fire me-1"></i>On fire!</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

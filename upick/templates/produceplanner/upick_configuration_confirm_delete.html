@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='upick_configuration' page_action='delete' %}
+{% block title %}Delete {{ configuration.name }} - U-Pick Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_list' %}">U-Pick Planners</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}">{{ configuration.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Delete</li>
+                </ol>
+            </nav>
+            <h1>Delete U-Pick Planner</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">Warning: Confirm Deletion</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Are you sure you want to delete the U-Pick planner <strong>"{{ configuration.name }}"</strong>?
+                    </p>
+                    <p class="card-text text-danger">
+                        <strong>This action cannot be undone.</strong> All related data will be permanently deleted, including:
+                    </p>
+                    <ul>
+                        <li>Plant harvest estimates ({{ configuration.upickestplantharvestperpick_set.count }})</li>
+                        <li>Plant yield estimates ({{ configuration.upickestplantyieldperseason_set.count }})</li>
+                        <li>U-Pick days ({{ configuration.upickday_set.count }})</li>
+                        <li>Season passes ({{ configuration.upickseasonpass_set.count }})</li>
+                    </ul>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Delete Upick Planner</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Configuration Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th scope="row">Name:</th>
+                                <td>{{ configuration.name }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Year:</th>
+                                <td>{{ configuration.year }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Ticket Price:</th>
+                                <td>${{ configuration.ticket_price|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Season Pass Price:</th>
+                                <td>${{ configuration.season_pass_price|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% endwith %}

@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Research Transcripts - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Transcripts</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Research Transcripts</h1>
+        <a href="{% url 'research:transcript_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add Transcript
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if transcripts %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Source</th>
+                                <th>Status</th>
+                                <th>Word Count</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transcript in transcripts %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'research:transcript_detail' transcript.pk %}">
+                                            {{ transcript.title }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if transcript.source %}
+                                            <a href="{% url 'research:source_detail' transcript.source.pk %}">
+                                                {{ transcript.source.name|truncatechars:30 }}
+                                            </a>
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if transcript.status == 'PROCESSED' %}bg-success{% elif transcript.status == 'RAW' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            {{ transcript.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ transcript.word_count|default:"-" }}</td>
+                                    <td>{{ transcript.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'research:transcript_edit' transcript.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteTranscriptModal{{ transcript.pk }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        
+                                        <div class="modal fade" id="deleteTranscriptModal{{ transcript.pk }}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Confirm Delete</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Are you sure you want to delete <strong>{{ transcript.title }}</strong>?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <form action="{% url 'research:transcript_delete' transcript.pk %}" method="post" style="display: inline;">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No transcripts found. <a href="{% url 'research:transcript_create' %}">Add your first transcript</a>.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

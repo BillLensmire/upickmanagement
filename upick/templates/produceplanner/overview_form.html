@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% with page_app='produceplanner' page_name='overview' page_action='form' %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Produce Plan - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active">{% if form.instance.pk %}Edit{% else %}Create{% endif %} Produce Plan</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if form.instance.pk %}Edit{% else %}Create{% endif %} Produce Plan</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="text-end mt-3">
+                            <a href="{% url 'produceplanner:overview_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Save Changes{% else %}Create Plan{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize datepickers with guard, fallback to native if plugin missing
+    const $start = $('#id_overall_start_date');
+    const $end = $('#id_overall_end_date');
+    const $springFrost = $('#id_spring_frost_date');
+    const $fallFrost = $('#id_fall_frost_date');
+    const initOpts = { format: 'mm/dd/yyyy', autoclose: true, todayHighlight: true, clearBtn: true, assumeNearbyYear: true };
+
+    if (window.jQuery && $.fn && $.fn.datepicker) {
+        // Ensure inputs are text for bootstrap-datepicker
+        $start.attr('type', 'text');
+        $end.attr('type', 'text');
+        $springFrost.attr('type', 'text');
+        $fallFrost.attr('type', 'text');
+
+        // Normalize existing ISO values to mm/dd/yyyy before initializing
+        function isoToUs(val){
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val || '');
+            return m ? `${m[2]}/${m[3]}/${m[1]}` : val;
+        }
+        const startVal = $start.val();
+        const endVal = $end.val();
+        const springFrostVal = $springFrost.val();
+        const fallFrostVal = $fallFrost.val();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(startVal)) { $start.val(isoToUs(startVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(endVal)) { $end.val(isoToUs(endVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(springFrostVal)) { $springFrost.val(isoToUs(springFrostVal)); }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(fallFrostVal)) { $fallFrost.val(isoToUs(fallFrostVal)); }
+
+        $('.datepicker').datepicker(initOpts);
+        // Ensure end date is after start date
+        $start.on('changeDate', function(e) {
+            // Write back normalized 4-digit year
+            if (e && typeof e.format === 'function') { $(this).val(e.format('mm/dd/yyyy')); }
+            $end.datepicker('setStartDate', e.date);
+        });
+        $end.on('changeDate', function(e) {
+            if (e && typeof e.format === 'function') { $(this).val(e.format('mm/dd/yyyy')); }
+            $start.datepicker('setEndDate', e.date);
+        });
+        // Make sure picker opens on focus
+        $start.on('focus', function(){ $(this).datepicker('show'); });
+        $end.on('focus', function(){ $(this).datepicker('show'); });
+        $springFrost.on('focus', function(){ $(this).datepicker('show'); });
+        $fallFrost.on('focus', function(){ $(this).datepicker('show'); });
+
+        // Handle manual typing: add current year if user enters mm/dd without year
+        function ensureFullYear($el){
+            let v = ($el.val() || '').trim();
+            const mmdd = /^(\d{1,2})\/(\d{1,2})$/;
+            const mmddyy = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/;
+            const mmddyyyy = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+            const now = new Date();
+            if (mmdd.test(v)) {
+                const m = mmdd.exec(v);
+                const y = now.getFullYear();
+                v = `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            } else if (mmddyy.test(v)) {
+                const m = mmddyy.exec(v);
+                let yy = parseInt(m[3], 10);
+                // assume nearby year (00-49 => 2000-2049, 50-99 => 1950-1999)
+                const y = yy <= 49 ? 2000 + yy : 1900 + yy;
+                v = `${m[1].padStart(2,'0')}/${m[2].padStart(2,'0')}/${y}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            } else if (mmddyyyy.test(v)) {
+                // already fine
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                // ISO typed/prefilled
+                const parts = v.split('-');
+                v = `${parts[1]}/${parts[2]}/${parts[0]}`;
+                $el.val(v);
+                $el.datepicker('update', v);
+            }
+        }
+        $start.on('blur change', function(){ ensureFullYear($start); });
+        $end.on('blur change', function(){ ensureFullYear($end); });
+        $springFrost.on('blur change', function(){ ensureFullYear($springFrost); });
+        $fallFrost.on('blur change', function(){ ensureFullYear($fallFrost); });
+    } else {
+        // Fallback to native browser date picker
+        console.warn('Bootstrap Datepicker not found. Falling back to native date inputs.');
+        $start.attr('type', 'date');
+        $end.attr('type', 'date');
+        $springFrost.attr('type', 'date');
+        $fallFrost.attr('type', 'date');
+        // Sync min/max with native controls
+        $start.on('change', function() { $end.attr('min', this.value); });
+        $end.on('change', function() { $start.attr('max', this.value); });
+    }
+
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}
+{% endwith %}

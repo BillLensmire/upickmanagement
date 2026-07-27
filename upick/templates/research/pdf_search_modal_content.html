@@ -1,0 +1,98 @@
+{#
+This template renders the content loaded into the PDF Search & Attach modal via AJAX.
+Left: List of found PDFs (not already attached). Right: PDF preview. Bottom: Attach button.
+#}
+<div class="row">
+  <div class="col-md-5">
+    <form id="pdf-search-form" method="get">
+      <div class="mb-3">
+        {{ form.folder.label_tag }}
+        {{ form.folder }}
+      </div>
+      <div class="mb-3">
+        {{ form.partial_filename.label_tag }}
+        {{ form.partial_filename }}
+      </div>
+      <button type="submit" class="btn btn-primary mb-3">Search</button>
+    </form>
+    <div class="list-group" id="pdf-list-group" style="max-height: 400px; overflow-y: auto;">
+      {% if pdf_list %}
+        {% for pdf in pdf_list %}
+          <button type="button" class="list-group-item list-group-item-action pdf-list-item" data-rel-path="{{ pdf.rel_path }}">{{ pdf.filename }}</button>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted small">No matching PDFs found.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div id="pdf-preview-container" class="border rounded bg-light" style="min-height: 400px;">
+      <div class="text-center text-muted py-5">Select a PDF to preview</div>
+    </div>
+    <form id="pdf-attach-form" method="post" class="mt-3 d-none">
+      {% csrf_token %}
+      <input type="hidden" name="folder" value="{{ form.folder.value }}">
+      <input type="hidden" name="partial_filename" value="{{ form.partial_filename.value }}">
+      <input type="hidden" name="selected_pdf" id="selected-pdf-input">
+      <button type="submit" class="btn btn-success">Attach as ResearchFile</button>
+    </form>
+    <div id="attach-success-alert" class="alert alert-success mt-3 d-none" role="alert">
+      PDF successfully attached!
+    </div>
+    <div id="attach-error-alert" class="alert alert-danger mt-3 d-none" role="alert">
+      Error attaching PDF.
+    </div>
+  </div>
+</div>
+<script>
+(function() {
+  // Handle PDF search form submit (AJAX GET)
+  document.getElementById('pdf-search-form').onsubmit = function(e) {
+    e.preventDefault();
+    const form = this;
+    const params = new URLSearchParams(new FormData(form));
+    fetch(window.location.pathname + '?' + params, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+      .then(r => r.text()).then(html => {
+        document.getElementById('pdf-search-modal-body').innerHTML = html;
+      });
+  };
+
+  // Handle PDF selection and preview
+  document.querySelectorAll('.pdf-list-item').forEach(function(btn) {
+    btn.onclick = function() {
+      document.querySelectorAll('.pdf-list-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const relPath = btn.getAttribute('data-rel-path');
+      document.getElementById('pdf-preview-container').innerHTML =
+        `<embed src="{% url 'research:pdf_preview' %}?rel_path=${encodeURIComponent(relPath)}" type="application/pdf" width="100%" height="400px" />`;
+      document.getElementById('selected-pdf-input').value = relPath;
+      document.getElementById('pdf-attach-form').classList.remove('d-none');
+      document.getElementById('attach-success-alert').classList.add('d-none');
+      document.getElementById('attach-error-alert').classList.add('d-none');
+    };
+  });
+
+  // Handle PDF attach form submit (AJAX POST)
+  var attachForm = document.getElementById('pdf-attach-form');
+  if (attachForm) {
+    attachForm.onsubmit = function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      fetch(window.location.pathname, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: formData
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          document.getElementById('attach-success-alert').classList.remove('d-none');
+          document.getElementById('attach-error-alert').classList.add('d-none');
+          attachForm.classList.add('d-none');
+        } else {
+          document.getElementById('attach-success-alert').classList.add('d-none');
+          document.getElementById('attach-error-alert').classList.remove('d-none');
+        }
+      });
+    };
+  }
+})();
+</script>

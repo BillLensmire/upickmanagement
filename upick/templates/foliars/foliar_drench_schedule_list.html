@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_recipe_list' %}?returnto={{ returnto }}">Foliar Recipes</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_applicator_list' %}?returnto={{ returnto }}">Foliar Applicators</a></li>
+        </ol>
+    </nav>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ title }}</h1>
+        <div class="col-auto d-flex align-items-center">
+            <form method="get" class="d-flex align-items-center me-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="showCompletedCheckbox" name="show_completed" value="true" {% if show_completed %}checked{% endif %} onchange="this.form.submit()">
+                    <label class="form-check-label" for="showCompletedCheckbox">Show Completed Schedules</label>
+                </div>
+                {% if available_years %}
+                <div class="d-flex align-items-center me-3 ms-3">
+                    <label for="yearSelect" class="me-2">Filter:</label>
+                    <select class="form-select form-select-sm" id="yearSelect" name="year" onchange="this.form.submit()" style="width: auto;">
+                        <option value="">All Years</option>
+                        {% for year in available_years %}
+                            <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+        <div>
+            <a href="{% url 'foliars:foliar_drench_schedule_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Schedule
+            </a>
+            <a href="{% url 'foliars:foliar_drench_schedule_import' %}" class="btn btn-success">
+                <i class="bi bi-upload"></i> Import Schedules
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if foliar_drench_schedules %}
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
+                                            </div>
+                                        </th>
+                                        <th>Scheduled</th>
+                                        <th>Actual</th>
+                                        <th>Repeat</th>
+                                        <th>Recipe</th>
+                                        <th>Crop</th>
+                                        <th>Applicator</th>
+                                        <th>Acres</th>
+                                        <th>Water</th>
+                                        <th>Tanks</th>
+                                        <th>Year</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for schedule in foliar_drench_schedules %}
+                                        <tr>
+                                            <td>
+                                                <div class="form-check">
+                                                    <input class="form-check-input schedule-checkbox" type="checkbox" value="{{ schedule.id }}" name="schedule_ids" data-has-applicator="{{ schedule.foliar_drench_applicator|yesno:'true,false' }}">
+                                                </div>
+                                            </td>
+                                            <td>{{ schedule.scheduled_date|date:"m/d/Y" }}</td>
+                                            <td>{% if schedule.actual_date %}{{ schedule.actual_date|date:"m/d/Y" }}{% else %}Planned{% endif %}</td>
+                                            <td>{{ schedule.get_repeat_display }}</td>
+                                            <td>
+                                                <a href="{% url 'foliars:foliar_drench_recipe_detail' schedule.foliar_drench_recipe.id %}">
+                                                    {{ schedule.foliar_drench_recipe.name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'foliars:foliar_drench_crop_detail' schedule.foliar_drench_crop.id %}">
+                                                    {{ schedule.foliar_drench_crop.crop_name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                {% if schedule.foliar_drench_applicator %}
+                                                <a href="{% url 'foliars:foliar_drench_applicator_detail' schedule.foliar_drench_applicator.id %}">
+                                                    {{ schedule.foliar_drench_applicator.name }}
+                                                </a>
+                                                {% else %}
+                                                Not Assigned
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ schedule.acre_coverage|floatformat:2 }}</td>
+                                            <td>
+                                                {% if schedule.water_mode == 'USE_APPLICATOR' %}
+                                                    <span class="badge bg-info text-dark" title="Using applicator tank capacity">Applicator</span>
+                                                {% else %}
+                                                    {{ schedule.water_required_for_application }} gal/ac
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ schedule.number_of_tanks|floatformat:2 }}</td>
+                                            <td>{{ schedule.year }}</td>
+                                            <td class="text-end">
+                                                <div class="btn-group" role="group">
+                                                    <a href="{% url 'foliars:foliar_drench_schedule_detail' schedule.pk %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_drench_schedule_update' schedule.pk %}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Edit">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_drench_schedule_duplicate' schedule.pk %}" class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Duplicate">
+                                                        <i class="bi bi-files"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_drench_schedule_delete' schedule.pk %}" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_drench_schedule_export' %}?schedule_ids={{ schedule.id }}" class="btn btn-sm btn-outline-success" data-bs-toggle="tooltip" title="Export">
+                                                        <i class="bi bi-download"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-left mb-4">
+                <button type="button" id="viewApplicationsBtn" class="btn btn-info me-2">
+                    <i class="bi bi-eye"></i> Calculate Selected Application Details
+                </button>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            No foliar drench schedules found. <a href="{% url 'foliars:foliar_drench_schedule_create' %}" class="alert-link">Create one</a>.
+        </div>
+    {% endif %}
+    
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">Total Acres Per Recipe</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Recipe</th>
+                                <th>Schedule Count</th>
+                                <th>Total Acres</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recipe_acres %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'foliars:foliar_drench_recipe_detail' item.recipe.id %}">
+                                            {{ item.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ item.count }}</td>
+                                    <td>{{ item.acres|floatformat:2 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+        
+        // Handle select all checkbox
+        const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+        const scheduleCheckboxes = document.querySelectorAll('.schedule-checkbox');
+        
+        selectAllCheckbox.addEventListener('change', function() {
+            scheduleCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+        });
+        
+        // Handle view applications button
+        const viewApplicationsBtn = document.getElementById('viewApplicationsBtn');
+        viewApplicationsBtn.addEventListener('click', function() {
+            const selectedSchedules = [];
+            scheduleCheckboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    selectedSchedules.push(checkbox.value);
+                }
+            });
+            
+            if (selectedSchedules.length === 0) {
+                alert('Please select at least one schedule to view applications');
+                return;
+            }
+
+            // Check if any selected schedule is missing an applicator
+            let missingApplicators = false;
+            let missingApplicatorSchedules = [];
+            
+            scheduleCheckboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const hasApplicator = checkbox.getAttribute('data-has-applicator') === 'true';
+                    if (!hasApplicator) {
+                        missingApplicators = true;
+                        missingApplicatorSchedules.push(checkbox.value);
+                    }
+                }
+            });
+            
+            if (missingApplicators) {
+                alert('Some selected schedules do not have an applicator assigned. Please assign applicators to all schedules before viewing applications.');
+                return;
+            }
+            
+            const scheduleIds = selectedSchedules.join(',');
+            window.location.href = `{% url 'foliars:foliar_drench_application_summary' %}?schedule_ids=${scheduleIds}`;
+        });
+    });
+</script>
+{% endblock %}

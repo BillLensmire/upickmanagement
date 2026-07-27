@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chemistry - Chelation Calculator{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chemistry</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="fas fa-flask me-2"></i>Chelation Calculator</h1>
+            <p class="lead">Create mineral chelate recipes with single or multiple ligands</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-atom fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">{{ total_minerals }}</h5>
+                    <p class="card-text">Minerals/Chelators</p>
+                    <a href="{% url 'chemistry:material_list' %}" class="btn btn-sm btn-outline-primary">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-link fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">{{ total_ratios }}</h5>
+                    <p class="card-text">ChelationRatios</p>
+                    <a href="{% url 'chemistry:ratio_list' %}" class="btn btn-sm btn-outline-warning">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-spray-can fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">{{ total_foliar_recommendations }}</h5>
+                    <p class="card-text">Foliar ppm Recommendations</p>
+                    <a href="{% url 'chemistry:foliar_recommendation_list' %}" class="btn btn-sm btn-outline-danger">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-clipboard-list fa-3x text-secondary mb-3"></i>
+                    <h5 class="card-title">{{ total_instructions }}</h5>
+                    <p class="card-text">Instructions & Notes</p>
+                    <a href="{% url 'chemistry:instruction_list' %}" class="btn btn-sm btn-outline-secondary">Manage</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="fas fa-calculator fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">{{ total_calculations }}</h5>
+                    <p class="card-text">Recipe Calculations</p>
+                    <a href="{% url 'chemistry:calculation_list' %}" class="btn btn-sm btn-outline-info">View</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-play-circle me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'chemistry:calculator' %}?newcalc=1" class="btn btn-lg btn-success">
+                            <i class="fas fa-calculator me-2"></i>Open Calculator
+                        </a>
+                        <a href="{% url 'chemistry:material_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-flask me-2"></i>Manage Materials & Chelators
+                        </a>
+                        <a href="{% url 'chemistry:ratio_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-sliders-h me-2"></i>Manage Chelation Ratios
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Calculations</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_calculations %}
+                        <div class="list-group list-group-flush">
+                            {% for calc in recent_calculations %}
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ calc.mineral.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ calc.created_at|date:"M d, Y" }}</small>
+                                        </div>
+                                        <span class="badge bg-secondary">{{ calc.ligands.count }} ligand{{ calc.ligands.count|pluralize }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'chemistry:calculation_list' %}" class="btn btn-sm btn-link mt-2">View All</a>
+                    {% else %}
+                        <p class="text-muted">No calculations yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Chelation</h5>
+                </div>
+                <div class="card-body">
+                    <p>This calculator helps you create precise mineral chelate formulations using single or multiple ligands.</p>
+                    <ul>
+                        <li><strong>Multi-Ligand Support:</strong> Combine different chelators with percentage allocation (e.g., 80% citric acid + 20% glycine)</li>
+                        <li><strong>Stoichiometric Calculations:</strong> Automatically calculates required amounts based on molecular weights and molar ratios</li>
+                        <li><strong>Flexible Ratios:</strong> Each chelator can have different molar ratios based on chelation chemistry</li>
+                        <li><strong>Save & Export:</strong> Save calculations for future reference and export to PDF</li>
+                        <li><strong>The "Sweet Spot":</strong> For almost every mineral you've asked about (Mg, Mn, Fe, Cu, Ca, Co), a solution pH of 5.5 to 6.0 is the universal "Green Zone" where no fallout occurs and plant uptake is maximized.</li>
+                    </ul>
+                    
+                    <p>Glycine (Moderate/Organic): High bioavailability; great for foliar sprays.</p>
+                    <p>Citric Acid (Weak/Organic): Easily broken down by plants/microbes; best for acidic environments.</p>
+                    <p>Low pH (< 4.0): Citric Acid is very stable. Glycine begins to lose effectiveness as the amino group becomes protonated.</p>
+                    <p>High pH (> 7.5): Citric acid loses its grip on Iron and Manganese, leading to "fallout" (precipitation).</p>
+                    <p>If a user mixes two minerals, the metal with the higher logK will "steal" the chelator from the metal with the lower logK.</p>
+
+                    <h6 class="mt-4 mb-3">Chelation Stability Constants (log K)</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Metal Ion</th>
+                                    <th>Citric Acid</th>
+                                    <th>Glycine (K₁)</th>
+                                    <th>Glycine (K₂)</th>
+                                    <th>Glycine K Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Magnesium (Mg<sup>2+</sup>)</td>
+                                    <td>3.4</td>
+                                    <td>3.4</td>
+                                    <td>2.1</td>
+                                    <td>5.5</td>
+                                </tr>
+                                <tr>
+                                    <td>Manganese (Mn<sup>2+</sup>)</td>
+                                    <td>3.7</td>
+                                    <td>3.4</td>
+                                    <td>2.8</td>
+                                    <td>6.2</td>
+                                </tr>
+                                <tr>
+                                    <td>Iron (Fe<sup>2+</sup>)</td>
+                                    <td>4.4</td>
+                                    <td>4.3</td>
+                                    <td>3.5</td>
+                                    <td>7.8</td>
+                                </tr>
+                                <tr>
+                                    <td>Copper (Cu<sup>2+</sup>)</td>
+                                    <td>5.9</td>
+                                    <td>8.2</td>
+                                    <td>7.0</td>
+                                    <td>15.2</td>
+                                </tr>
+                                <tr>
+                                    <td>Zinc (Zn<sup>2+</sup>)</td>
+                                    <td>5.0</td>
+                                    <td>5.0</td>
+                                    <td>4.3</td>
+                                    <td>9.3</td>
+                                </tr>
+                                <tr>
+                                    <td>Calcium (Ca<sup>2+</sup>)</td>
+                                    <td>3.2</td>
+                                    <td>1.4</td>
+                                    <td>1.1</td>
+                                    <td>2.5</td>
+                                </tr>
+                                <tr>
+                                    <td>Cobalt (Co<sup>2+</sup>)</td>
+                                    <td>4.8</td>
+                                    <td>5.1</td>
+                                    <td>3.9</td>
+                                    <td>9.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-muted small"><strong>Note:</strong> For Glycine, K₁ is the bond for the first molecule, and K₂ is for the second. Total stability is usually the sum (K₁+K₂).</p>
+
+                    <p>Here are the pH Fallout Points—the pH levels where the bond between the ligand and the mineral weakens enough that the mineral begins to "fall out" of solution as a precipitate (usually as a hydroxide or carbonate).</p>
+                    <h4 class="mt-4 mb-3"></h4>Stability & Fallout Reference Table</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Metal Ion</th>
+                                    <th>Ligand</th>
+                                    <th>logK</th>
+                                    <th>Fallout pH (Approx.)</th>
+                                    <th>Logic / Warning for App</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Magnesium (Mg<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>3.4</td>
+                                    <td>&gt; 8.5</td>
+                                    <td>Relatively safe in most irrigation water.</td>
+                                </tr>
+                                <tr>
+                                    <td>Magnesium (Mg<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>5.5</td>
+                                    <td>&gt; 8.5</td>
+                                    <td>Relatively safe in most irrigation water.</td>
+                                </tr>
+                                <tr>
+                                    <td>Manganese (Mn<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>3.7</td>
+                                    <td>&gt; 8.0</td>
+                                    <td>Prone to oxidation; keep pH slightly acidic.</td>
+                                </tr>
+                                <tr>
+                                    <td>Manganese (Mn<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>6.2</td>
+                                    <td>&gt; 8.0</td>
+                                    <td>Prone to oxidation; keep pH slightly acidic.</td>
+                                </tr>
+                                <tr>
+                                    <td>Iron (Fe<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>4.4</td>
+                                    <td>&gt; 6.5</td>
+                                    <td>High Risk. Iron Citrate/Glycinate fails quickly in alkaline soil.</td>
+                                </tr>
+                                <tr>
+                                    <td>Iron (Fe<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>4.3</td>
+                                    <td>&gt; 6.5</td>
+                                    <td>High Risk. Iron Citrate/Glycinate fails quickly in alkaline soil.</td>
+                                </tr>
+                                <tr>
+                                    <td>Copper (Cu<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>5.9</td>
+                                    <td>&gt; 9.0</td>
+                                    <td>Very stable, especially with Glycine.</td>
+                                </tr>
+                                <tr>
+                                    <td>Copper (Cu<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>15.2</td>
+                                    <td>&gt; 9.0</td>
+                                    <td>Very stable, especially with Glycine.</td>
+                                </tr>
+                                <tr>
+                                    <td>Calcium (Ca<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>3.2</td>
+                                    <td>&gt; 7.5</td>
+                                    <td>Forms Calcium Citrate (low solubility).</td>
+                                </tr>
+                                <tr>
+                                    <td>Calcium (Ca<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>1.4</td>
+                                    <td>&gt; 7.0</td>
+                                    <td>Very weak bond; mostly stays as an ion.</td>
+                                </tr>
+                                <tr>
+                                    <td>Cobalt (Co<sup>2+</sup>)</td>
+                                    <td>Citric Acid</td>
+                                    <td>4.8</td>
+                                    <td>&gt; 8.5</td>
+                                    <td>Moderately stable.</td>
+                                </tr>
+                                <tr>
+                                    <td>Cobalt (Co<sup>2+</sup>)</td>
+                                    <td>Glycine</td>
+                                    <td>5.1 (K<sub>1</sub>)</td>
+                                    <td>&gt; 8.0</td>
+                                    <td>Good stability for foliar use.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

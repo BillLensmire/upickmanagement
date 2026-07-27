@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}">Foliar Schedules</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_recipe_list' %}?returnto={{ returnto }}">Foliar Recipes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ foliar_drench_recipe }}</li>
+        </ol>
+    </nav>
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group" role="group">
+                <a href="{% url 'foliars:foliar_drench_recipe_list' %}?returnto={{ returnto }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Recipes
+                </a>
+                <a href="{% url 'foliars:foliar_drench_recipe_update' foliar_drench_recipe.id %}?returnto={{ returnto }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit Recipe
+                </a>
+                <a href="{% url 'foliars:foliar_drench_recipe_delete' foliar_drench_recipe.id %}?returnto={{ returnto }}" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Delete Recipe
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recipe Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Name:</dt>
+                        <dd class="col-sm-8">{{ foliar_drench_recipe.name }}</dd>
+                        <dt class="col-sm-4">Year:</dt>
+                        <dd class="col-sm-8">{{ foliar_drench_recipe.year }}</dd>
+                        <dt class="col-sm-4">Description:</dt>
+                        <dd class="col-sm-8">{{ foliar_drench_recipe.description|default:"N/A"|linebreaks }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+        
+        <!-- add list of crops associated with this recipe-->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Crops</h5>
+                </div>
+                <div class="card-body">
+                    {% if crops %}
+                        <ul>
+                            {% for crop in crops %}
+                                <li><a href="{% url 'foliars:foliar_drench_crop_detail' crop.foliar_drench_crop.pk %}?returnto={{ returnto }}">{{ crop }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No crops associated with this recipe.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recipe Items</h5>
+                    <a href="{% url 'foliars:foliar_drench_recipe_item_create' foliar_drench_recipe.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Add Item
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recipe_items %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Rate</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in recipe_items %}
+                                        <tr>
+                                            <td>{{ item.foliar_drench_product.product_name }}</td>
+                                            <td>
+                                                {% if item.ml_per_gallon %}
+                                                    {{ item.ml_per_gallon }} ml/gallon
+                                                {% else %}
+                                                    {{ item.rate_per_acre }} {{ item.rate_unit }}/acre
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a href="{% url 'foliars:foliar_drench_recipe_item_update' item.id %}?returnto={{ returnto }}" class="btn btn-warning">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_drench_recipe_item_delete' item.id %}?returnto={{ returnto }}" class="btn btn-danger">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            No items added to this recipe yet. <a href="{% url 'foliars:foliar_drench_recipe_item_create' foliar_drench_recipe.id %}?returnto={{ returnto }}">Add one now</a>.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

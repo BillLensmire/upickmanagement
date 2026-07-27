@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='upick_day' page_action='delete' %}
+{% block title %}Delete U-Pick Day - U-Pick Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_list' %}">U-Pick Planner</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_detail' object.upick_configuration.pk %}">{{ object.upick_configuration.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Delete U-Pick Day</li>
+                </ol>
+            </nav>
+            <h1>Delete U-Pick Day</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">Warning: Confirm Deletion</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Are you sure you want to delete the U-Pick day scheduled for <strong>{{ object.date|date:"m/d/Y" }}</strong>?
+                    </p>
+                    <p class="card-text text-danger">
+                        <strong>This action cannot be undone.</strong>
+                    </p>
+                    {% if object.tickets_sold > 0 %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> This U-Pick day has <strong>{{ object.tickets_sold }}</strong> tickets sold. Deleting it may affect customers who have already purchased tickets.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'produceplanner:upick_configuration_detail' object.upick_configuration.pk %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Delete U-Pick Day</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">U-Pick Day Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tbody>
+                            <tr>
+                                <th scope="row">Date:</th>
+                                <td>{{ object.date|date:"m/d/Y" }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Time:</th>
+                                <td>{{ object.start_time|time:"g:i A" }} - {{ object.end_time|time:"g:i A" }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Max Tickets:</th>
+                                <td>{{ object.max_tickets }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Tickets Sold:</th>
+                                <td>{{ object.tickets_sold }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Status:</th>
+                                <td>{% if object.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+                            </tr>
+                            {% if object.notes %}
+                            <tr>
+                                <th scope="row">Notes:</th>
+                                <td>{{ object.notes }}</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% endwith %}

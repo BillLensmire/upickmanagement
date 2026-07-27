@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ entry.title }} - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_list' %}">Entries</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_detail' entry.pk %}">{{ entry.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Delete</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0">Confirm Deletion</h2>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Are you sure you want to delete the research entry <strong>{{ entry.title }}</strong>?</p>
+                    
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">Warning!</h5>
+                        <p>This action cannot be undone. Deleting this entry will also:</p>
+                        <ul>
+                            <li>Delete all associated files ({{ entry.files.count }})</li>
+                            <li>Delete all associated images ({{ entry.images.count }})</li>
+                            <li>Remove all tag associations</li>
+                        </ul>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'research:entry_detail' entry.pk %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Delete Entry</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

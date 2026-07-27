@@ -1,0 +1,70 @@
+<li class="reminder-item {% if reminder.priority == 1 %}reminder-priority-1{% elif reminder.priority == 2 %}reminder-priority-2{% elif reminder.priority == 3 %}reminder-priority-3{% endif %}" draggable="true" data-reminder-id="{{ reminder.id }}" data-classtype="{{ reminder.class_type }}">
+    <div class="d-flex align-items-start">
+        <div class="reminder-checkbox me-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" 
+                       {% if reminder.completed %}checked="true"{% endif %} 
+                       data-reminder-id="{{ reminder.id }}"
+                       data-classtype="{{ reminder.class_type }}">
+            </div>
+        </div>
+        <div class="drag-handle me-2 text-muted" title="Drag to move">
+            <i class="bi bi-grip-vertical"></i>
+        </div>
+        <div class="flex-grow-1"> 
+            <a href="{% url 'reminders:reminder_update' reminder.pk %}" class="text-decoration-none">
+                <div class="reminder-title fw-medium {% if reminder.completed %}reminder-completed{% endif %} {% if reminder.is_overdue %}reminder-overdue{% endif %}">
+                    {{ reminder.title }}
+                </div>
+            </a>
+            {% if reminder.notes %}
+                <div class="text-muted small mt-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ reminder.notes }}</div>
+            {% endif %}
+            {% if reminder.description %}
+                <div class="text-muted small mt-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ reminder.description|truncatechars:100 }}</div>
+            {% endif %}
+            {% if reminder.location_url %}
+                <div class="mt-1">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <a href="{{ reminder.location_url }}" target="_blank" class="text-primary text-decoration-none small">
+                        <i class="bi bi-link-45deg me-1"></i>Event Link
+                    </a>
+                </div>
+            {% endif %}
+            <div class="d-flex align-items-center">   
+                {% if reminder.due_time %}
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ reminder.due_time }}
+                {% endif %}
+                {% if reminder.repeat != 'none' %}
+                    <span class="badge bg-light text-dark me-2" data-bs-toggle="tooltip" title="Repeats: {{ reminder.get_repeat_display }}">
+                        <i class="bi bi-arrow-repeat"></i>
+                        {{ reminder.get_repeat_display }}
+                    </span>
+                {% endif %}
+                {% if reminder.priority == 1 %}
+                    <span class="badge bg-danger me-2" data-bs-toggle="tooltip" title="High Priority">
+                        <i class="bi bi-exclamation-circle"></i>
+                    </span>
+                {% elif reminder.priority == 2 %}
+                    <span class="badge bg-warning text-dark me-2" data-bs-toggle="tooltip" title="Medium Priority">
+                        <i class="bi bi-exclamation"></i>
+                    </span>
+                {% elif reminder.priority == 3 %}
+                    <span class="badge bg-primary me-2" data-bs-toggle="tooltip" title="Low Priority">
+                        <i class="bi bi-arrow-down"></i>
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="ms-auto">
+            <div class="dropdown">
+                <button class="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'reminders:reminder_update' reminder.pk %}">Edit</a></li>
+                    <li><a class="dropdown-item" href="{% url 'reminders:reminder_delete' reminder.pk %}">Delete</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</li>

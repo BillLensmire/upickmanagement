@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Soil Amendment Types - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Soil Amendment Types</h1>
+        <div class="d-flex gap-2">
+            <form method="post" action="{% url 'schedule:soil_amendment_type_import_predefined_classes' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary">Import Predefined Types</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'schedule:soil_amendment_type_create' %}">Add Type</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if amendment_types %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Effective Days</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in amendment_types %}
+                            <tr>
+                                <td>{{ t.name }}</td>
+                                <td>{{ t.effective_days }}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'schedule:soil_amendment_type_edit' t.pk %}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'schedule:soil_amendment_type_delete' t.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="mb-0">No soil amendment types yet. Click "Add Type" to create one.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

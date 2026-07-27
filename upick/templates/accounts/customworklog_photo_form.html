@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Photo{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">
+                        {% if form.instance.pk %}
+                            Edit Photo
+                        {% else %}
+                            Add Photo to Work Log
+                        {% endif %}
+                    </h2>
+                    {% if work_log %}
+                    <p class="mb-0 text-muted">{{ work_log.client.name }} - {{ work_log.work_date|date:"m/d/Y" }}</p>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="form">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h5>Please correct the following errors:</h5>
+                            <ul>
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                {{ form.photo|as_crispy_field }}
+                                <small class="form-text text-muted">
+                                    Supported formats: JPG, PNG, GIF. Max size: 10MB
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                {{ form.caption|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {% if form.instance.photo %}
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label class="form-label">Current Photo:</label>
+                                <div>
+                                    <img src="{{ form.instance.photo.url }}" alt="Current photo" class="img-fluid" style="max-height: 300px;">
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Upload{% endif %} Photo
+                            </button>
+                            <a href="{% url 'accounts:worklog_detail' pk=work_log.pk %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

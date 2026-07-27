@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'growroom:equipment_list' %}">Equipment</a></li>
+            <li class="breadcrumb-item active">{{ equipment.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col"><h1>{{ title }}</h1></div>
+        <div class="col-auto">
+            <a href="{% url 'growroom:equipment_update' equipment.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Type</dt>
+                        <dd class="col-sm-7">{{ equipment.get_equipment_type_display }}</dd>
+                        
+                        <dt class="col-sm-5">Zone</dt>
+                        <dd class="col-sm-7">{{ equipment.zone.name|default:"-" }}</dd>
+                        
+                        {% if equipment.brand %}
+                        <dt class="col-sm-5">Brand</dt>
+                        <dd class="col-sm-7">{{ equipment.brand }}</dd>
+                        {% endif %}
+                        
+                        {% if equipment.model_number %}
+                        <dt class="col-sm-5">Model</dt>
+                        <dd class="col-sm-7">{{ equipment.model_number }}</dd>
+                        {% endif %}
+                        
+                        {% if equipment.wattage %}
+                        <dt class="col-sm-5">Wattage</dt>
+                        <dd class="col-sm-7">{{ equipment.wattage }}W</dd>
+                        {% endif %}
+                        
+                        {% if equipment.purchase_date %}
+                        <dt class="col-sm-5">Purchase Date</dt>
+                        <dd class="col-sm-7">{{ equipment.purchase_date|date:"M d, Y" }}</dd>
+                        {% endif %}
+                        
+                        {% if equipment.purchase_price %}
+                        <dt class="col-sm-5">Purchase Price</dt>
+                        <dd class="col-sm-7">${{ equipment.purchase_price }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-sm-5">Status</dt>
+                        <dd class="col-sm-7">{% if equipment.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</dd>
+                        
+                        {% if equipment.description %}
+                        <dt class="col-sm-5">Description</dt>
+                        <dd class="col-sm-7">{{ equipment.description }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'growroom:equipment_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Edit Garden Configuration</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a href="{% url 'planning:garden-configuration' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

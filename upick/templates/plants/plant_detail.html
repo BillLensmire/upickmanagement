@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plant.name }} - U-Pick Manager{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'plants:list' %}">Annual Plants</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ plant.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+            <h1>{{ plant.name }}</h1>
+            {% if plant.variety_name %}
+            <h4 class="text-muted">{{ plant.variety_name }}</h4>
+            {% endif %}
+                </div>
+                <div>
+                    <a href="{% url 'plants:detail' next_plant.pk %}" class="btn btn-primary">
+                        Next Plant <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="{% url 'plants:edit' plant.pk %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Plant
+                    </a>
+                    <a href="{% url 'plants:plant_variety_create' plant.pk %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Add Variety
+                    </a>
+                </div>
+            </div>
+                        
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li><strong>Type:</strong> {{ plant.get_seed_type_display }}</li>
+                        <li><strong>Planting Method:</strong> {{ plant.get_planting_method_display }}</li>
+                        <li><strong>Is Annual:</strong> {% if plant.is_perennial %}No{% else %}Yes{% endif %}</li>
+                        <li><strong>Produce Class:</strong> {{ plant.get_produce_class_display }}</li>
+                    </ul>
+                    <h5>Growing Timeline</h5>
+                    <ul class="list-unstyled">
+                        {% if plant.days_to_germinate %}
+                        <li><strong>Days to Germinate:</strong> {{ plant.days_to_germinate }}</li>
+                        {% endif %}
+                        {% if plant.days_to_maturity %}
+                        <li><strong>Days to Maturity:</strong> {{ plant.days_to_maturity }}</li>
+                        {% endif %}
+                        {% if plant.days_from_seed_to_transplant %}
+                        <li><strong>Days from Seed to Transplant:</strong> {{ plant.days_from_seed_to_transplant }}</li>
+                        {% endif %}
+                        {% if plant.days_from_frost_to_transplant %}
+                        <li><strong>Days After Last Frost to Transplant:</strong> {{ plant.days_from_frost_to_transplant }}</li>
+                        {% endif %}
+                        {% if plant.germination_temp_min and plant.germination_temp_max %}
+                        <li><strong>Germination Temperature:</strong> {{ plant.germination_temp_min }}°F - {{ plant.germination_temp_max }}°F</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled">
+                        <li><strong>Spacing Between Plants:</strong> {{ plant.spacing_between_plants }}"</li>
+                        <li><strong>Spacing Between Rows:</strong> {{ plant.spacing_between_rows }}"</li>
+                        <li><strong>Height at Maturity:</strong> {{ plant.height_inches }}"</li>
+                        <li><strong>Est Season Yield:</strong> Low: {{ plant.estimated_yield_per_season_low }} - High: {{ plant.estimated_yield_per_season_high }} - Average: {{ estimated_yield_per_season|floatformat:2 }}</li>
+                        <li><strong>Est Week Yield:</strong> Low: {{ plant.estimated_yield_per_week_low }} - High: {{ plant.estimated_yield_per_week_high }} - Average: {{ estimated_yield_per_week|floatformat:2 }}</li>
+                        <li><strong>Yield Unit:</strong> {{ plant.yield_unit }}</li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if companion_plants %}
+            <div class="mb-4">
+                <h5>Companion Annual Plants</h5>
+                <div class="row">
+                    {% for companion in companion_plants %}
+                    <div class="col-md-4 mb-2">
+                        <a href="{% url 'plants:detail' companion.pk %}" class="text-decoration-none">
+                            {{ companion.name }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if varieties %}
+            <div class="mb-4">
+                <h5>Varieties</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Planting Method</th>
+                                <th>Save Seeds</th>
+                                <th>Planting Season</th>
+                                <th>Days to Maturity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for variety in varieties %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'plants:variety_detail' variety.pk %}">
+                                        {{ variety.variety_name }}
+                                    </a>
+                                </td>
+                                <td>{{ variety.variety_planting_method|default:"-" }}</td>
+                                <td>{{ variety.variety_plan_to_save_seed|yesno:"Yes,No" }}</td>
+                                <td>{{ variety.get_variety_planting_season_display }}</td>
+                                <td>{{ variety.variety_days_to_maturity|default:"-" }}</td>
+                                <td>
+                                    <a href="{% url 'plants:variety_edit' variety.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteVarietyModal{{ variety.pk }}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <!-- Delete Modal -->
+                                    <div class="modal fade" id="deleteVarietyModal{{ variety.pk }}" tabindex="-1" aria-labelledby="deleteVarietyModalLabel{{ variety.pk }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="deleteVarietyModalLabel{{ variety.pk }}">Confirm Delete</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to delete <strong>{{ variety.variety_name }}</strong>? This action cannot be undone.
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <form action="{% url 'plants:variety_delete' variety.pk %}" method="post" style="display: inline;">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Facts</h5>
+                    <ul class="list-unstyled">
+                        <li><strong>Season:</strong> {{ plant.get_planting_season_display }}</li>
+                        <li><strong>Type:</strong> {% if plant.is_perennial %}Perennial{% else %}Annual{% endif %}</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Notes</h5>
+                    <p class="card-text">{{ plant.description|markdown_with_latex }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Research Notes</h5>
+                    <p class="card-text">{{ plant.research_notes|markdown_with_latex }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">AI Notes</h5>
+                    <p class="card-text">{{ plant.ai_notes|markdown_with_latex }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateVarieties() {
+    fetch(`/plants/${window.location.pathname.split('/')[2]}/update_varieties/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Varieties updated successfully!');
+            location.reload();
+        } else {
+            alert('Error updating varieties: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while updating varieties');
+    });
+}
+</script>
+
+{% endblock %}

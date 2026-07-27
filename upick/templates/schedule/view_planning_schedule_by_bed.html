@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% block title %}Planting Schedule - U-Pick Manager{% endblock %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active">Planting Schedule</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-md-8">
+            <h1>Planting Schedule for {{ produceplan.name }}</h1>
+            <small class="text-muted">Harvest Window: {{ produceplan.overall_start_date }} - {{ produceplan.overall_end_date }}</small>
+        </div>
+    </div>
+    <div class="row mb-3 text-end">
+        <div class="col-md-24">
+            <a href="{% url 'produceplanner:produce_availability_report' produceplan.id %}" class="btn btn-info">
+                <i class="fas fa-info"></i> View Harvest Availability
+            </a>
+            <a href="{% url 'schedule:create' %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> New Planting Schedule Entry
+            </a>
+            <button type="button" class="btn btn-primary" id="updatePlantingDatesBtn">
+                <i class="bi bi-calendar-check" title="Update All Planting Dates"></i> Update All Planting Dates
+            </button>
+            <button type="button" class="btn btn-success" id="updatePlantingDatesPerPlanBtn">
+                <i class="bi bi-calendar-event" title="Update All Planting Dates Per Plan"></i> Update All Planting Dates Per Plan
+            </button>
+        </div>
+    </div>
+
+    {% if plant_quantities %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Plant Quantities Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plant</th>
+                            <th>Type</th>
+                            <th># Plants</th>
+                            <th>Bed Length</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plant_name, data in plant_quantities.items %}
+                        <tr>
+                            <td>{{ data.0 }}</td> <!-- Plant Name -->
+                            <td>{{ data.1 }}</td> <!-- Type -->
+                            <td>{{ data.2|floatformat:2 }}</td> <!-- Quantity -->
+                            <td>{{ data.3|floatformat:2 }} ft</td> <!-- Bed Length -->
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% for bed, schedules in schedule_by_bed.items %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><a href="{% url 'schedule:garden_bed_edit' bed.id %}">{{ bed.name }}</a></h5>
+            <small class="text-muted">{{ bed.width_feet }}' x {{ bed.length_feet }}', Num Rows: {{ bed.number_rows }}, <span class="{% if bed.calculated_bed_length > bed.length_feet %}text-danger{% endif %}">Calculated Length: {{ bed.calculated_bed_length|floatformat:2 }}</span>'</small>
+        </div>
+        <div class="card-body">
+            {% if schedules %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plant</th>
+                            <th>Planting Method</th>
+                            <th>Bed Length</th>
+                            <th># Plants</th>
+                            <th>Inside Date</th>
+                            <th>Outside Date</th>
+                            <th>Harvest Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'schedule:detail' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="text-decoration-none">
+                                    {{ schedule.variety.variety_plant.name }}
+                                </a>
+                                {% if schedule.variety.variety_name %}
+                                <a href="{% url 'plants:variety_detail' schedule.variety.id %}" class="text-decoration-none">
+                                    ({{ schedule.variety.variety_name }})
+                                </a>
+                                {% endif %}
+                            </td>
+                            <td>{{ schedule.variety.variety_planting_method|default:"-" }}</td>
+                            <td>{{ schedule.calculated_bed_length|default:"-"|floatformat:2 }}'</td>
+                            <td>{{ schedule.quantity|default:"-" }}x{{schedule.quantity_to_plant|default:"-"}}x{{schedule.rows}}</td>
+                            <td>{{ schedule.inside_planting_date|default:"-" }}</td>
+                            <td>{{ schedule.outside_planting_date|default:"-" }}</td>
+                            <td>{{ schedule.harvest_date|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'schedule:edit' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'schedule:duplicate' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-secondary" title="Duplicate">
+                                    <i class="fas fa-copy"></i>
+                                </a>
+                                <a href="{% url 'schedule:delete' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-info move-bed-btn" title="Move to another bed" data-schedule-id="{{ schedule.id }}">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center mb-0">No schedules found for this garden bed.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">
+        <h5>No Garden Beds Found</h5>
+        <h5>Create a garden plan first to start planning your planting schedule.</h5>
+        <p class="mb-0">Create a garden bed first to start planning your planting schedule.</p>
+    </div>
+    {% endfor %}
+</div>
+<!-- Custom modal for moving a plant to a different bed -->
+<div id="customMoveBedModal" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+    <div style="background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 50%; border-radius: 5px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h5>Move Plant to Another Bed</h5>
+            <button type="button" class="btn-close" id="closeCustomModal" aria-label="Close"></button>
+        </div>
+        <div>
+            <form id="moveBedForm">
+                <input type="hidden" id="scheduleId" name="scheduleId">
+                <div class="mb-3">
+                    <label for="newBedSelect" class="form-label">Select New Bed</label>
+                    <select class="form-select" id="newBedSelect" name="newBedId" required>
+                        <option value="">Select a bed</option>
+                        {% for bed in garden_beds %}
+                        <option value="{{ bed.id }}">{{ bed.name }} ({{ bed.width_feet }}' x {{ bed.length_feet }}')</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div style="text-align: right; margin-top: 15px;">
+            <button type="button" class="btn btn-secondary" id="cancelCustomModal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveBedChangeBtn">Save Changes</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+// No need for Bootstrap modal initialization
+
+$(document).ready(function() {
+    // Update planting dates functionality
+    $('#updatePlantingDatesBtn').on('click', function() {
+        if (confirm('Are you sure you want to adjust all planting dates (indoor, outdoor & harvest scheduled dates) in this Garden Plan using the spring frost date from the Garden Configuration?')) {
+            $.ajax({
+                url: '{% url "schedule:update_planting_dates" produceplan.id %}',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Planting dates updated successfully.');
+                        location.reload();
+                    } else {
+                        alert('Error updating planting dates: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    alert('Error updating planting dates. Please try again.');
+                }
+            });
+        }
+    });
+
+    $('#updatePlantingDatesPerPlanBtn').on('click', function() {
+        if (confirm('Are you sure you want to adjust all planting dates (indoor, outdoor & harvest scheduled dates) in this Garden Plan using the plan start date?')) {
+            $.ajax({
+                url: '{% url "schedule:update_planting_dates_per_plan" produceplan.id %}',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Planting dates updated successfully based on plan start date.');
+                        location.reload();
+                    } else {
+                        alert('Error updating planting dates: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    alert('Error updating planting dates. Please try again.');
+                }
+            });
+        }
+    });
+
+    // Move to bed functionality with custom modal
+    $('.move-bed-btn').on('click', function() {
+        var scheduleId = $(this).data('schedule-id');
+        $('#scheduleId').val(scheduleId);
+        console.log('Move bed button clicked again, schedule ID:', scheduleId);
+        console.log('typeof jQuery:', typeof jQuery);
+        console.log($('#customMoveBedModal').length);
+        $('#customMoveBedModal').fadeIn();
+    });
+    
+    // Close custom modal
+    $('#closeCustomModal, #cancelCustomModal').on('click', function() {
+        $('#customMoveBedModal').hide();
+    });
+
+    $('#saveBedChangeBtn').on('click', function() {
+        var scheduleId = $('#scheduleId').val();
+        var newBedId = $('#newBedSelect').val();
+        
+        if (!newBedId) {
+            alert('Please select a bed to move the plant to.');
+            return;
+        }
+
+        $.ajax({
+            url: '{% url "schedule:change_bed" %}',
+            method: 'POST',
+            data: {
+                'schedule_id': scheduleId,
+                'new_bed_id': newBedId
+            },
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                console.log('Response received:', response);
+                if (response.success) {
+                    $('#customMoveBedModal').hide();
+                    location.reload();
+                } else {
+                    alert('Error moving plant: ' + response.message);
+                }
+            },
+            error: function(xhr) {
+                alert('Error moving plant. Please try again.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}">Foliar Schedules</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_applicator_list' %}?returnto={{ returnto }}">Foliar Applicators</a></li>
+        </ol>
+    </nav>
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto d-flex align-items-center">
+            <!-- Year selection dropdown -->
+            {% if available_years %}
+            <form method="get" class="d-flex align-items-center me-3">
+                <div class="form-group me-1">
+                    <label for="yearSelect" class="me-2">{% translate "Year" %}:</label>
+                    <select class="form-select form-select-sm" id="yearSelect" name="year" onchange="this.form.submit()">
+                        <option value="">{% translate "All Years" %}</option>
+                        {% for year in available_years %}
+                            <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+            {% endif %}
+            <!-- Search input -->
+            <div class="input-group me-3" style="width: auto;">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" id="recipeSearch" class="form-control" placeholder="{% translate 'Search recipes...' %}">
+            </div>
+            <a href="{% url 'foliars:foliar_drench_recipe_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {% translate "Add Recipe" %}
+            </a>
+            <a href="{% url 'foliars:foliar_drench_recipe_import' %}" class="btn btn-success ms-2">
+                <i class="bi bi-upload"></i> {% translate "Import Recipe" %}
+            </a>
+        </div>
+    </div>
+
+    {% if recipes_per_year %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">{% translate "Recipes Per Year" %}</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>{% translate "Year" %}</th>
+                            <th>{% translate "Number of Recipes" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recipes_per_year %}
+                        <tr>
+                            <td>{{ item.year }}</td>
+                            <td>{{ item.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if foliar_drench_recipes %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>{% translate "Name" %}</th>
+                        <th>{% translate "Year" %}</th>
+                        <th>{% translate "Description" %}</th>
+                        <th>{% translate "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for recipe in foliar_drench_recipes %}
+                        <tr class="recipe-row" data-recipe-id="{{ recipe.id }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <button class="btn btn-sm btn-outline-secondary me-2 toggle-recipe-items" type="button" data-bs-toggle="collapse" data-bs-target="#recipe-items-{{ recipe.id }}" aria-expanded="false" aria-controls="recipe-items-{{ recipe.id }}">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                    {{ recipe.name }}
+                                </div>
+                            </td>
+                            <td>{{ recipe.year }}</td>
+                            <td>{{ recipe.description|truncatechars:50|default:"N/A" }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'foliars:foliar_drench_recipe_detail' recipe.id %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'foliars:foliar_drench_recipe_update' recipe.id %}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'foliars:foliar_drench_recipe_duplicate' recipe.id %}" class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Duplicate">
+                                        <i class="bi bi-files"></i>
+                                    </a>
+                                    <a href="{% url 'foliars:foliar_drench_recipe_delete' recipe.id %}" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                    <a href="{% url 'foliars:foliar_drench_recipe_export' %}?recipe_ids={{ recipe.id }}" class="btn btn-sm btn-outline-success" data-bs-toggle="tooltip" title="Export">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="5" class="p-0">
+                                <div class="collapse" id="recipe-items-{{ recipe.id }}">
+                                    <div class="card card-body ms-4 me-2 mb-3">
+                                        <h6 class="card-title">Recipe Items</h6>
+                                        {% if recipe.items.all %}
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-bordered">
+                                                    <thead class="table-light">
+                                                        <tr>
+                                                            <th>Product</th>
+                                                            <th>Application Rate</th>
+                                                            <th>Actions</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for item in recipe.items.all %}
+                                                            <tr>
+                                                                <td>{{ item.foliar_drench_product.product_name }}</td>
+                                                                <td>
+                                                                    {% if item.ml_per_gallon %}
+                                                                        {{ item.ml_per_gallon }} ml/gal <span class="badge bg-info text-dark ms-1">Applicator</span>
+                                                                    {% else %}
+                                                                        {{ item.rate_per_acre }} {{ item.rate_unit }}/acre
+                                                                    {% endif %}
+                                                                </td>
+                                                                <td>
+                                                                    <a href="{% url 'foliars:foliar_drench_recipe_item_update' item.id %}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Edit">
+                                                                        <i class="bi bi-pencil"></i>
+                                                                    </a>
+                                                                    <a href="{% url 'foliars:foliar_drench_recipe_item_delete' item.id %}" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Delete">
+                                                                        <i class="bi bi-trash"></i>
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        {% else %}
+                                            <p class="text-muted">No items added to this recipe yet.</p>
+                                        {% endif %}
+                                        <div class="mt-2">
+                                            <a href="{% url 'foliars:foliar_drench_recipe_item_create' recipe.id %}" class="btn btn-primary btn-sm">
+                                                <i class="fas fa-plus"></i> Add New Item
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No foliar recipes found. <a href="{% url 'foliars:foliar_drench_recipe_create' %}">Create one now</a>.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Simple search functionality
+        const searchInput = document.getElementById('recipeSearch');
+        const tableBody = document.querySelector('tbody');
+        const recipeRows = tableBody ? tableBody.querySelectorAll('tr.recipe-row') : [];
+
+        // Handle search functionality
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            recipeRows.forEach(row => {
+                const recipeId = row.dataset.recipeId;
+                const recipeName = row.querySelector('td:first-child').textContent.toLowerCase();
+                const description = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+                
+                const isVisible = recipeName.includes(searchTerm) || 
+                              description.includes(searchTerm);
+                
+                row.style.display = isVisible ? '' : 'none';
+                
+                // Also hide/show the corresponding items row
+                const itemsRow = row.nextElementSibling;
+                if (itemsRow) {
+                    itemsRow.style.display = isVisible ? '' : 'none';
+                }
+            });
+        });
+        
+
+        // Handle chevron rotation when expanding/collapsing recipe items
+        const toggleButtons = document.querySelectorAll('.toggle-recipe-items');
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-chevron-down');
+                icon.classList.toggle('fa-chevron-up');
+            });
+        });
+        
+        // Handle collapse events to reset icon when collapse is closed by other means
+        const collapseElements = document.querySelectorAll('.collapse');
+        collapseElements.forEach(collapse => {
+            collapse.addEventListener('hidden.bs.collapse', function() {
+                const recipeId = this.id.replace('recipe-items-', '');
+                const button = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                const icon = button.querySelector('i');
+                icon.classList.add('fa-chevron-down');
+                icon.classList.remove('fa-chevron-up');
+            });
+            
+            collapse.addEventListener('shown.bs.collapse', function() {
+                const recipeId = this.id.replace('recipe-items-', '');
+                const button = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                const icon = button.querySelector('i');
+                icon.classList.add('fa-chevron-up');
+                icon.classList.remove('fa-chevron-down');
+            });
+        });
+    });
+</script>
+{% endblock %}

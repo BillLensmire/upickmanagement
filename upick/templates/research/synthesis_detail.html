@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ synthesis.title }} - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:synthesis_list' %}">Knowledge Synthesis</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ synthesis.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            {{ synthesis.title }}
+            {% if synthesis.is_published %}
+                <span class="badge bg-success">Published</span>
+            {% else %}
+                <span class="badge bg-warning">Draft</span>
+            {% endif %}
+        </h1>
+        <div>
+            <a href="{% url 'research:synthesis_edit' synthesis.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'research:synthesis_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Description</h5>
+                </div>
+                <div class="card-body">
+                    {{ synthesis.description|linebreaks }}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Synthesized Knowledge</h5>
+                </div>
+                <div class="card-body">
+                    {{ synthesis.synthesized_content|linebreaks }}
+                </div>
+            </div>
+
+            {% if synthesis.action_items %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Action Items</h5>
+                </div>
+                <div class="card-body">
+                    {{ synthesis.action_items|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl>
+                        <dt>Type</dt>
+                        <dd>{{ synthesis.get_synthesis_type_display }}</dd>
+                        
+                        <dt>Created By</dt>
+                        <dd>{{ synthesis.created_by.get_full_name|default:synthesis.created_by.username }}</dd>
+                        
+                        <dt>Created</dt>
+                        <dd>{{ synthesis.created_at|date:"M d, Y" }}</dd>
+                        
+                        <dt>Updated</dt>
+                        <dd>{{ synthesis.updated_at|date:"M d, Y" }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {% if source_entries %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Source Research Entries</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for entry in source_entries %}
+                        <li class="list-group-item">
+                            <a href="{% url 'research:entry_detail' entry.pk %}">{{ entry.title }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if plants %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Plants</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for plant in plants %}
+                        <li class="list-group-item">{{ plant.name }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if cpoi_stages %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">CPOI Stages</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for stage in cpoi_stages %}
+                        <li class="list-group-item">{{ stage }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if synthesis.tags.all %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Tags</h5>
+                </div>
+                <div class="card-body">
+                    {% for tag in synthesis.tags.all %}
+                        <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

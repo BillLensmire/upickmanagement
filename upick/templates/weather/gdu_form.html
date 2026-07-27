@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-3">{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'weather:dashboard' %}">Weather</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'weather:gdu_list' %}">GDU Tracker</a></li>
+            <li class="breadcrumb-item active">{% if object %}Edit{% else %}Add{% endif %}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if object %}Edit{% else %}Add New{% endif %} GDU Tracker</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">Name <span class="text-danger">*</span></label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.plant.id_for_label }}" class="form-label">Crop</label>
+                                {{ form.plant }}
+                                {% if form.plant.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.plant.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.variety.id_for_label }}" class="form-label">Variety / Hybrid</label>
+                                {{ form.variety }}
+                                {% if form.variety.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.variety.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.planting_schedule.id_for_label }}" class="form-label">Planting Schedule</label>
+                            {{ form.planting_schedule }}
+                            <div class="form-text">Link to an existing planting schedule (optional)</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.planting_date.id_for_label }}" class="form-label">Planting Date <span class="text-danger">*</span></label>
+                                {{ form.planting_date }}
+                                {% if form.planting_date.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.planting_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.base_temp_f.id_for_label }}" class="form-label">Base Temp (°F) <span class="text-danger">*</span></label>
+                                {{ form.base_temp_f }}
+                                <div class="form-text">50°F for corn/warm-season, 40°F for cool-season</div>
+                                {% if form.base_temp_f.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.base_temp_f.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.target_gdu.id_for_label }}" class="form-label">Target GDU</label>
+                                {{ form.target_gdu }}
+                                <div class="form-text">GDU at maturity (e.g., 2700 for corn)</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Notes</label>
+                            {{ form.notes }}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'weather:gdu_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Save Tracker</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

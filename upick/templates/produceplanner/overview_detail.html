@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='overview' page_action='detail' %}
+{% block title %}{{ overview.garden_plan.name }} - Produce Plan{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active">Produce Plan</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ overview.name }}</h1>
+            <p class="text-muted">
+                Produce available from {{ overview.overall_start_date|date:"M j, Y" }} to {{ overview.overall_end_date|date:"M j, Y" }}
+            </p>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <a href="{% url 'produceplanner:overview_update' overview.pk %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-edit"></i> Edit Plan
+                </a>
+                <a href="{% url 'produceplanner:produce_availability_report' overview.pk %}" class="btn btn-outline-info">
+                    <i class="fas fa-calendar"></i> View Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Produce List</h5>
+                    <a href="{% url 'produceplanner:produceplan_create' overview.pk %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add Produce
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Plant</th>
+                                    <th>Variety</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for plan in produce_plans %}
+                                <tr>
+                                    <td><a href="{% url 'plants:detail' plan.plant.id %}">{{ plan.plant.name }}</a></td>
+                                    <td>
+                                        {% if plan.variety %} <a href="{% url 'plants:variety_detail' plan.variety.id %}">{{ plan.variety.variety_name }}</a> {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'produceplanner:produceplan_update' plan.id %}" class="btn btn-outline-secondary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'produceplanner:produceplan_delete' plan.id %}" class="btn btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No produce added yet. Click "Add Produce" to get started!</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Garden Plan Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Plan Name</dt>
+                        <dd class="col-sm-8">{{ overview.name }}</dd>
+
+                        <dt class="col-sm-4">Year</dt>
+                        <dd class="col-sm-8">{{ overview.year }}</dd>
+
+                        <dt class="col-sm-4">Start Date</dt>
+                        <dd class="col-sm-8">{{ overview.overall_start_date|date:"M j, Y" }}</dd>
+
+                        <dt class="col-sm-4">End Date</dt>
+                        <dd class="col-sm-8">{{ overview.overall_end_date|date:"M j, Y" }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Bootstrap tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+});
+</script>
+{% endblock %}
+{% endwith %}

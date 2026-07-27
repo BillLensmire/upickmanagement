@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-3"><i class="bi bi-graph-up me-2"></i>{{ title }}</h1>
+    {% include 'weather/partials/_weather_nav.html' %}
+
+    {% if not weather_configured %}
+        <div class="alert alert-warning">
+            <p>Set your farm location first.</p>
+            <a href="{% url 'weather:config' %}" class="btn btn-primary btn-sm">Configure Location</a>
+        </div>
+    {% else %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <label for="year" class="form-label fw-bold">Year</label>
+                    <select name="year" id="year" class="form-select">
+                        {% for y in available_years %}
+                            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <label for="compare" class="form-label fw-bold">Compare With</label>
+                    <select name="compare" id="compare" class="form-select">
+                        <option value="">— None —</option>
+                        {% for y in available_years %}
+                            {% if y != selected_year %}
+                            <option value="{{ y }}" {% if y == compare_year %}selected{% endif %}>{{ y }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">View</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if daily_data %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ selected_year }} Daily Weather Data
+                    {% if compare_year %}<small class="text-muted">vs {{ compare_year }}</small>{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-sm table-hover table-striped mb-0">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 1;">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">High</th>
+                                <th class="text-end">Low</th>
+                                <th class="text-end">Avg</th>
+                                <th class="text-end">Precip</th>
+                                <th class="text-end">Wind</th>
+                                <th class="text-end">Humidity</th>
+                                <th class="text-end">GDU (50)</th>
+                                <th class="text-end">GDU (40)</th>
+                                {% if compare_year %}
+                                <th class="text-end bg-secondary text-white">{{ compare_year }} High</th>
+                                <th class="text-end bg-secondary text-white">{{ compare_year }} Low</th>
+                                <th class="text-end bg-secondary text-white">{{ compare_year }} Precip</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in daily_data %}
+                            <tr>
+                                <td class="fw-bold text-nowrap">{{ day.date|date:"M d" }}</td>
+                                <td class="text-end">{% if day.high_temp_f != None %}{{ day.high_temp_f|floatformat:0 }}°{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.low_temp_f != None %}{{ day.low_temp_f|floatformat:0 }}°{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.avg_temp_f != None %}{{ day.avg_temp_f|floatformat:0 }}°{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.precipitation_in != None %}{{ day.precipitation_in|floatformat:2 }}"{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.avg_wind_speed_mph != None %}{{ day.avg_wind_speed_mph|floatformat:0 }} mph{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.avg_humidity_pct != None %}{{ day.avg_humidity_pct|floatformat:0 }}%{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.gdu_base50 != None %}{{ day.gdu_base50|floatformat:1 }}{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if day.gdu_base40 != None %}{{ day.gdu_base40|floatformat:1 }}{% else %}—{% endif %}</td>
+                                {% if compare_year %}
+                                <td class="text-end table-secondary">{% if day.compare and day.compare.high_temp_f != None %}{{ day.compare.high_temp_f|floatformat:0 }}°{% else %}—{% endif %}</td>
+                                <td class="text-end table-secondary">{% if day.compare and day.compare.low_temp_f != None %}{{ day.compare.low_temp_f|floatformat:0 }}°{% else %}—{% endif %}</td>
+                                <td class="text-end table-secondary">{% if day.compare and day.compare.precipitation_in != None %}{{ day.compare.precipitation_in|floatformat:2 }}"{% else %}—{% endif %}</td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No historical data for {{ selected_year }}. Run <code>python manage.py fetch_daily_summary --backfill-year {{ selected_year }}</code> to import data.
+        </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}

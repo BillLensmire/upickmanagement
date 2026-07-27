@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'growroom:tray_type_list' %}">Tray Types</a></li>
+            <li class="breadcrumb-item active">{{ tray_type.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col"><h1>{{ title }}</h1></div>
+        <div class="col-auto">
+            <a href="{% url 'growroom:tray_type_update' tray_type.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Cell Count</dt>
+                        <dd class="col-sm-7">{{ tray_type.cell_count }}</dd>
+                        
+                        {% if tray_type.length_inches and tray_type.width_inches %}
+                        <dt class="col-sm-5">Dimensions</dt>
+                        <dd class="col-sm-7">{{ tray_type.length_inches }}" x {{ tray_type.width_inches }}"</dd>
+                        {% endif %}
+                        
+                        {% if tray_type.depth_inches %}
+                        <dt class="col-sm-5">Cell Depth</dt>
+                        <dd class="col-sm-7">{{ tray_type.depth_inches }}"</dd>
+                        {% endif %}
+                        
+                        {% if tray_type.cell_volume_cubic_inches %}
+                        <dt class="col-sm-5">Cell Volume</dt>
+                        <dd class="col-sm-7">{{ tray_type.cell_volume_cubic_inches }} cu.in.</dd>
+                        {% endif %}
+                        
+                        <dt class="col-sm-5">Price</dt>
+                        <dd class="col-sm-7">${{ tray_type.price_per_tray }}</dd>
+                        
+                        <dt class="col-sm-5">Reusable</dt>
+                        <dd class="col-sm-7">{% if tray_type.reusable %}Yes{% else %}No{% endif %}</dd>
+                        
+                        <dt class="col-sm-5">Supplier</dt>
+                        <dd class="col-sm-7">{{ tray_type.supplier.name|default:"-" }}</dd>
+                        
+                        <dt class="col-sm-5">Status</dt>
+                        <dd class="col-sm-7">{% if tray_type.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</dd>
+                        
+                        {% if tray_type.description %}
+                        <dt class="col-sm-5">Description</dt>
+                        <dd class="col-sm-7">{{ tray_type.description }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'growroom:tray_type_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

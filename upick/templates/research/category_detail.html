@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Research Category - U-Pick Manager{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:category_list' %}">Categories</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1>{{ category.name }}</h1>
+                <div>
+                    <a href="{% url 'research:category_edit' category.pk %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Category
+                    </a>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            {% if category.description %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Description</h5>
+                        <p class="card-text">{{ category.description|markdown_with_latex }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if category.parent %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Parent Category</h5>
+                        <a href="{% url 'research:category_detail' category.parent.pk %}" class="btn btn-outline-primary">
+                            {{ category.parent.name }}
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if subcategories %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Subcategories</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for subcategory in subcategories %}
+                                <div class="col-md-4 mb-3">
+                                    <a href="{% url 'research:category_detail' subcategory.pk %}" class="btn btn-outline-primary w-100">
+                                        {{ subcategory.name }}
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if research_entries %}
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Research Entries</h5>
+                        <a href="{% url 'research:entry_create' %}" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> Add Entry
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            {% for entry in research_entries %}
+                                <a href="{% url 'research:entry_detail' entry.pk %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ entry.title }}</h5>
+                                        <small>{{ entry.created_at|date:"m/d/Y" }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ entry.summary|truncatewords:30 }}</p>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No research entries in this category yet. 
+                    <a href="{% url 'research:entry_create' %}" class="alert-link">Create a new entry</a>.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'research:entry_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Research Entry
+                        </a>
+                        <a href="{% url 'research:category_create' %}" class="btn btn-primary">
+                            <i class="fas fa-folder-plus"></i> Add Subcategory
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Category Details</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Created
+                            <span class="badge bg-primary rounded-pill">{{ category.created_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Last Updated
+                            <span class="badge bg-info rounded-pill">{{ category.updated_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Subcategories
+                            <span class="badge bg-secondary rounded-pill">{{ subcategories|length }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Research Entries
+                            <span class="badge bg-success rounded-pill">{{ research_entries|length }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteCategoryModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong>{{ category.name }}</strong>? This will also delete all subcategories and may affect research entries.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'research:category_delete' category.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

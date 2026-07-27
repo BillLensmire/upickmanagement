@@ -1,0 +1,23 @@
+
+systemctl restart fail2ban
+
+vi filter.d/baduseragent.conf 
+fail2ban-regex /var/log/nginx/access.log /etc/fail2ban/filter.d/baduseragent.conf  --print-all-matched
+
+iptables -L -n
+fail2ban-client status baduseragent
+
+fail2ban-client reload
+fail2ban-client status
+fail2ban-client status nginx-malformed
+
+
+
+fail2ban-client -d
+
+fail2ban-client status
+
+fail2ban-client status <jailname>
+
+fail2ban-client status <jailname> -d
+

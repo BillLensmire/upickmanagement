@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Instructions - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active">Instructions</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="fas fa-clipboard-list me-2"></i>Calculation Instructions & Notes</h1>
+            <p class="lead">Manage mixing instructions and material-specific notes</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:instruction_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-1"></i>Add Instruction
+            </a>
+        </div>
+    </div>
+
+    {% if global_instructions %}
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-globe me-2"></i>Global Instructions</h5>
+                <small>Appear in all calculations</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order</th>
+                                <th>Title</th>
+                                <th>Content</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inst in global_instructions %}
+                                <tr>
+                                    <td>{{ inst.order }}</td>
+                                    <td><strong>{{ inst.title }}</strong></td>
+                                    <td><small>{{ inst.content|truncatewords:20 }}</small></td>
+                                    <td>
+                                        <a href="{% url 'chemistry:instruction_update' inst.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:instruction_delete' inst.pk %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deactivate this instruction?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if mineral_instructions %}
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-atom me-2"></i>Mineral-Specific Instructions</h5>
+                <small>Appear when specific minerals are used</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order</th>
+                                <th>Mineral</th>
+                                <th>Title</th>
+                                <th>Content</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inst in mineral_instructions %}
+                                <tr>
+                                    <td>{{ inst.order }}</td>
+                                    <td><span class="badge bg-primary">{{ inst.material.name }}</span></td>
+                                    <td><strong>{{ inst.title }}</strong></td>
+                                    <td><small>{{ inst.content|truncatewords:20 }}</small></td>
+                                    <td>
+                                        <a href="{% url 'chemistry:instruction_update' inst.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:instruction_delete' inst.pk %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deactivate this instruction?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if chelator_instructions %}
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-vial me-2"></i>Chelator-Specific Instructions</h5>
+                <small>Appear when specific chelators are used</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order</th>
+                                <th>Chelator</th>
+                                <th>Title</th>
+                                <th>Content</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inst in chelator_instructions %}
+                                <tr>
+                                    <td>{{ inst.order }}</td>
+                                    <td><span class="badge bg-success">{{ inst.material.name }}</span></td>
+                                    <td><strong>{{ inst.title }}</strong></td>
+                                    <td><small>{{ inst.content|truncatewords:20 }}</small></td>
+                                    <td>
+                                        <a href="{% url 'chemistry:instruction_update' inst.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:instruction_delete' inst.pk %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Deactivate this instruction?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not global_instructions and not mineral_instructions and not chelator_instructions %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <p class="text-muted">No instructions yet</p>
+                <a href="{% url 'chemistry:instruction_create' %}" class="btn btn-success">
+                    <i class="fas fa-plus me-1"></i>Add First Instruction
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Instructions</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Global Instructions:</strong> Appear in every calculation and PDF export (e.g., standard mixing procedures)</p>
+            <p><strong>Mineral-Specific:</strong> Appear only when a specific mineral is used (e.g., Calcium handling notes)</p>
+            <p><strong>Chelator-Specific:</strong> Appear only when a specific chelator is used (e.g., Citric acid pH warnings)</p>
+            <p class="mb-0"><strong>Order:</strong> Lower numbers appear first. Use this to control the sequence of instructions.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

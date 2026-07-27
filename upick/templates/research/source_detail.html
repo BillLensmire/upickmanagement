@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ source.name }} - Research Source - U-Pick Manager{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:source_list' %}">Sources</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ source.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1>{{ source.name }}</h1>
+                <div>
+                    <a href="{% url 'research:source_edit' source.pk %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit Source
+                    </a>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteSourceModal">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Source Type:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            {{ source.get_source_type_display }}
+                        </div>
+                    </div>
+                    
+                    {% if source.author %}
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Author:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            {{ source.author }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if source.publication_date %}
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Publication Date:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            {{ source.publication_date|date:"m/d/Y" }}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if source.url %}
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>URL:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ source.url }} <i class="fas fa-external-link-alt fa-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if source.notes %}
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>Notes:</strong>
+                        </div>
+                        <div class="col-md-8">
+                            {{ source.notes|markdown_with_latex }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if research_entries %}
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Research Entries Using This Source</h5>
+                        <a href="{% url 'research:entry_create' %}" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> Add Entry
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            {% for entry in research_entries %}
+                                <a href="{% url 'research:entry_detail' entry.pk %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ entry.title }}</h5>
+                                        <small>{{ entry.created_at|date:"m/d/Y" }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ entry.summary|truncatewords:30 }}</p>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No research entries using this source yet. 
+                    <a href="{% url 'research:entry_create' %}" class="alert-link">Create a new entry</a>.
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'research:entry_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Research Entry
+                        </a>
+                        <a href="{% url 'research:source_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Another Source
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Source Details</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Created
+                            <span class="badge bg-primary rounded-pill">{{ source.created_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Last Updated
+                            <span class="badge bg-info rounded-pill">{{ source.updated_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Research Entries
+                            <span class="badge bg-success rounded-pill">{{ research_entries|length }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteSourceModal" tabindex="-1" aria-labelledby="deleteSourceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteSourceModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong>{{ source.name }}</strong>? This may affect research entries linked to this source.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'research:source_delete' source.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

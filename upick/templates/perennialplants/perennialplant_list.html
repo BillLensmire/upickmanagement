@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Perennial Plants - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>Perennial Plants</h1>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'perennialplants:create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Perennial Plant
+        </a>
+    </div>
+    <form method="get" action="{% url 'perennialplants:search' %}" class="mb-4" id="perennialPlantSearchForm">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select name="type" class="form-select search-input">
+                    <option value="">All Types</option>
+                    {% for key, value in plant_types.items %}
+                    <option value="{{ key }}" {% if selected_type == key %}selected{% endif %}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Harvest Start Date</th>
+                <th>Harvest End Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for perennialplant in perennialplants %}
+            <tr>
+                <td class="fw-bold">{{ perennialplant.name }}</td>
+                <td><span class="badge bg-info">{{ perennialplant.get_plant_type_display }}</span></td>
+                <td>{{ perennialplant.harvest_start_date|date:"m/d" }}</td>
+                <td>{{ perennialplant.harvest_end_date|date:"m/d" }}</td>
+                <td>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'perennialplants:detail' perennialplant.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        &nbsp;&nbsp; &nbsp;
+                        <a href="{% url 'perennialplants:edit' perennialplant.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        &nbsp;&nbsp; &nbsp;
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deletePerennialPlantModal{{ perennialplant.pk }}">
+                            Delete
+                        </button>
+                    </div>
+                    <!-- Delete Modal -->
+                    <div class="modal fade" id="deletePerennialPlantModal{{ perennialplant.pk }}" tabindex="-1" aria-labelledby="deletePerennialPlantModalLabel{{ perennialplant.pk }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deletePerennialPlantModalLabel{{ perennialplant.pk }}">Confirm Delete</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to delete <strong>{{ perennialplant.name }}</strong>? This action cannot be undone.
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <form action="{% url 'perennialplants:delete' perennialplant.pk %}" method="post" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No perennial plants found matching your criteria.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add event listeners to all search inputs
+        document.querySelectorAll('.search-input').forEach(function(input) {
+            input.addEventListener('change', function() {
+                document.getElementById('perennialPlantSearchForm').submit();
+            });
+        });
+        
+        // For the text input, use input event with a delay
+        const textInput = document.querySelector('input[name="q"]');
+        if (textInput) {
+            let timeout = null;
+            textInput.addEventListener('input', function() {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    document.getElementById('perennialPlantSearchForm').submit();
+                }, 500); // Wait for 500ms after the user stops typing
+            });
+        }
+    });
+</script>
+{% endblock %}

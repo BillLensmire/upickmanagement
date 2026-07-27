@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_recipe_list' %}">Recipes</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_recipe_detail' recipe.pk %}">{{ recipe.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if object %}Edit{% else %}Add{% endif %} Seed</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.seed.id_for_label }}" class="form-label">
+                                Seed <span class="text-danger">*</span>
+                            </label>
+                            {{ form.seed }}
+                            {% if form.seed.errors %}
+                            <div class="invalid-feedback d-block">{{ form.seed.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.rate_oz_per_acre.id_for_label }}" class="form-label">
+                                Rate (oz/acre) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.rate_oz_per_acre }}
+                            {% if form.rate_oz_per_acre.errors %}
+                            <div class="invalid-feedback d-block">{{ form.rate_oz_per_acre.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Seeding rate in ounces per acre</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'calculators:covercrop_recipe_detail' recipe.pk %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">{{ submit_text }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

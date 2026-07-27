@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:480px;">
+  <div class="card mt-4">
+    <div class="card-header"><strong>Delete Category</strong></div>
+    <div class="card-body">
+      <p>Delete bucket <strong>{{ object.name }}</strong> and all its sub-categories?</p>
+      <p class="text-muted small">Moments tagged with these sub-categories will lose the tag but won't be deleted.</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger me-2">Delete</button>
+        <a href="{% url 'gratitude:category_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

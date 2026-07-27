@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Saved Calculations - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Saved Calculations</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Saved Calculations</h1>
+            <p class="lead">View and manage your chelation calculations</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:calculator' %}" class="btn btn-success">
+                <i class="fas fa-calculator me-2"></i>New Calculation
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if calculations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Mineral</th>
+                                <th>Batch Size</th>
+                                <th>Ligands</th>
+                                <th>Concentration</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for calc in calculations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ calc.name|default:"Unnamed Calculation" }}</strong>
+                                    </td>
+                                    <td>{{ calc.mineral.name }}</td>
+                                    <td>{{ calc.batch_size_gallons|floatformat:2 }} gal</td>
+                                    <td>
+                                        {% for ligand in calc.ligands.all %}
+                                            <div class="small">
+                                                <span class="badge bg-secondary">{{ ligand.percentage|floatformat:0 }}%</span>
+                                                {{ ligand.chelator.name }}
+                                            </div>
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ calc.concentration_ppm|floatformat:2 }} ppm</td>
+                                    <td>{{ calc.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a href="{% url 'chemistry:calculator' %}?load={{ calc.id }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-upload"></i> Load
+                                            </a>
+                                            <form method="post" action="{% url 'chemistry:calculation_delete' calc.pk %}" class="d-inline" onsubmit="return confirm('Delete this calculation?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if is_paginated %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">First</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calculator fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No saved calculations yet.</p>
+                    <a href="{% url 'chemistry:calculator' %}" class="btn btn-primary">Create First Calculation</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

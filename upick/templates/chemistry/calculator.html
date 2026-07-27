@@ -1,0 +1,804 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Chelation Calculator - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Calculator</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1><i class="fas fa-calculator me-2"></i>Chelation Calculator</h1>
+            <p class="lead">Calculate chelator requirements with multi-ligand support</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:material_list' %}" class="btn btn-outline-primary btn-sm me-2">
+                <i class="fas fa-flask me-1"></i>Manage Materials
+            </a>
+            <a href="{% url 'chemistry:ratio_list' %}" class="btn btn-outline-secondary btn-sm me-2">
+                <i class="fas fa-sliders-h me-1"></i>Manage Ratios
+            </a>
+            <a href="{% url 'chemistry:foliar_recommendation_list' %}" class="btn btn-outline-danger btn-sm">
+                <i class="fas fa-spray-can me-1"></i>Foliar Recs
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Calculator Inputs</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="calculator-form" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.batch_size_gallons.id_for_label }}" class="form-label">
+                                Batch Size (gallons) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.batch_size_gallons }}
+                            {% if form.batch_size_gallons.errors %}
+                                <div class="invalid-feedback d-block">{{ form.batch_size_gallons.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.batch_size_gallons.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.mineral.id_for_label }}" class="form-label">
+                                Mineral <span class="text-danger">*</span>
+                            </label>
+                            {{ form.mineral }}
+                            {% if form.mineral.errors %}
+                                <div class="invalid-feedback d-block">{{ form.mineral.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.mineral.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.mineral_amount_grams.id_for_label }}" class="form-label">
+                                Mineral Amount (grams) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.mineral_amount_grams }}
+                            {% if form.mineral_amount_grams.errors %}
+                                <div class="invalid-feedback d-block">{{ form.mineral_amount_grams.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.mineral_amount_grams.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.mineral_is_salt }}
+                            <label class="form-check-label" for="{{ form.mineral_is_salt.id_for_label }}">
+                                {{ form.mineral_is_salt.label }}
+                            </label>
+                            <div class="form-text">{{ form.mineral_is_salt.help_text }}</div>
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0"><strong>Chelators (Ligands)</strong></label>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="add-ligand-btn">
+                                    <i class="fas fa-plus me-1"></i>Add Ligand
+                                </button>
+                            </div>
+                            <div id="ligands-container">
+                                <div class="ligand-row card mb-2" data-index="0">
+                                    <div class="card-body py-2">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-md-5">
+                                                <label class="form-label small mb-1">Chelator</label>
+                                                <select name="ligand-0-chelator" class="form-select form-select-sm ligand-chelator" required>
+                                                    <option value="">Select chelator...</option>
+                                                    {% for chelator in chelators %}
+                                                        <option value="{{ chelator.id }}">{{ chelator.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small mb-1">Ratio</label>
+                                                <input type="number" name="ligand-0-molar_ratio" class="form-control form-control-sm ligand-ratio" step="0.01" value="1.00" readonly>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label small mb-1">Percent</label>
+                                                <input type="number" name="ligand-0-percentage" class="form-control form-control-sm ligand-percentage" step="0.01" min="0.01" max="100" value="100.00" required>
+                                            </div>
+                                            <div class="col-md-1">
+                                                <label class="form-label small mb-1 invisible">Del</label>
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-ligand-btn w-100" disabled>
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="percentage-total-display" class="alert alert-success py-2 mt-2">
+                                <strong>Total:</strong> <span id="percentage-total">100.00</span>%
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <div class="mb-3">
+                            <label for="{{ form.calculation_name.id_for_label }}" class="form-label">
+                                {{ form.calculation_name.label }}
+                            </label>
+                            {{ form.calculation_name }}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-calculator me-2"></i>Calculate
+                            </button>
+                            <button type="submit" name="save_calculation" class="btn btn-outline-primary">
+                                <i class="fas fa-save me-2"></i>Calculate & Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            {% if results %}
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="border-bottom pb-2">Batch Information</h6>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Batch Size:</strong>
+                            </div>
+                            <div class="col-6 text-end">
+                                {{ results.batch_size_gallons|floatformat:2 }} gallons<br>
+                                <small class="text-muted">({{ results.batch_size_liters|floatformat:2 }} liters)</small>
+                            </div>
+                        </div>
+
+                        <h6 class="border-bottom pb-2">Mineral Details</h6>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Mineral:</strong></div>
+                            <div class="col-6 text-end">{{ results.mineral_name }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-6">Amount Used:</div>
+                            <div class="col-6 text-end">{{ results.mineral_amount_grams|floatformat:4 }} g</div>
+                        </div>
+                        {% if results.mineral_is_salt %}
+                        <div class="row mb-2">
+                            <div class="col-6">Elemental Amount:</div>
+                            <div class="col-6 text-end">{{ results.elemental_mineral_grams|floatformat:4 }} g</div>
+                        </div>
+                        {% endif %}
+                        <div class="row mb-3">
+                            <div class="col-6">Mineral Moles:</div>
+                            <div class="col-6 text-end">{{ results.mineral_moles|floatformat:6 }} mol</div>
+                        </div>
+
+                        <h6 class="border-bottom pb-2">Chelator Requirements</h6>
+                        {% for ligand in results.ligands %}
+                        <div class="card mb-2">
+                            <div class="card-body py-2">
+                                <h6 class="mb-2"><strong>{{ ligand.chelator_name }}</strong></h6>
+                                <div class="row mb-1">
+                                    <div class="col-6">Percentage:</div>
+                                    <div class="col-6 text-end">{{ ligand.percentage|floatformat:1 }}%</div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-6">Configured Ratio:</div>
+                                    <div class="col-6 text-end">{{ ligand.molar_ratio|floatformat:2 }}:1</div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-6">Actual Molar Ratio:</div>
+                                    <div class="col-6 text-end"><strong>{{ ligand.actual_molar_ratio|floatformat:2 }}:1</strong></div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-6">Moles:</div>
+                                    <div class="col-6 text-end">{{ ligand.moles|floatformat:6 }} mol</div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6"><strong>Grams:</strong></div>
+                                    <div class="col-6 text-end"><strong>{{ ligand.grams|floatformat:4 }} g</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="alert alert-success mt-3">
+                            <h6 class="mb-2"><strong>TOTALS</strong></h6>
+                            <div class="row mb-1">
+                                <div class="col-6"><strong>Total Chelator Grams:</strong></div>
+                                <div class="col-6 text-end"><strong>{{ results.total_chelator_grams|floatformat:4 }} g</strong></div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-6"><strong>Total Chelator Moles:</strong></div>
+                                <div class="col-6 text-end"><strong>{{ results.total_chelator_moles|floatformat:6 }} mol</strong></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6"><strong>Total Molar Ratio (Chelator:Metal):</strong></div>
+                                <div class="col-6 text-end"><strong>{{ results.actual_molar_ratio|floatformat:2 }}:1</strong></div>
+                            </div>
+                        </div>
+
+                        <h6 class="border-bottom pb-2 mt-3">Final Solution</h6>
+                        <div class="row mb-2">
+                            <div class="col-6">Solution Concentration:</div>
+                            <div class="col-6 text-end">{{ results.concentration_ppm|floatformat:2 }} ppm</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-6">Solution Concentration:</div>
+                            <div class="col-6 text-end">{{ results.concentration_mg_per_ml|floatformat:4 }} mg/mL</div>
+                        </div>
+
+                        {% if results.total_batch_cost or results.total_mineral_cost %}
+                            <h6 class="border-bottom pb-2 mt-3">Cost Information</h6>
+                            {% if results.mineral_cost_per_gram %}
+                            <div class="row mb-2">
+                                <div class="col-6">Mineral Cost:</div>
+                                <div class="col-6 text-end">${{ results.mineral_cost_per_gram|floatformat:4 }} per gram</div>
+                            </div>
+                            {% endif %}
+                            {% if results.total_mineral_cost %}
+                            <div class="row mb-2">
+                                <div class="col-6">Total Mineral Cost:</div>
+                                <div class="col-6 text-end">${{ results.total_mineral_cost|floatformat:2 }}</div>
+                            </div>
+                            {% endif %}
+                            {% if results.total_chelator_cost %}
+                            <div class="row mb-2">
+                                <div class="col-6">Total Chelator Cost:</div>
+                                <div class="col-6 text-end">${{ results.total_chelator_cost|floatformat:2 }}</div>
+                            </div>
+                            {% endif %}
+                            {% if results.total_batch_cost %}
+                            <div class="row mb-2">
+                                <div class="col-6"><strong>TOTAL BATCH COST:</strong></div>
+                                <div class="col-6 text-end"><strong>${{ results.total_batch_cost|floatformat:2 }}</strong></div>
+                            </div>
+                            {% endif %}
+                            {% if results.cost_per_gallon %}
+                            <div class="row mb-2">
+                                <div class="col-6">Cost per Gallon:</div>
+                                <div class="col-6 text-end">${{ results.cost_per_gallon|floatformat:4 }}</div>
+                            </div>
+                            {% endif %}
+                            {% if results.cost_per_application %}
+                            <div class="row mb-3">
+                                <div class="col-6">Cost per Application:</div>
+                                <div class="col-6 text-end">${{ results.cost_per_application|floatformat:4 }}</div>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if results.foliar_recommendation %}
+                            <h6 class="border-bottom pb-2 mt-3">Foliar Application Guidance</h6>
+                            <div class="alert alert-info mb-3">
+                                <strong><i class="fas fa-spray-can me-1"></i>Recommended Range for {{ results.foliar_recommendation.element_symbol }}:</strong>
+                                {{ results.foliar_recommendation.min_ppm|floatformat:0 }} - {{ results.foliar_recommendation.max_ppm|floatformat:0 }} ppm
+                            </div>
+                            
+                            {% if results.application_guidance %}
+                                {% if results.concentration_ppm < results.foliar_recommendation.min_ppm %}
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>{{ results.application_guidance }}
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-info mb-2">
+                                        <i class="fas fa-info-circle me-1"></i>{{ results.application_guidance }}
+                                    </div>
+                                    
+                                    <h6 class="mt-3 mb-2"><strong>Dilution Instructions:</strong></h6>
+                                    
+                                    {% if results.dilution_low %}
+                                    <div class="card mb-2 border-success">
+                                        <div class="card-header bg-success text-white">
+                                            <strong>LOW Range - Target: {{ results.dilution_low.target_ppm|floatformat:0 }} ppm</strong>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-2">{{ results.dilution_low.instruction }}</p>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Stock Solution:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_low.stock_ml|floatformat:1 }} mL</div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Base Water:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_low.base_water_gallons|floatformat:2 }} gal ({{ results.dilution_low.base_water_ml|floatformat:1 }} mL)</div>
+                                            </div>
+                                            {% if results.dilution_low.applications_per_gallon %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Applications per Batch:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_low.applications_per_gallon|floatformat:1 }}</div>
+                                            </div>
+                                            {% endif %}
+                                            {% if results.dilution_low.cost_per_application %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Cost per Application:</strong></div>
+                                                <div class="col-6 text-end">${{ results.dilution_low.cost_per_application|floatformat:4 }}</div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if results.dilution_mid %}
+                                    <div class="card mb-2 border-primary">
+                                        <div class="card-header bg-primary text-white">
+                                            <strong>MID Range - Target: {{ results.dilution_mid.target_ppm|floatformat:0 }} ppm</strong>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-2">{{ results.dilution_mid.instruction }}</p>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Stock Solution:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_mid.stock_ml|floatformat:1 }} mL</div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Base Water:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_mid.base_water_gallons|floatformat:2 }} gal ({{ results.dilution_mid.base_water_ml|floatformat:1 }} mL)</div>
+                                            </div>
+                                            {% if results.dilution_mid.applications_per_gallon %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Applications per Batch:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_mid.applications_per_gallon|floatformat:1 }}</div>
+                                            </div>
+                                            {% endif %}
+                                            {% if results.dilution_mid.cost_per_application %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Cost per Application:</strong></div>
+                                                <div class="col-6 text-end">${{ results.dilution_mid.cost_per_application|floatformat:4 }}</div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if results.dilution_high %}
+                                    <div class="card mb-2 border-warning">
+                                        <div class="card-header bg-warning text-dark">
+                                            <strong>HIGH Range - Target: {{ results.dilution_high.target_ppm|floatformat:0 }} ppm</strong>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="mb-2">{{ results.dilution_high.instruction }}</p>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Stock Solution:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_high.stock_ml|floatformat:1 }} mL</div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-6"><strong>Base Water:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_high.base_water_gallons|floatformat:2 }} gal ({{ results.dilution_high.base_water_ml|floatformat:1 }} mL)</div>
+                                            </div>
+                                            {% if results.dilution_high.applications_per_gallon %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Applications per Batch:</strong></div>
+                                                <div class="col-6 text-end">{{ results.dilution_high.applications_per_gallon|floatformat:1 }}</div>
+                                            </div>
+                                            {% endif %}
+                                            {% if results.dilution_high.cost_per_application %}
+                                            <div class="row">
+                                                <div class="col-6"><strong>Cost per Application:</strong></div>
+                                                <div class="col-6 text-end">${{ results.dilution_high.cost_per_application|floatformat:4 }}</div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+                            
+                            <div class="alert alert-light border">
+                                <small><strong>Note:</strong> {{ results.foliar_recommendation.notes }}</small>
+                            </div>
+                        {% endif %}
+
+                        {% if results.instructions %}
+                            <h6 class="border-bottom pb-2 mt-3">Instructions & Notes</h6>
+                            {% for instruction in results.instructions %}
+                                <div class="card mb-2">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-subtitle mb-2">
+                                            {% if instruction.type == 'global' %}
+                                                <span class="badge bg-primary me-1">Global</span>
+                                            {% elif instruction.type == 'mineral' %}
+                                                <span class="badge bg-info me-1">{{ instruction.material_name }}</span>
+                                            {% elif instruction.type == 'chelator' %}
+                                                <span class="badge bg-success me-1">{{ instruction.material_name }}</span>
+                                            {% endif %}
+                                            {{ instruction.title }}
+                                        </h6>
+                                        <p class="card-text small mb-0" style="white-space: pre-line;">{{ instruction.content }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="d-grid mt-3">
+                            <a href="{% url 'chemistry:calculator_pdf' %}" class="btn btn-outline-primary" target="_blank">
+                                <i class="fas fa-file-pdf me-2"></i>Export to PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-flask fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Enter values and click Calculate to see results</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if saved_calculations %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Calculations</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Mineral</th>
+                                        <th>Batch Size</th>
+                                        <th>Ligands</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for calc in saved_calculations %}
+                                        <tr>
+                                            <td>{{ calc.name|default:"Unnamed" }}</td>
+                                            <td>{{ calc.mineral.name }}</td>
+                                            <td>{{ calc.batch_size_gallons }} gal</td>
+                                            <td>{{ calc.ligands.count }}</td>
+                                            <td>{{ calc.created_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="?load={{ calc.id }}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-upload"></i> Load
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <a href="{% url 'chemistry:calculation_list' %}" class="btn btn-sm btn-link">View All Calculations</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let ligandIndex = 1;
+    const mineralSelect = document.getElementById('{{ form.mineral.id_for_label }}');
+    const ligandsContainer = document.getElementById('ligands-container');
+    const addLigandBtn = document.getElementById('add-ligand-btn');
+    const percentageTotal = document.getElementById('percentage-total');
+    const percentageTotalDisplay = document.getElementById('percentage-total-display');
+    
+    {% if saved_inputs_json %}
+    // Restore calculator inputs from session
+    const savedInputs = JSON.parse('{{ saved_inputs_json|escapejs }}');
+    
+    // Restore form field values
+    document.getElementById('{{ form.batch_size_gallons.id_for_label }}').value = savedInputs.batch_size_gallons;
+    document.getElementById('{{ form.mineral.id_for_label }}').value = savedInputs.mineral;
+    document.getElementById('{{ form.mineral_amount_grams.id_for_label }}').value = savedInputs.mineral_amount_grams;
+    document.getElementById('{{ form.mineral_is_salt.id_for_label }}').checked = savedInputs.mineral_is_salt;
+    if (savedInputs.calculation_name) {
+        document.getElementById('{{ form.calculation_name.id_for_label }}').value = savedInputs.calculation_name;
+    }
+    
+    // Clear existing ligands
+    ligandsContainer.innerHTML = '';
+    
+    // Restore ligands
+    savedInputs.ligands.forEach((ligand, index) => {
+        const newRow = document.createElement('div');
+        newRow.className = 'ligand-row card mb-2';
+        newRow.dataset.index = index;
+        
+        newRow.innerHTML = `
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <label class="form-label small mb-1">Chelator</label>
+                        <select name="ligand-${index}-chelator" class="form-select form-select-sm ligand-chelator" required>
+                            <option value="">Select chelator...</option>
+                            {% for chelator in chelators %}
+                                <option value="{{ chelator.id }}">{{ chelator.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Ratio</label>
+                        <input type="number" name="ligand-${index}-molar_ratio" class="form-control form-control-sm ligand-ratio" step="0.01" value="${ligand.molar_ratio}" readonly>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Percent</label>
+                        <input type="number" name="ligand-${index}-percentage" class="form-control form-control-sm ligand-percentage" step="0.01" min="0.01" max="100" value="${ligand.percentage}" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small mb-1 invisible">Del</label>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-ligand-btn w-100">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        ligandsContainer.appendChild(newRow);
+        
+        // Set the chelator value
+        const chelatorSelect = newRow.querySelector('.ligand-chelator');
+        chelatorSelect.value = ligand.chelator_id;
+        
+        // Add event listeners
+        const percentageInput = newRow.querySelector('.ligand-percentage');
+        percentageInput.addEventListener('input', updatePercentageTotal);
+        
+        const removeBtn = newRow.querySelector('.remove-ligand-btn');
+        removeBtn.addEventListener('click', function() {
+            newRow.remove();
+            updatePercentageTotal();
+            updateRemoveButtons();
+        });
+        
+        // Trigger chelator change to load ratio
+        chelatorSelect.dispatchEvent(new Event('change'));
+    });
+    
+    ligandIndex = savedInputs.ligands.length;
+    updatePercentageTotal();
+    updateRemoveButtons();
+    {% elif loaded_ligands %}
+    // Load saved ligands
+    const loadedLigands = [
+        {% for ligand in loaded_ligands %}
+        {
+            chelatorId: {{ ligand.chelator.id }},
+            molarRatio: {{ ligand.molar_ratio }},
+            percentage: {{ ligand.percentage }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    // Clear existing ligands
+    ligandsContainer.innerHTML = '';
+    
+    // Add all loaded ligands
+    loadedLigands.forEach((ligand, index) => {
+        const newRow = document.createElement('div');
+        newRow.className = 'ligand-row card mb-2';
+        newRow.dataset.index = index;
+        
+        newRow.innerHTML = `
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <label class="form-label small mb-1">Chelator</label>
+                        <select name="ligand-${index}-chelator" class="form-select form-select-sm ligand-chelator" required>
+                            <option value="">Select chelator...</option>
+                            {% for chelator in chelators %}
+                                <option value="{{ chelator.id }}">{{ chelator.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Ratio</label>
+                        <input type="number" name="ligand-${index}-molar_ratio" class="form-control form-control-sm ligand-ratio" step="0.01" value="${ligand.molarRatio}" readonly>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Percent</label>
+                        <input type="number" name="ligand-${index}-percentage" class="form-control form-control-sm ligand-percentage" step="0.01" min="0.01" max="100" value="${ligand.percentage}" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small mb-1 invisible">Del</label>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-ligand-btn w-100">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        ligandsContainer.appendChild(newRow);
+        
+        // Set the chelator value
+        const chelatorSelect = newRow.querySelector('.ligand-chelator');
+        chelatorSelect.value = ligand.chelatorId;
+        
+        // Add event listeners
+        const percentageInput = newRow.querySelector('.ligand-percentage');
+        percentageInput.addEventListener('input', updatePercentageTotal);
+        
+        const removeBtn = newRow.querySelector('.remove-ligand-btn');
+        removeBtn.addEventListener('click', function() {
+            newRow.remove();
+            updatePercentageTotal();
+            updateRemoveButtons();
+        });
+    });
+    
+    ligandIndex = loadedLigands.length;
+    updatePercentageTotal();
+    updateRemoveButtons();
+    {% endif %}
+    
+    function updatePercentageTotal() {
+        let total = 0;
+        document.querySelectorAll('.ligand-percentage').forEach(input => {
+            const value = parseFloat(input.value) || 0;
+            total += value;
+        });
+        
+        percentageTotal.textContent = total.toFixed(2);
+        
+        if (Math.abs(total - 100) < 0.01) {
+            percentageTotalDisplay.className = 'alert alert-success py-2 mt-2';
+        } else {
+            percentageTotalDisplay.className = 'alert alert-danger py-2 mt-2';
+        }
+    }
+    
+    function updateRemoveButtons() {
+        const ligandRows = document.querySelectorAll('.ligand-row');
+        const removeButtons = document.querySelectorAll('.remove-ligand-btn');
+        
+        removeButtons.forEach(btn => {
+            btn.disabled = ligandRows.length === 1;
+        });
+    }
+    
+    function loadRatio(chelatorSelect, ratioInput) {
+        const mineralId = mineralSelect.value;
+        const chelatorId = chelatorSelect.value;
+        
+        if (!mineralId || !chelatorId) {
+            ratioInput.value = '1.00';
+            return;
+        }
+        
+        fetch(`{% url 'chemistry:get_ratio' %}?mineral_id=${mineralId}&chelator_id=${chelatorId}`)
+            .then(response => response.json())
+            .then(data => {
+                ratioInput.value = data.molar_ratio.toFixed(2);
+                
+                // Show warning if no ratio was found
+                if (data.warning) {
+                    const row = ratioInput.closest('.ligand-row');
+                    const existingWarning = row.querySelector('.ratio-warning');
+                    if (existingWarning) {
+                        existingWarning.remove();
+                    }
+                    
+                    const warningDiv = document.createElement('div');
+                    warningDiv.className = 'ratio-warning alert alert-warning alert-dismissible fade show py-1 px-2 mt-1 small';
+                    warningDiv.innerHTML = `
+                        <i class="fas fa-exclamation-triangle me-1"></i>${data.warning}
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    row.querySelector('.card-body').appendChild(warningDiv);
+                } else {
+                    // Remove warning if ratio is found
+                    const row = ratioInput.closest('.ligand-row');
+                    const existingWarning = row.querySelector('.ratio-warning');
+                    if (existingWarning) {
+                        existingWarning.remove();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error loading ratio:', error);
+                ratioInput.value = '1.00';
+            });
+    }
+    
+    addLigandBtn.addEventListener('click', function() {
+        const newRow = document.createElement('div');
+        newRow.className = 'ligand-row card mb-2';
+        newRow.dataset.index = ligandIndex;
+        
+        newRow.innerHTML = `
+            <div class="card-body py-2">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <label class="form-label small mb-1">Chelator</label>
+                        <select name="ligand-${ligandIndex}-chelator" class="form-select form-select-sm ligand-chelator" required>
+                            <option value="">Select chelator...</option>
+                            {% for chelator in chelators %}
+                                <option value="{{ chelator.id }}">{{ chelator.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Ratio</label>
+                        <input type="number" name="ligand-${ligandIndex}-molar_ratio" class="form-control form-control-sm ligand-ratio" step="0.01" value="1.00" readonly>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small mb-1">Percent</label>
+                        <input type="number" name="ligand-${ligandIndex}-percentage" class="form-control form-control-sm ligand-percentage" step="0.01" min="0.01" max="100" value="0.00" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small mb-1 invisible">Del</label>
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-ligand-btn w-100">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        ligandsContainer.appendChild(newRow);
+        ligandIndex++;
+        
+        const chelatorSelect = newRow.querySelector('.ligand-chelator');
+        const ratioInput = newRow.querySelector('.ligand-ratio');
+        const percentageInput = newRow.querySelector('.ligand-percentage');
+        
+        chelatorSelect.addEventListener('change', function() {
+            loadRatio(chelatorSelect, ratioInput);
+        });
+        
+        percentageInput.addEventListener('input', updatePercentageTotal);
+        
+        newRow.querySelector('.remove-ligand-btn').addEventListener('click', function() {
+            newRow.remove();
+            updatePercentageTotal();
+            updateRemoveButtons();
+        });
+        
+        updateRemoveButtons();
+        updatePercentageTotal();
+    });
+    
+    ligandsContainer.addEventListener('input', function(e) {
+        if (e.target.classList.contains('ligand-percentage')) {
+            updatePercentageTotal();
+        }
+    });
+    
+    ligandsContainer.addEventListener('change', function(e) {
+        if (e.target.classList.contains('ligand-chelator')) {
+            const row = e.target.closest('.ligand-row');
+            const ratioInput = row.querySelector('.ligand-ratio');
+            loadRatio(e.target, ratioInput);
+        }
+    });
+    
+    mineralSelect.addEventListener('change', function() {
+        document.querySelectorAll('.ligand-chelator').forEach(chelatorSelect => {
+            if (chelatorSelect.value) {
+                const row = chelatorSelect.closest('.ligand-row');
+                const ratioInput = row.querySelector('.ligand-ratio');
+                loadRatio(chelatorSelect, ratioInput);
+            }
+        });
+    });
+    
+    updateRemoveButtons();
+    updatePercentageTotal();
+});
+</script>
+{% endblock %}

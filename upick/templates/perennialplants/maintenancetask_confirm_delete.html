@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Maintenance Task{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">Delete Maintenance Task</h2>
+                    <p class="text-muted mb-0">For {{ perennial_plant.name }} ({{ perennial_plant.get_plant_type_display }})</p>
+                </div>
+                <div class="card-body">
+                    <p class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Are you sure you want to delete the maintenance task "{{ object.name }}"?
+                    </p>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h4 class="mb-0">Task Details</h4>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4">Task Name:</dt>
+                                <dd class="col-sm-8">{{ object.name }}</dd>
+                                
+                                <dt class="col-sm-4">Task Type:</dt>
+                                <dd class="col-sm-8">{{ object.get_task_type_display }}</dd>
+                                
+                                <dt class="col-sm-4">Description:</dt>
+                                <dd class="col-sm-8">{{ object.description|default:"None" }}</dd>
+                                
+                                <dt class="col-sm-4">Labor Cost Per Occurrence:</dt>
+                                <dd class="col-sm-8">${{ object.calculate_labor_cost|floatformat:2 }}</dd>
+                                
+                                <dt class="col-sm-4">Material Cost Per Occurrence:</dt>
+                                <dd class="col-sm-8">${{ object.material_cost_per_occurrence|floatformat:2 }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                            <a href="{% url 'perennialplants:detail' pk=perennial_plant.id %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

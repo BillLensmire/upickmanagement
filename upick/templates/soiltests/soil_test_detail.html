@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group" role="group">
+                <a href="{% url 'soiltests:soil_test_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+                <a href="{% url 'soiltests:soil_test_update' soil_test.id %}" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'soiltests:soil_test_delete' soil_test.id %}" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Soil Test Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Sample Date:</div>
+                        <div class="col-md-8">{{ soil_test.sample_date|date:"m/d/Y" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Description:</div>
+                        <div class="col-md-8">{{ soil_test.description }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Lab Name:</div>
+                        <div class="col-md-8">{{ soil_test.lab_name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Lab URL:</div>
+                        <div class="col-md-8">
+                            <a href="{{ soil_test.lab_url }}" target="_blank">{{ soil_test.lab_url }}</a>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Sample Location:</div>
+                        <div class="col-md-8">{{ soil_test.sample_location }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Lab Report:</div>
+                        <div class="col-md-8">
+                            {% if soil_test.report_from_lab %}
+                            <a href="{{ soil_test.report_from_lab.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i> View Report
+                            </a>
+                            {% else %}
+                            <span class="text-muted">No report uploaded</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Analysis Report:</div>
+                        <div class="col-md-8">
+                            {% if soil_test.report_from_analysis %}
+                            <a href="{{ soil_test.report_from_analysis.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i> View Analysis
+                            </a>
+                            {% else %}
+                            <span class="text-muted">No analysis uploaded</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Ammendment Recommendations</h5>
+                    <a href="{% url 'soiltests:ammendment_recommendations_create' soil_test.id %}" class="btn btn-sm btn-light">
+                        <i class="bi bi-plus-circle"></i> Add
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if ammendment_recommendations %}
+                    <div class="list-group">
+                        {% for recommendation in ammendment_recommendations %}
+                        <a href="{% url 'soiltests:ammendment_recommendations_detail' recommendation.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ recommendation.name }}</h6>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> No ammendment recommendations added yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

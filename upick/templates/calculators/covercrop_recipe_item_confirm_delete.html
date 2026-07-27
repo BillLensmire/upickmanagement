@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_recipe_list' %}">Recipes</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_recipe_detail' recipe.pk %}">{{ recipe.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Remove Seed</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Are you sure you want to remove this seed from the recipe?</p>
+                    
+                    <dl class="row">
+                        <dt class="col-sm-4">Recipe:</dt>
+                        <dd class="col-sm-8">{{ object.recipe.name }}</dd>
+                        
+                        <dt class="col-sm-4">Seed:</dt>
+                        <dd class="col-sm-8">{{ object.seed.name }}</dd>
+                        
+                        <dt class="col-sm-4">Rate:</dt>
+                        <dd class="col-sm-8">{{ object.rate_oz_per_acre }} oz/acre</dd>
+                    </dl>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'calculators:covercrop_recipe_detail' recipe.pk %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-danger">Remove Seed</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'log:log_parent_list' %}">Garden Log</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'log:log_parent_detail' log_parent.pk %}">{{ log_parent.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label for="id_file" class="form-label">File</label>
+                        {{ form.file }}
+                        {% if form.file.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.file.errors }}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Supported formats: PDF, DOC, DOCX, XLS, XLSX, TXT, etc.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label for="id_caption" class="form-label">Caption (Optional)</label>
+                        {{ form.caption }}
+                        {% if form.caption.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.caption.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if object and object.file %}
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h5 class="card-title mb-0">Current File</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Filename:</strong> {{ object.file.name|cut:"files/log_files/" }}</p>
+                                {% if object.caption %}
+                                <p><strong>Caption (Optional):</strong> {{ object.caption }}</p>
+                                {% endif %}
+                                <a href="{{ object.file.url }}" class="btn btn-outline-primary" target="_blank">
+                                    <i class="bi bi-file-earmark me-1"></i>View File
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'log:log_parent_detail' log_parent.pk %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>{{ submit_text }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

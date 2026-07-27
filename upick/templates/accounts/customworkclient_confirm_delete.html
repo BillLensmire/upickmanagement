@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Client - {{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0">Confirm Delete</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Warning:</strong> This action cannot be undone!
+                    </div>
+                    
+                    <p>Are you sure you want to delete the following client?</p>
+                    
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h4>{{ object.name }}</h4>
+                            <p class="mb-1"><strong>Work Type:</strong> {{ object.get_work_type_display }}</p>
+                            <p class="mb-1"><strong>Phone:</strong> {{ object.phone|default:"-" }}</p>
+                            <p class="mb-0"><strong>Email:</strong> {{ object.email|default:"-" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if object.work_logs.count > 0 %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Note:</strong> This client has {{ object.work_logs.count }} work log(s) that will also be deleted.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete Client
+                        </button>
+                        <a href="{% url 'accounts:client_detail' pk=object.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

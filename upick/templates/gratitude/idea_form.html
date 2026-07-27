@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Idea{% else %}New Idea{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px;">
+
+  <h2 class="mb-3">{% if object %}Edit Idea{% else %}New Gratitude Idea{% endif %}</h2>
+
+  {% if source_moment %}
+  <div class="alert alert-success mb-3">
+    <i class="bi bi-journal-heart me-2"></i>Pre-filled from Moment: <strong>{{ source_moment.date|date:"D, M j, Y" }}</strong>
+    {% if source_moment.bible_verse %}
+    <div class="small fst-italic mt-1"><i class="bi bi-book me-1"></i>{{ source_moment.bible_verse }}</div>
+    {% endif %}
+    {% if source_moment.photos.all %}
+    <div class="row g-2 mt-2">
+      {% for photo in source_moment.photos.all %}
+      <div class="col-3">
+        <img src="{{ photo.file.url }}" class="img-fluid rounded" alt="" style="max-height:80px;object-fit:cover;width:100%">
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="mt-3">
+          <button type="submit" class="btn btn-primary me-2">Save Idea</button>
+          <a href="{% url 'gratitude:idea_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

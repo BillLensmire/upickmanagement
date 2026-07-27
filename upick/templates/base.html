@@ -1,0 +1,791 @@
+{% load static %}
+{% load page_tags %}
+{% load db_info %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}U-Pick Manager{% endblock %}</title>
+    <!-- PWA -->
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <meta name="theme-color" content="#198754">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="U-Pick">
+    <link rel="apple-touch-icon" href="{% static 'img/icons/icon-192x192.png' %}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{% static 'img/icons/icon-152x152.png' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'img/icons/icon-192x192.png' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'img/icons/icon-512x512.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Popper.js is loaded in the footer with the Bootstrap JS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker3.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Left Sidebar styling */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100; /* Behind the navbar */
+            padding: 48px 0 0; /* Height of navbar */
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            overflow-y: auto; /* Scrollable contents if viewport is shorter than content. */
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: #f8f9fa;
+            opacity: 0.85;
+        }
+        
+        .sidebar .nav-link:hover {
+            opacity: 1;
+        }
+        
+        .sidebar .nav-link.active {
+            color: #fff;
+            font-weight: 600;
+        }
+        
+        .sidebar-heading {
+            font-size: .85rem;
+            text-transform: uppercase;
+        }
+        
+        @media (max-width: 767.98px) {
+            #sidebarMenu {
+                display: none;
+            }
+            #sidebarMenu.show {
+                display: block;
+            }
+        }
+        
+        
+        .sidebar-heading {
+            font-size: .75rem;
+            text-transform: uppercase;
+        }
+        
+        @media (max-width: 767.98px) {
+            .sidebar {
+                top: 5rem;
+            }
+        }
+        
+        /* Multi-level dropdown menu styling */
+        .dropdown-submenu {
+            position: relative;
+        }
+        .dropdown-submenu > .dropdown-menu {
+            top: 0;
+            left: 100%;
+            margin-top: -0.5rem;
+            margin-left: 0.1rem;
+            border-radius: 0.25rem;
+        }
+        .dropdown-submenu:hover > .dropdown-menu {
+            display: block;
+        }
+        .dropdown-submenu > a:after {
+            display: block;
+            content: "";
+            float: right;
+            width: 0;
+            height: 0;
+            border-color: transparent;
+            border-style: solid;
+            border-width: 5px 0 5px 5px;
+            border-left-color: #ccc;
+            margin-top: 5px;
+            margin-right: -10px;
+        }
+        .dropdown-submenu:hover > a:after {
+            border-left-color: #fff;
+        }
+
+        /* Markdown styling */
+        .note-content h1, .note-content h2, .note-content h3, .note-content h4, .note-content h5, .note-content h6 {
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .note-content h1 { font-size: 1.8rem; }
+        .note-content h2 { font-size: 1.6rem; }
+        .note-content h3 { font-size: 1.4rem; }
+        .note-content h4 { font-size: 1.2rem; }
+        .note-content h5 { font-size: 1.1rem; }
+        .note-content h6 { font-size: 1rem; }
+        .note-content code {
+            background-color: #f8f9fa;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+        .note-content pre {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            overflow-x: auto;
+        }
+        .note-content blockquote {
+            border-left: 4px solid #ced4da;
+            padding-left: 1rem;
+            font-style: italic;
+            color: #6c757d;
+        }
+        .note-content ul, .note-content ol {
+            padding-left: 2rem;
+        }
+        .note-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+        .note-content table th, .note-content table td {
+            border: 1px solid #dee2e6;
+            padding: 0.5rem;
+        }
+        .note-content table th {
+            background-color: #f8f9fa;
+        }
+        .note-content img {
+            max-width: 100%;
+            height: auto;
+        }
+        .note-content a {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+        .note-content a:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                packages: {'[+]': ['ams', 'noerrors']}
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'],
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            },
+            startup: {
+                ready: function() {
+                    MathJax.startup.defaultReady();
+                    // Ensure MathJax processes the document when it's loaded
+                    document.addEventListener('DOMContentLoaded', function() {
+                        MathJax.typeset();
+                    });
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Left Sidebar Navigation -->
+            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-success sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="d-flex align-items-center pb-3 mb-3 text-white border-bottom">
+                        <span class="fs-5 fw-semibold">Navigation</span>
+                    </div>
+                    
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'home' %}">
+                                <i class="bi bi-house-fill me-2"></i>
+                                Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'reminders:reminder_list' %}">
+                                <i class="bi bi-bell-fill me-2"></i>
+                                Reminders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'seedmgr:list' %}">
+                                <i class="bi bi-journal-richtext me-2"></i>
+                                Seed Saving
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'produceplanner:overview_list' %}">
+                                <i class="bi bi-journal-richtext me-2"></i>
+                                Produce Plans
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'schedule:calendar' %}">
+                                <i class="bi bi-calendar3 me-2"></i>
+                                Calendar
+                            </a>
+                        </li>
+                        <li><a class="nav-link text-white py-1" href="{% url 'research:help_guide' %}"><i class="fas fa-question-circle"></i> Research System</a></li>
+                    </ul>
+                    
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-white">
+                        <span>Notebook</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'log:log_parent_list' %}">
+                                <i class="bi bi-journal-richtext me-2"></i>
+                                Garden Log
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'socialcapture:dailynote_list' %}">
+                                <i class="bi bi-camera-video-fill me-2"></i>
+                                Social Capture
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'gratitude:dashboard' %}">
+                                <i class="bi bi-heart-fill me-2"></i>
+                                Gratitude
+                            </a>
+                        </li>
+                        <li class="nav-item ps-3">
+                            <a class="nav-link text-white py-1" href="{% url 'gratitude:moment_list' %}">
+                                <i class="bi bi-journal-heart me-2"></i>
+                                Moments Notebook
+                            </a>
+                        </li>
+                        <li class="nav-item ps-3">
+                            <a class="nav-link text-white py-1" href="{% url 'gratitude:category_list' %}">
+                                <i class="bi bi-tags me-2"></i>
+                                Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'schedule:todo_list_list' %}">
+                                <i class="bi bi-check2-square me-2"></i>
+                                Todo Lists
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#researchSubmenu">
+                                <i class="bi bi-book-fill me-2"></i>
+                                Research
+                            </a>
+                            <div class="collapse" id="researchSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:dashboard' %}">Dashboard</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:entry_list' %}">Entries</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:source_list' %}">Sources</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:category_list' %}">Categories</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:tag_list' %}">Tags</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:author_list' %}">Authors</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:transcript_list' %}">Transcripts</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'research:synthesis_list' %}">Knowledge Synthesis</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                    
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-white">
+                        <span>Growing</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#foliarsSubmenu">
+                                <i class="bi bi-droplet-fill me-2"></i>
+                                Foliars
+                            </a>
+                            <div class="collapse" id="foliarsSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_product_list' %}">Foliar Products</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_drench_recipe_list' %}">Foliar Recipes</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_drench_crop_list' %}">Foliar Crops</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_drench_schedule_list' %}">Foliar Schedules</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:product_summary' %}">Product Summary</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_drench_inventory_list' %}">Inventory</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'foliars:foliar_drench_applicator_list' %}">Applicators</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:supplier_list' %}">Suppliers</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#annualsSubmenu">
+                                <i class="bi bi-flower1 me-2"></i>
+                                Annuals
+                            </a>
+                            <div class="collapse" id="annualsSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'plants:list' %}">Annual Plants</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'plants:variety_list' %}">Annual Varieties</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'schedule:garden_bed_list' %}">Garden Beds</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:supplier_list' %}">Suppliers</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:annual_purchase_record_list' %}">Purchase Records</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:garden-configuration' %}">Garden Configuration</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#perennialsSubmenu">
+                                <i class="bi bi-tree-fill me-2"></i>
+                                Perennials
+                            </a>
+                            <div class="collapse" id="perennialsSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <!-- Financial Analysis link removed -->
+                                    <li><a class="nav-link text-white py-1" href="{% url 'perennialplants:list' %}">Perennial Plants</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'perennialplants:application_list' %}">Task Lists</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:supplier_list' %}">Suppliers</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'perennialplants:purchase_record_list' %}">Purchase Records</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'planning:garden-configuration' %}">Garden Configuration</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#soilAmendmentsSubmenu">
+                                <i class="bi bi-bucket-fill me-2"></i>
+                                Soil Amendments
+                            </a>
+                            <div class="collapse" id="soilAmendmentsSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'schedule:soil_amendment_type_list' %}">Soil Amendment Types</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'schedule:predefined_amendment_class_list' %}">Predefined Amendment Types</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'schedule:growth_stage_list' %}">Growth Stages</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#cpoiSubmenu">
+                                <i class="bi bi-graph-up-arrow me-2"></i>
+                                CPOI (John Kempf)
+                            </a>
+                            <div class="collapse" id="cpoiSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:cpoi_list' %}">Critical Points of Influence</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:plant_type_list' %}">Plant Types</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:category_list' %}">Plant Categories</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:health_level_list' %}">Plant Health Levels</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:growth_phase_list' %}">Growth Phases</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:interaction_list' %}">Mineral Interactions</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'cpoi:application_method_list' %}">Application Methods</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'sops:sgop_list' %}">
+                                <i class="bi bi-clipboard-check-fill me-2"></i>
+                                Growing Procedures (SGOP)
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-white">
+                        <span>Other</span>
+                    </h6>
+                    <ul class="nav flex-column mb-2">
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#customWorkSubmenu">
+                                <i class="bi bi-briefcase-fill me-2"></i>
+                                Custom Work
+                            </a>
+                            <div class="collapse" id="customWorkSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'accounts:client_list' %}">Clients</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'accounts:worklog_list' %}">Work Logs</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white dropdown-toggle" href="#" data-bs-toggle="collapse" data-bs-target="#calculatorsSubmenu">
+                                <i class="bi bi-calculator-fill me-2"></i>
+                                Calculators
+                            </a>
+                            <div class="collapse" id="calculatorsSubmenu">
+                                <ul class="nav flex-column ms-3 small">
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:covercrop_calculator' %}"><i class="fas fa-seedling me-1"></i> Cover Crop Calculator</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:covercrop_seed_list' %}">Cover Crop Seeds</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:covercrop_recipe_list' %}">Cover Crop Recipes</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:plantfamily_list' %}">Plant Families</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:rainfall_boron_calculator' %}">Boron (Rainfall)</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:soil_boron_calculator' %}">Boron (Soil Test)</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'calculators:boron_source_list' %}">Boron Sources</a></li>
+                                    <li><a class="nav-link text-white py-1" href="{% url 'chemistry:home' %}"><i class="fas fa-flask me-1"></i> Chelation Calculator</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'weather:dashboard' %}">
+                                <i class="bi bi-cloud-sun-fill me-2"></i>
+                                Weather
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'soiltests:soil_test_list' %}">
+                                <i class="bi bi-camera-video-fill me-2"></i>
+                                Soil Tests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'app_about' %}">
+                                <i class="bi bi-info-circle-fill me-2"></i>
+                                About
+                            </a>
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li class="nav-item mt-4">
+                            <a class="nav-link text-white" href="{% url 'pwa:notification_settings' %}">
+                                <i class="bi bi-bell me-2"></i>
+                                Notifications
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="{% url 'authentication:logout' %}">
+                                <i class="bi bi-box-arrow-right me-2"></i>
+                                Logout
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </nav>
+            
+            <!-- Main Content Area -->
+            <main class="col-md-9 col-lg-10 ms-sm-auto px-md-4 pb-5">
+                <!-- Top bar with brand and toggle button -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">U-Pick Manager</h1>
+                    <div class="text-end d-flex align-items-center">
+                        <span class="me-3">{{ user.first_name }} {{ user.last_name }} <small class="text-secondary">({% get_current_db_name %})</small></span>
+                        <button class="d-md-none btn btn-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
+                            <i class="bi bi-list"></i> Menu
+                        </button>
+                    </div>
+                </div>
+                
+                {% if messages %}
+                <div class="messages mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+        
+    </div>
+    
+    <footer class="footer mt-auto py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">{% now "Y" %} U-Pick Manager. All rights reserved.</span>
+            {% if page_name %}
+                <span class="badge bg-light text-secondary float-end" style="font-size: 0.7em; opacity: 0.7;" title="Page ID">
+                    page-{{ page_app }}-{{ page_name }}-{{ page_action }}
+                </span>
+            {% endif %}
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/js/bootstrap-datepicker.min.js"></script>
+    <!-- Sidebar functionality with state persistence -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const currentLocation = location.pathname;
+    const navLinks = document.querySelectorAll('.sidebar .nav-link');
+    const sidebarMenu = document.getElementById('sidebarMenu');
+    const sidebarToggle = document.querySelector('[data-bs-toggle="collapse"][data-bs-target="#sidebarMenu"]');
+    
+    // Initialize Bootstrap collapse
+    const bsCollapse = new bootstrap.Collapse(sidebarMenu, {
+        toggle: false
+    });
+    
+    // Highlight current page in navigation
+    navLinks.forEach(link => {
+        if (link.getAttribute('href') === currentLocation) {
+            link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
+            
+            // Expand parent collapse if any
+            const collapseParent = link.closest('.collapse');
+            if (collapseParent) {
+                collapseParent.classList.add('show');
+                const toggleButton = document.querySelector(`[data-bs-target="#${collapseParent.id}"]`);
+                if (toggleButton) {
+                    toggleButton.setAttribute('aria-expanded', 'true');
+                    toggleButton.classList.remove('collapsed');
+                }
+            }
+        }
+    });
+    
+    // Handle mobile navigation
+    if (window.innerWidth < 768) {
+        // Hide sidebar by default on mobile
+        sidebarMenu.classList.remove('show');
+        
+        // Handle navigation clicks
+        document.querySelectorAll('.sidebar .nav-link:not(.dropdown-toggle)[href]:not([href="#"])').forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Hide sidebar before navigation
+                sidebarMenu.classList.remove('show');
+                document.body.classList.remove('overflow-hidden');
+            });
+        });
+        
+        // Toggle button behavior
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebarMenu.classList.toggle('show');
+                document.body.classList.toggle('overflow-hidden');
+            });
+        }
+    }
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Initialize datepickers with mm/dd/yyyy format
+    $('.datepicker').datepicker({
+        format: 'mm/dd/yyyy',
+        autoclose: true
+    });
+});
+    </script>
+    <script>
+        // Bootstrap 5 multi-level dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add dropdown-submenu class to all LI elements that contain a dropdown-toggle and a dropdown-menu
+            const dropdownItems = document.querySelectorAll('.dropdown-menu li');
+            dropdownItems.forEach(function(item) {
+                if (item.querySelector('.dropdown-toggle') && item.querySelector('.dropdown-menu')) {
+                    item.classList.add('dropdown-submenu');
+                }
+            });
+
+            // Handle click events for dropdown toggles
+            const dropdownToggles = document.querySelectorAll('.dropdown-item.dropdown-toggle');
+            dropdownToggles.forEach(function(toggle) {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Hide any other open submenus
+                    const openSubmenus = document.querySelectorAll('.dropdown-submenu .dropdown-menu.show');
+                    openSubmenus.forEach(function(submenu) {
+                        if (submenu !== toggle.nextElementSibling) {
+                            submenu.classList.remove('show');
+                        }
+                    });
+
+                    // Toggle the submenu
+                    const submenu = this.nextElementSibling;
+                    if (submenu) {
+                        submenu.classList.toggle('show');
+                    }
+                });
+            });
+
+            // Close open submenus when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown-submenu')) {
+                    const openSubmenus = document.querySelectorAll('.dropdown-submenu .dropdown-menu.show');
+                    openSubmenus.forEach(function(submenu) {
+                        submenu.classList.remove('show');
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        // Initialize Bootstrap 5 datepicker globally with mm/dd/yyyy format
+        $.fn.datepicker.defaults.format = 'mm/dd/yyyy';
+        $.fn.datepicker.defaults.locale = 'en-US';
+        $.fn.datepicker.defaults.autoclose = true;
+        $.fn.datepicker.defaults.todayHighlight = true;
+        $.fn.datepicker.defaults.clearBtn = true;
+    </script>
+    {% block extra_js %}{% endblock %}
+    <script>
+        // ── Service Worker Registration ──────────────────────────────────────
+        (function() {
+            if (!('serviceWorker' in navigator)) return;
+
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                    .then(function(reg) {
+                        console.log('[PWA] Service Worker registered, scope:', reg.scope);
+                        // Check for updates on every page load
+                        reg.update();
+                    })
+                    .catch(function(err) {
+                        console.warn('[PWA] Service Worker registration failed:', err);
+                    });
+            });
+        })();
+
+        // ── Web Push Notifications ────────────────────────────────────────────
+        (function() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+            var VAPID_PUBLIC_KEY = '';
+
+            function urlBase64ToUint8Array(base64String) {
+                var padding = '='.repeat((4 - base64String.length % 4) % 4);
+                var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                var rawData = window.atob(base64);
+                var outputArray = new Uint8Array(rawData.length);
+                for (var i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                return outputArray;
+            }
+
+            function subscribeUser(reg, publicKey) {
+                reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(publicKey)
+                }).then(function(subscription) {
+                    var key = subscription.getKey('p256dh');
+                    var auth = subscription.getKey('auth');
+                    var p256dh = key ? btoa(String.fromCharCode.apply(null, new Uint8Array(key))) : '';
+                    var authStr = auth ? btoa(String.fromCharCode.apply(null, new Uint8Array(auth))) : '';
+
+                    fetch('/pwa/push/subscribe/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCsrfToken()
+                        },
+                        body: JSON.stringify({
+                            endpoint: subscription.endpoint,
+                            p256dh: p256dh,
+                            auth: authStr
+                        })
+                    }).then(function(r) {
+                        if (r.ok) {
+                            console.log('[PWA] Push subscription saved.');
+                            localStorage.setItem('upick_push_subscribed', '1');
+                        }
+                    }).catch(function(e) {
+                        console.warn('[PWA] Failed to save subscription:', e);
+                    });
+                }).catch(function(err) {
+                    console.warn('[PWA] Push subscribe failed:', err);
+                });
+            }
+
+            function getCsrfToken() {
+                var name = 'csrftoken';
+                var cookies = document.cookie.split(';');
+                for (var i = 0; i < cookies.length; i++) {
+                    var c = cookies[i].trim();
+                    if (c.indexOf(name + '=') === 0) {
+                        return decodeURIComponent(c.substring(name.length + 1));
+                    }
+                }
+                var el = document.querySelector('[name=csrfmiddlewaretoken]');
+                return el ? el.value : '';
+            }
+
+            function initPush() {
+                // Only prompt once per browser session; re-check on every page load if previously subscribed
+                navigator.serviceWorker.ready.then(function(reg) {
+                    // Fetch the VAPID public key from server
+                    fetch('/pwa/vapid-public-key/', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    }).then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (!data.public_key) return;
+                        VAPID_PUBLIC_KEY = data.public_key;
+
+                        reg.pushManager.getSubscription().then(function(existingSub) {
+                            if (existingSub) {
+                                // Already subscribed — ensure server knows
+                                localStorage.setItem('upick_push_subscribed', '1');
+                                return;
+                            }
+
+                            // Only prompt if not previously dismissed
+                            if (localStorage.getItem('upick_push_dismissed') === '1') return;
+
+                            // Show inline prompt banner (not the native browser prompt yet)
+                            showPushBanner(reg, VAPID_PUBLIC_KEY);
+                        });
+                    }).catch(function() {});
+                });
+            }
+
+            function showPushBanner(reg, publicKey) {
+                if (document.getElementById('upick-push-banner')) return;
+
+                var banner = document.createElement('div');
+                banner.id = 'upick-push-banner';
+                banner.style.cssText = [
+                    'position:fixed', 'bottom:1rem', 'left:50%', 'transform:translateX(-50%)',
+                    'z-index:99999', 'background:#198754', 'color:#fff',
+                    'padding:0.75rem 1.25rem', 'border-radius:0.5rem',
+                    'box-shadow:0 4px 12px rgba(0,0,0,0.2)',
+                    'display:flex', 'align-items:center', 'gap:0.75rem',
+                    'max-width:90vw', 'font-size:0.9rem'
+                ].join(';');
+
+                banner.innerHTML = [
+                    '<i class="bi bi-bell-fill"></i>',
+                    '<span>Enable push notifications to stay updated on reminders &amp; alerts</span>',
+                    '<button id="upick-push-allow" class="btn btn-sm btn-light text-success fw-semibold ms-2">Enable</button>',
+                    '<button id="upick-push-deny" class="btn btn-sm btn-outline-light ms-1">&times;</button>'
+                ].join('');
+
+                document.body.appendChild(banner);
+
+                document.getElementById('upick-push-allow').addEventListener('click', function() {
+                    banner.remove();
+                    Notification.requestPermission().then(function(permission) {
+                        if (permission === 'granted') {
+                            subscribeUser(reg, publicKey);
+                        } else {
+                            localStorage.setItem('upick_push_dismissed', '1');
+                        }
+                    });
+                });
+
+                document.getElementById('upick-push-deny').addEventListener('click', function() {
+                    banner.remove();
+                    localStorage.setItem('upick_push_dismissed', '1');
+                });
+            }
+
+            // Delay push init slightly so it doesn't block page render
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() { setTimeout(initPush, 3000); });
+            } else {
+                setTimeout(initPush, 3000);
+            }
+        })();
+    </script>
+</body>
+</html>

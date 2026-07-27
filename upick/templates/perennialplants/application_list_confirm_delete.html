@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete {{ application_list.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'perennialplants:application_list' %}">Task Lists</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'perennialplants:application_list_detail' application_list.id %}">{{ application_list.title }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Delete</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h2 class="mb-0">Confirm Delete</h2>
+        </div>
+        <div class="card-body">
+            <p class="lead">Are you sure you want to delete the application list "{{ application_list.title }}"?</p>
+            
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                This action cannot be undone. All tasks associated with this application list will also be deleted.
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Application List Details</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Title:</strong> {{ application_list.title }}</p>
+                    <p><strong>Plant Class:</strong> {{ application_list.get_plant_class_display }}</p>
+                    <p><strong>Is Template:</strong> {% if application_list.is_template %}Yes{% else %}No{% endif %}</p>
+                    <p><strong>Description:</strong> {{ application_list.description|truncatewords:30 }}</p>
+                    <p><strong>Tasks:</strong> {{ application_list.perennialplantyeartask_set.count }}</p>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'perennialplants:application_list_detail' application_list.id %}" class="btn btn-secondary me-md-2">Cancel</a>
+                    <button type="submit" class="btn btn-danger">Delete Application List</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

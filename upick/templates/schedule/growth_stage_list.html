@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Growth Stages - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Growth Stages</h1>
+        <div>
+            <a class="btn btn-outline-secondary" href="{% url 'schedule:growth_stage_import' %}">Import Predefined</a>
+            <a class="btn btn-primary" href="{% url 'schedule:growth_stage_create' %}">Add Growth Stage</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if growth_stages %}
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Order</th>
+                                <th>Retired</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in growth_stages %}
+                            <tr>
+                                <td>
+                                    {% if s.annual_plant %}{{ s.annual_plant.name }}
+                                    {% elif s.perennial_plant %}{{ s.perennial_plant.name }}
+                                    {% else %}(Generic)
+                                    {% endif %}
+                                </td>
+                                <td>{{ s.code }}</td>
+                                <td>{{ s.name }}</td>
+                                <td>{{ s.order }}</td>
+                                <td>{% if s.retired %}Yes{% else %}No{% endif %}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'schedule:growth_stage_edit' s.pk %}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'schedule:growth_stage_delete' s.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="mb-0">No growth stages yet. Click "Add Growth Stage" to create one.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

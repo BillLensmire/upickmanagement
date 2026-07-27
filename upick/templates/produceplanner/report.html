@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produce Availability Report</title>
+    {% extends 'base.html' %}
+    {% load produceplanner_extras %}
+
+    {% block extra_css %}
+    <style>
+        /* Bootstrap 5 table with vertical headers */
+        .availability-table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+        }
+        
+        .availability-table td, 
+        .availability-table th {
+            border: 1px solid #e00404 !important;
+            padding: 0.5rem;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .availability-table th {
+            background-color: #f8f9fa;
+        }
+        
+        .date-header {
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            min-height: 150px;
+            vertical-align: bottom;
+            padding: 1rem 0.5rem;
+        }
+        
+        .plant-name {
+            text-align: left;
+            font-weight: bold;
+            background-color: #f8f9fa;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+        
+        /* Table wrapper styling */
+        .table-wrapper {
+            overflow: auto;
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            max-height: 80vh;
+        }
+        
+        /* Plant column styling */
+        .plant-column {
+            min-width: 250px;
+            white-space: nowrap;
+            font-size: 0.9em;
+            text-align: left !important;
+            background-color: #f8f9fa;
+            padding: 12px !important;
+            border-right: 2px solid #dee2e6 !important;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+        
+        /* Week header styling */
+        .week-header {
+            width: 50px;
+            height: 180px;
+            padding: 12px 8px;
+            white-space: nowrap;
+            background-color: #f8f9fa;
+            text-align: center;
+            font-size: 0.9em;
+            /* Fix for vertical text on all devices */
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            border-left: 2px solid #dee2e6 !important;
+            border-bottom: 2px solid #dee2e6 !important;
+        }
+        
+        /* Media query for mobile devices */
+        @media (max-width: 768px) {
+            .week-header {
+                /* Override the transform for mobile to ensure text is not upside down */
+                transform: none;
+                writing-mode: vertical-rl;
+                text-orientation: mixed;
+            }
+        }
+    </style>
+    {% endblock %}
+</head>
+<body>
+    {% with page_app='produceplanner' page_name='report' page_action='view' %}
+
+    {% block content %}
+    <div class="container">
+        <nav aria-label="breadcrumb" >
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'schedule:view_planning_schedule' overview.id %}">Produce Schedule</a></li>
+                <li class="breadcrumb-item active">Produce Availability Report</li>
+            </ol>
+        </nav> 
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h1>Produce Availability</h1>
+                <h4 class="text-muted">Produce Plan: {{ overview.name }} --- For Year: {{ overview.overall_start_date.year }}</h4>
+            </div>
+        </div>
+        
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title mb-0">Filters</h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="get" class="mb-0" id="filters-form">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Plant Types</label>
+                                <div class="list-group mb-3">
+                                    {% for type_value, type_label in seed_type_choices %}
+                                    <div class="list-group-item">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" name="seed_type" value="{{ type_value }}"
+                                                id="type_{{ type_value }}" {% if type_value in selected_seed_types %}checked{% endif %}>
+                                            <label class="form-check-label" for="type_{{ type_value }}">
+                                                {{ type_label }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="?" class="btn btn-outline-secondary">Clear Filters</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9">
+            <div class="table-wrapper">
+            <table class="availability-table">
+                <thead>
+                    <tr>
+                        <th class="plant-column">Plant</th>
+                        {% for week in date_ranges %}
+                            <th class="week-header">{{ week.date_range }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in plant_matrix %}
+                        <tr>
+                            <td class="plant-column">{{ row.plant }}</td>
+                            {% for is_available in row.availability %}
+                                <td class="{% if is_available %}bg-success{% else %}bg-light{% endif %}" style="width: 50px; height: 50px; border-left: 2px solid #dee2e6"></td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+    </div>
+    {% endblock %}
+    {% endwith %}
+    {% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM fully loaded');
+            document.querySelectorAll('#filters-form input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    console.log('Checkbox changed, submitting form');
+                    document.getElementById('filters-form').submit();
+                });
+            });
+        });
+    </script>
+    {% endblock %}
+</body>
+</html>

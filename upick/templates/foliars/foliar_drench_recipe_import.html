@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{% translate "Import Foliar Drench Recipes" %}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_recipe_list' %}">{% translate "Foliar Recipes" %}</a></li>
+            <li class="breadcrumb-item active">{% translate "Import" %}</li>
+        </ol>
+    </nav>
+
+    <h1>{% translate "Import Foliar Drench Recipes" %}</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.file.label_tag }}
+                    {{ form.file }}
+                    <div class="form-text text-muted">{% translate "Upload a JSON file exported from this application." %}</div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'foliars:foliar_drench_recipe_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> {% translate "Back to Recipes" %}
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload"></i> {% translate "Import Recipes" %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

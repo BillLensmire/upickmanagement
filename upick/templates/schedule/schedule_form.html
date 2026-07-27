@@ -1,0 +1,886 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load security_filters %}
+{% with page_app='schedule' page_name='schedule' page_action='form' %}
+{% block title %}{% if schedule %}Edit{% else %}Create{% endif %} Schedule - Garden Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% if produceplanoverviewid %}{% url 'schedule:view_planning_schedule' produceplanoverviewid %}{% else %}{% url 'schedule:detail' current_schedule_id %}{% endif %}">Planting Schedule</a></li>
+            <li class="breadcrumb-item active">{% if schedule %}Edit{% else %}Create{% endif %} Schedule</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if schedule %}Edit{% else %}Create{% endif %} Planting Schedule</h5>
+                </div>
+                <div class="card-body">
+                    {% if form.errors %}
+                    <div class="alert alert-danger" role="alert">
+                        <h5 class="alert-heading">Please correct the following errors:</h5>
+                        <ul class="mb-0">
+                            {% for field, errors in form.errors.items %}
+                                {% if field == '__all__' %}
+                                    {% for error in errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li><strong>{{ field|title }}:</strong> {{ errors|join:', ' }}</li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        {% if selected_year %}
+                        <input type="hidden" name="selected_year" value="{{ selected_year }}">
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="produce_plan" class="form-label">Produce Plan</label>
+                                <select name="produce_plan" id="produce_plan" class="form-select" required>
+                                    <option value="">Select a Produce Plan</option>
+                                    {% for plan in produce_plans %}
+                                    <option value="{{ plan.id }}" {% if selectedproduce_plan.id == plan.id %}selected{% endif %}>
+                                        {{ plan.name }} ({{ plan.year }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Please select a produce plan.</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="garden_bed" class="form-label">Garden Bed</label>
+                                <select name="garden_bed" id="garden_bed" class="form-select" required>
+                                    <option value="">Select a Garden Bed</option>
+                                    {% for bed in garden_beds %}
+                                    <option value="{{ bed.id }}" {% if selectedgarden_bed.id == bed.id|stringformat:'i' %}selected{% elif schedule and schedule.garden_bed.id == bed.id %}selected{% endif %}>
+                                        {{ bed.name }} ({{ bed.width_feet }}' x {{ bed.length_feet }}')
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Please select a garden bed.</div>
+                                {% if selected_year %}
+                                <small class="text-muted">Showing garden beds for year {{ selected_year }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="variety" class="form-label">Plant Variety</label>
+                            <select name="variety" id="variety" class="form-select" required>
+                                <option value="">Select a Variety</option>
+                                {% for variety in varieties %}
+                                <option value="{{ variety.id }}" {% if form.variety.value == variety.id|stringformat:'i' %}selected{% elif schedule and schedule.variety.id == variety.id %}selected{% endif %}>
+                                    {% if variety.variety_plant %}{{ variety.variety_plant.name }} - {% endif %}{{ variety.variety_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Please select a variety.</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quantity" class="form-label">Quantity of Plants To Start Indoors</label>
+                                    <input type="number" class="form-control" id="quantity" name="quantity" 
+                                           value="{% if form.quantity.value %}{{ form.quantity.value }}{% elif schedule %}{{ schedule.quantity }}{% else %}1{% endif %}" min="0" required>
+                                    <div class="invalid-feedback">Please enter a valid quantity.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="rows" class="form-label">Number of Rows In Bed</label>
+                                    <input type="number" class="form-control" id="rows" name="rows" 
+                                           value="{% if form.rows.value %}{{ form.rows.value }}{% elif schedule %}{{ schedule.rows }}{% else %}1{% endif %}" min="1"
+                                           required>
+                                    <div class="invalid-feedback">Please enter a valid number of rows.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quantity_to_plant" class="form-label">Quantity to Plant (direct seed or transplant)</label>
+                                    <input type="number" class="form-control" id="quantity_to_plant" name="quantity_to_plant" 
+                                           value="{% if form.quantity_to_plant.value %}{{ form.quantity_to_plant.value }}{% elif schedule %}{{ schedule.quantity_to_plant }}{% else %}1{% endif %}" min="0" required>
+                                    <div class="invalid-feedback">Please enter a valid quantity.</div>
+                                </div>
+                            </div>
+
+                            {% if schedule %}
+                            <div class="col-md-6">
+                                <label for="status" class="form-label">Status</label>
+                                <select name="status" id="status" class="form-select" required>
+                                    {% for status_code, status_label in status_choices %}
+                                    <option value="{{ status_code }}" {% if form.status.value == status_code %}selected{% elif status_code == schedule.status %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row" id="variety-info-row">
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="spring_frost_date" class="form-label me-2">Spring Frost Date:</label>
+                                    <div id="spring-frost-date">{% if schedule and schedule.variety %}{{ schedule.variety.spring_frost_date|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="fall_frost_date" class="form-label me-2">Fall Frost Date:</label>
+                                    <div id="fall-frost-date">{% if schedule and schedule.variety %}{{ schedule.variety.fall_frost_date|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="earliest_outside_planting_date" class="form-label me-2">Earliest Outside Planting Date:</label>
+                                    <div id="earliest-outside-planting-date">{% if schedule and schedule.variety %}{{ schedule.variety.earliest_outside_planting_date|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="days_from_frost_to_transplant" class="form-label me-2">Days from Frost to Transplant:</label>
+                                    <div id="days-from-frost-to-transplant">{% if schedule and schedule.variety %}{{ schedule.variety.days_from_frost_to_transplant|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" id="variety-info-row">
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="days_from_seed_to_transplant" class="form-label me-2">Days from Seed to Transplant:</label>
+                                    <div id="days-from-seed-to-transplant">{% if schedule and schedule.variety %}{{ schedule.variety.days_from_seed_to_transplant|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 d-flex">
+                                    <label for="days_to_maturity" class="form-label me-2">Days to Maturity:</label>
+                                    <div id="days-to-maturity">{% if schedule and schedule.variety %}{{ schedule.variety.days_to_maturity|default:"--" }}{% else %}--{% endif %}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="inside_planting_date" class="form-label">Inside Planting Date</label>
+                                    <input type="text" class="form-control datepicker" id="inside_planting_date" 
+                                           name="inside_planting_date" value="{% if form.inside_planting_date.value %}{{ form.inside_planting_date.value|date:'m/d/Y' }}{% elif schedule.inside_planting_date %}{{ schedule.inside_planting_date|date:'m/d/Y' }}{% endif %}" 
+                                           placeholder="MM/DD/YYYY" autocomplete="off">
+                                    <div class="form-text">Format: MM/DD/YYYY</div>
+                                    <div class="invalid-feedback">Please enter a valid inside planting date.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="outside_planting_date" class="form-label">Outside Planting Date</label>
+                                    <input type="text" class="form-control datepicker" id="outside_planting_date" 
+                                           name="outside_planting_date" value="{% if form.outside_planting_date.value %}{{ form.outside_planting_date.value|date:'m/d/Y' }}{% elif schedule.outside_planting_date %}{{ schedule.outside_planting_date|date:'m/d/Y' }}{% endif %}" 
+                                           placeholder="MM/DD/YYYY" autocomplete="off">
+                                    <div class="form-text">Format: MM/DD/YYYY</div>
+                                    <div class="invalid-feedback">Please enter a valid outside planting date.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="harvest_date" class="form-label">Expected Harvest Date**</label>
+                                    <div class="input-group">
+                                        <button type="button" class="btn btn-outline-secondary" id="decrease-harvest-date">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="text" class="form-control datepicker" id="harvest_date" 
+                                               name="harvest_date" value="{% if form.harvest_date.value %}{{ form.harvest_date.value|date:'m/d/Y' }}{% elif schedule.harvest_date %}{{ schedule.harvest_date|date:'m/d/Y' }}{% endif %}" 
+                                               placeholder="MM/DD/YYYY" autocomplete="off">
+                                        <button type="button" class="btn btn-outline-secondary" id="increase-harvest-date">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">Format: MM/DD/YYYY</div>
+                                    <div class="invalid-feedback">Please enter a valid harvest date.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <input type="checkbox" id="manual_dates" name="manual_dates" {% if form.manual_dates.value %}checked{% endif %}>
+                                    <label for="manual_dates" class="form-label">Manually Set Dates</label>
+                                </div>
+                                <div class="mb-3">
+                                    <button type="button" onclick="setPlantingDates()" class="btn btn-primary me-2">Adjust Planting Dates Based on Spring Frost Date</button>
+                                    <button type="button" onclick="setPlantingDatesFromPlanStart()" class="btn btn-primary">Adjust Planting Dates Based on Plan Start Date</button>
+                                    <div id="planting-method" class="form-text">Planting Method: {{ schedule.variety.variety_planting_method }}</div>
+                                    <div id="harvest-date-note" class="form-text">** Changing the Expected Harvest Date will adjust the Outside and Inside Planting Dates</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3">{% if form.notes.value %}{{ form.notes.value }}{% elif schedule.notes %}{{ schedule.notes }}{% else %}{{ schedule.notes|default:'' }}{% endif %}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="location_notes" class="form-label">Location Notes</label>
+                            <textarea class="form-control" id="location_notes" name="location_notes" rows="2">{% if form.location_notes.value %}{{ form.location_notes.value }}{% elif schedule.location_notes %}{{ schedule.location_notes }}{% else %}{{ schedule.location_notes|default:'' }}{% endif %}</textarea>
+                            <div class="form-text">Describe where in the bed this will be planted.</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% if produceplanoverviewid %}{% url 'schedule:view_planning_schedule' produceplanoverviewid %}{% else %}{% url 'schedule:detail' current_schedule_id %}{% endif %}" class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" name="save_and_next" class="btn btn-primary me-md-2">Save and Next</button>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- JSON data for JavaScript -->
+{{ produce_plans_json|json_script:"garden-plans-data" }}
+{{ varieties_json|json_script:"varieties-data" }}
+{{ varieties_data|json_script:"varieties-data-json" }}
+
+<script>
+// Variety data for date calculations
+let gardenPlans, allVarieties, varietiesData;
+
+// Log the raw JSON data before parsing
+const rawVarietiesDataJson = document.getElementById('varieties-data-json').textContent;
+console.log('Raw varieties_data_json:', rawVarietiesDataJson);
+
+// Function to safely parse JSON with error handling
+function safeJSONParse(jsonString, defaultValue = {}) {
+    try {
+        return JSON.parse(jsonString);
+    } catch (e) {
+        console.error('Error parsing JSON:', e.message);
+        return defaultValue;
+    }
+}
+
+try {
+    // Parse the JSON data from the script tags
+    gardenPlans = safeJSONParse(document.getElementById('garden-plans-data').textContent, []);
+    allVarieties = safeJSONParse(document.getElementById('varieties-data').textContent, []);
+    
+    // Special handling for varieties_data_json
+    const varietiesDataText = document.getElementById('varieties-data-json').textContent;
+    
+    // Try to parse it directly
+    try {
+        varietiesData = JSON.parse(varietiesDataText);
+    } catch (jsonError) {
+        console.error('Initial parse error:', jsonError.message);
+        
+        // If it's a string that looks like JSON but has escaped quotes, try to clean it up
+        if (varietiesDataText.includes('\\"')) {
+            console.log('Detected escaped quotes, attempting to clean');
+            const cleanedText = varietiesDataText.replace(/\\\\\\"([^\\"]+)\\\\\\":/g, '"$1":');
+            try {
+                varietiesData = JSON.parse(cleanedText);
+            } catch (e) {
+                console.error('Failed to parse cleaned text:', e.message);
+                varietiesData = {};
+            }
+        } else {
+            // If it's a literal string representation of an object
+            console.log('Attempting to evaluate as object literal');
+            try {
+                // Create a safe object from the string (if it looks like a valid object)
+                if (varietiesDataText.trim().startsWith('{') && varietiesDataText.trim().endsWith('}')) {
+                    // Use Function constructor as a last resort (safer than eval)
+                    varietiesData = Function('return ' + varietiesDataText)();
+                } else {
+                    varietiesData = {};
+                }
+            } catch (e) {
+                console.error('Failed to evaluate as object:', e.message);
+                varietiesData = {};
+            }
+        }
+    }
+
+    console.log('varietiesData 22:', varietiesData);
+    
+    // Ensure varietiesData is an object
+    //if (typeof varietiesData !== 'object' || varietiesData === null) {
+    //    console.error('varietiesData is not an object after all parsing attempts');
+    //    varietiesData = {};
+    //}
+    
+    //console.log('First few keys:', Object.keys(varietiesData).slice(0, 5));
+    //console.log('Final varietiesData type:', typeof varietiesData);
+    //console.log('Is varietiesData array?', Array.isArray(varietiesData));
+    //if (typeof varietiesData === 'object') {
+    //    console.log('First few keys:', Object.keys(varietiesData).slice(0, 5));
+    //}
+} catch (e) {
+    console.error('Error in main parsing block:', e.message);
+    gardenPlans = [];
+    allVarieties = [];
+    varietiesData = {};
+}
+
+// Debug logging
+//console.log('Garden Plans (type):', typeof gardenPlans, Array.isArray(gardenPlans));
+//console.log('Garden Plans:', gardenPlans);
+//console.log('All Varieties (type):', typeof allVarieties, Array.isArray(allVarieties));
+//console.log('All Varieties:', allVarieties);
+//console.log('Varieties Data (type):', typeof varietiesData, Array.isArray(varietiesData));
+//console.log('Varieties Data:', varietiesData);
+
+// Log all keys in varietiesData
+const keys = Object.keys(varietiesData);
+//console.log('Varieties Data Keys:', keys);
+//console.log('Key types:', keys.map(k => typeof k));
+
+const varietiesData2 = varietiesData;
+
+
+// Function to update variety planting dates display
+function setPlantingDates() {
+    if (document.getElementById('manual_dates').checked) {
+        return;
+    }
+    
+    const varietySelect = document.getElementById('variety');
+
+    // Update planting dates based on harvest date
+    const varietyId = varietySelect.value;
+    console.log('Variety ID:', varietyId);
+    if (! varietyId) {
+        return;
+    }
+    const varietyIdStr = String(varietyId);
+    
+    // Try to find the variety data using different approaches
+    let varietyData = null;
+    
+    // Log all keys for debugging
+    console.log('All keys in varietiesData2:', Object.keys(varietiesData2));
+    
+    // Direct access - this should work if the keys are properly formatted
+    if (varietiesData2.hasOwnProperty(varietyIdStr)) {
+        varietyData = varietiesData2[varietyIdStr];
+        console.log('Found directly with key:', varietyIdStr);
+    } else {
+        console.log('Key not found directly:', varietyIdStr);
+        
+        // Try to find the key by iterating through all keys (case-sensitive)
+        for (const key of Object.keys(varietiesData2)) {
+            console.log('Comparing:', key, varietyIdStr, key === varietyIdStr);
+            if (key === varietyIdStr) {
+                varietyData = varietiesData2[key];
+                console.log('Found by iteration with key:', key);
+                break;
+            }
+        }
+        
+        // If still not found, try to find a variety with the same ID in allVarieties
+        if (!varietyData && Array.isArray(allVarieties)) {
+            const variety = allVarieties.find(v => String(v.id) === varietyIdStr);
+            if (variety) {
+                console.log('Found variety in allVarieties:', variety);
+            }
+        }
+    }
+    
+    console.log('Variety data for ID', varietyIdStr, ':', varietyData);
+    
+    // update the outside planting date, inside planting date, and harvest date
+    setAllPlantingDates(varietyData.spring_frost_date, varietyId);
+}
+
+// Function to set planting dates based on Plan Start Date
+function setPlantingDatesFromPlanStart() {
+    if (document.getElementById('manual_dates').checked) {
+        return;
+    }
+    
+    const varietySelect = document.getElementById('variety');
+    const producePlanSelect = document.getElementById('produce_plan');
+    
+    const varietyId = varietySelect.value;
+    const producePlanId = producePlanSelect.value;
+    
+    console.log('Variety ID:', varietyId);
+    console.log('Produce Plan ID:', producePlanId);
+    
+    if (!varietyId || !producePlanId) {
+        alert('Please select both a variety and a produce plan.');
+        return;
+    }
+    
+    const varietyIdStr = String(varietyId);
+    
+    // Get variety data
+    let varietyData = null;
+    if (varietiesData2.hasOwnProperty(varietyIdStr)) {
+        varietyData = varietiesData2[varietyIdStr];
+    } else {
+        for (const key of Object.keys(varietiesData2)) {
+            if (key === varietyIdStr) {
+                varietyData = varietiesData2[key];
+                break;
+            }
+        }
+    }
+    
+    if (!varietyData) {
+        alert('Could not find variety data.');
+        return;
+    }
+    
+    // Get the plan start date from the selected produce plan
+    const planStartDate = getPlanStartDate(producePlanId);
+    if (!planStartDate) {
+        alert('Could not find plan start date for the selected produce plan.');
+        return;
+    }
+    
+    console.log('Plan Start Date:', planStartDate);
+    console.log('Variety Data:', varietyData);
+    
+    // Set harvest date to plan start date
+    const harvestDateInput = document.getElementById('harvest_date');
+    const outsideDateInput = document.getElementById('outside_planting_date');
+    const insideDateInput = document.getElementById('inside_planting_date');
+    
+    // Determine a context year
+    const selectedYearInput = document.querySelector('input[name="selected_year"]');
+    const contextYear = selectedYearInput && selectedYearInput.value
+        ? parseInt(selectedYearInput.value, 10)
+        : new Date().getFullYear();
+    
+    // Parse plan start date
+    const harvestDateObj = parseMDYWithYear(planStartDate, contextYear);
+    if (!harvestDateObj) {
+        alert('Invalid plan start date format.');
+        return;
+    }
+    
+    // Set harvest date
+    harvestDateInput.value = formatDateToMMDDYYYY(harvestDateObj);
+    $(harvestDateInput).datepicker('update');
+    
+    // Calculate outside planting date (harvest date - days to maturity)
+    let outsideDateObj = null;
+    if (varietyData.days_to_maturity) {
+        outsideDateObj = new Date(harvestDateObj);
+        outsideDateObj.setDate(harvestDateObj.getDate() - parseInt(varietyData.days_to_maturity));
+        outsideDateInput.value = formatDateToMMDDYYYY(outsideDateObj);
+        $(outsideDateInput).datepicker('update');
+    }
+    
+    // For transplants, calculate inside planting date
+    if (varietyData.planting_method === 'TRANSPLANT' && varietyData.days_from_seed_to_transplant && outsideDateObj) {
+        const insideDateObj = new Date(outsideDateObj);
+        insideDateObj.setDate(outsideDateObj.getDate() - parseInt(varietyData.days_from_seed_to_transplant));
+        insideDateInput.value = formatDateToMMDDYYYY(insideDateObj);
+        $(insideDateInput).datepicker('update');
+    }
+}
+
+// Helper function to get plan start date from produce plan ID
+function getPlanStartDate(producePlanId) {
+    console.log('Looking for produce plan ID:', producePlanId);
+    console.log('gardenPlans type:', typeof gardenPlans, 'Is array:', Array.isArray(gardenPlans));
+    console.log('gardenPlans data:', gardenPlans);
+    
+    // Find the plan in the gardenPlans data
+    if (!Array.isArray(gardenPlans)) {
+        console.error('gardenPlans is not an array');
+        return null;
+    }
+    
+    const plan = gardenPlans.find(p => String(p.id) === String(producePlanId));
+    console.log('Found plan:', plan);
+    
+    if (plan && plan.overall_start_date) {
+        console.log('Plan start date:', plan.overall_start_date);
+        return plan.overall_start_date;
+    }
+    
+    console.error('Plan not found or missing overall_start_date');
+    return null;
+}
+
+// Helper function to parse date with year - supports MM/DD, MM/DD/YYYY, and YYYY-MM-DD formats
+function parseMDYWithYear(dateString, defaultYear) {
+    if (!dateString) return null;
+    // If already Date, return clone
+    if (dateString instanceof Date) {
+        return new Date(dateString.getTime());
+    }
+    // Handle MM/DD or MM/DD/YYYY (or MM/DD/YY)
+    const mdyMatch = String(dateString).trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
+    if (mdyMatch) {
+        const m = parseInt(mdyMatch[1], 10) - 1; // 0-indexed
+        const d = parseInt(mdyMatch[2], 10);
+        let y = defaultYear;
+        if (mdyMatch[3] !== undefined) {
+            const yy = parseInt(mdyMatch[3], 10);
+            // Map 2-digit years to 2000-2099 to avoid 1910, or use 4-digit as-is
+            if (mdyMatch[3].length === 2) {
+                y = 2000 + yy;
+            } else {
+                y = yy;
+            }
+        }
+        return new Date(y, m, d);
+    }
+    // Handle ISO YYYY-MM-DD
+    const isoMatch = String(dateString).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (isoMatch) {
+        const y = parseInt(isoMatch[1], 10);
+        const m = parseInt(isoMatch[2], 10) - 1;
+        const d = parseInt(isoMatch[3], 10);
+        return new Date(y, m, d);
+    }
+    // Fallback to native Date (avoid if possible)
+    const fallback = new Date(dateString);
+    return isNaN(fallback.getTime()) ? null : fallback;
+}
+
+function setAllPlantingDates(springFrostDate, varietyId) {
+    // how can i tell if the form is being created vs editted
+    console.log("springFrostDate: ",springFrostDate);
+    console.log("VarietyID: ", varietyId)
+
+    if (!springFrostDate || !varietyId || !varietiesData2[varietyId]) return;
+
+    const variety = varietiesData2[varietyId];
+
+    const insideDateInput = document.getElementById('inside_planting_date');
+    const outsideDateInput = document.getElementById('outside_planting_date');
+    const harvestDateInput = document.getElementById('harvest_date');
+
+    // Determine a context year (selected_year from form if present, else current year)
+    const selectedYearInput = document.querySelector('input[name="selected_year"]');
+    const contextYear = selectedYearInput && selectedYearInput.value
+        ? parseInt(selectedYearInput.value, 10)
+        : new Date().getFullYear();
+
+    outsideDateObj = parseMDYWithYear(springFrostDate, contextYear);
+    console.log("outsideDateObj: ", outsideDateObj)
+    outsideDateObj.setDate(outsideDateObj.getDate() + parseInt(variety.days_from_frost_to_transplant));
+    console.log("outsideDateObj: ", outsideDateObj)
+    outsideDateInput.value = formatDateToMMDDYYYY(outsideDateObj);
+    // Refresh the datepicker to show the new date
+    $(outsideDateInput).datepicker('update');
+
+    harvestDateObj = new Date(outsideDateObj);
+    harvestDateObj.setDate(outsideDateObj.getDate() + parseInt(variety.days_to_maturity));
+    harvestDateInput.value = formatDateToMMDDYYYY(harvestDateObj);
+    // Refresh the datepicker to show the new date
+    $(harvestDateInput).datepicker('update');
+
+    // For transplants, calculate inside planting date
+    if (variety.planting_method === 'TRANSPLANT' && variety.days_from_seed_to_transplant && outsideDateObj) {
+        insideDateObj = new Date(outsideDateObj);
+        insideDateObj.setDate(outsideDateObj.getDate() - parseInt(variety.days_from_seed_to_transplant));
+        insideDateInput.value = formatDateToMMDDYYYY(insideDateObj);
+        // Refresh the datepicker to show the new date
+        $(insideDateInput).datepicker('update');
+    }
+}
+
+// Helper function to format Date object to MM/DD/YYYY string
+function formatDateToMMDDYYYY(date) {
+    if (!date || isNaN(date.getTime())) return '';
+    
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const year = date.getFullYear();
+    
+    return `${month}/${day}/${year}`;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Initialize jQuery datepickers
+    $('.datepicker').datepicker({
+        format: 'mm/dd/yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        clearBtn: true,
+        orientation: 'bottom'
+    });
+
+    // Date handling
+    const insideDateInput = document.getElementById('inside_planting_date');
+    const outsideDateInput = document.getElementById('outside_planting_date');
+    const harvestDateInput = document.getElementById('harvest_date');
+    const varietySelect = document.getElementById('variety');
+    const gardenPlanSelect = document.getElementById('garden_plan');
+
+    function calculatePlantingDates(harvestDate, varietyId) {
+        if (!harvestDate || !varietyId || !varietiesData2[varietyId]) return;
+
+        const variety = varietiesData2[varietyId];
+        const harvestDateObj = parseDate(harvestDate);
+        if (!harvestDateObj) return;
+        
+        let outsideDateObj, insideDateObj;
+
+        // Calculate outside planting date based on days to maturity
+        if (variety.days_to_maturity) {
+            outsideDateObj = new Date(harvestDateObj);
+            outsideDateObj.setDate(harvestDateObj.getDate() - parseInt(variety.days_to_maturity));
+            outsideDateInput.value = formatDateToMMDDYYYY(outsideDateObj);
+            // Refresh the datepicker to show the new date
+            $(outsideDateInput).datepicker('update');
+        }
+
+        // For transplants, calculate inside planting date
+        if (variety.planting_method === 'TRANSPLANT' && variety.days_from_seed_to_transplant && outsideDateObj) {
+            insideDateObj = new Date(outsideDateObj);
+            insideDateObj.setDate(outsideDateObj.getDate() - parseInt(variety.days_from_seed_to_transplant));
+            insideDateInput.value = formatDateToMMDDYYYY(insideDateObj);
+            // Refresh the datepicker to show the new date
+            $(insideDateInput).datepicker('update');
+        }
+    }
+
+    // Helper function to parse MM/DD/YYYY date string to Date object
+    function parseDate(dateString) {
+        if (!dateString) return null;
+        
+        // Handle MM/DD/YYYY format
+        const parts = dateString.split('/');
+        if (parts.length === 3) {
+            const month = parseInt(parts[0], 10) - 1; // Months are 0-indexed in JS
+            const day = parseInt(parts[1], 10);
+            const year = parseInt(parts[2], 10);
+            return new Date(year, month, day);
+        }
+        
+        // Fallback to standard date parsing
+        return new Date(dateString);
+    }
+    
+    // Helper function to format Date object to MM/DD/YYYY string
+    function formatDateToMMDDYYYY(date) {
+        if (!date || isNaN(date.getTime())) return '';
+        
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const year = date.getFullYear();
+        
+        return `${month}/${day}/${year}`;
+    }
+
+    // Update dates when harvest date changes
+    harvestDateInput.addEventListener('change', function() {
+        const varietyId = varietySelect.value;
+        if (varietyId) {
+            calculatePlantingDates(this.value, varietyId);
+        }
+    });
+
+    // Update dates when variety selection changes and harvest date is set
+    varietySelect.addEventListener('change', function() {
+        if (harvestDateInput.value) {
+            calculatePlantingDates(harvestDateInput.value, this.value);
+        }
+        
+        // Update variety information display
+        updateVarietyInfo(this.value);
+    });
+    
+    // Handle increment/decrement buttons for harvest date
+    const increaseHarvestDateBtn = document.getElementById('increase-harvest-date');
+    const decreaseHarvestDateBtn = document.getElementById('decrease-harvest-date');
+    
+    // Function to adjust date by specified number of days
+    function adjustDate(dateInput, days) {
+        const dateStr = dateInput.value;
+        if (!dateStr) return;
+        
+        const dateObj = parseDate(dateStr);
+        if (!dateObj) return;
+        
+        dateObj.setDate(dateObj.getDate() + days);
+        dateInput.value = formatDateToMMDDYYYY(dateObj);
+        
+        // Update the datepicker
+        $(dateInput).datepicker('update');
+        
+        // Trigger change event to update dependent dates
+        dateInput.dispatchEvent(new Event('change'));
+    }
+    
+    // Add event listeners for the buttons
+    if (increaseHarvestDateBtn) {
+        increaseHarvestDateBtn.addEventListener('click', function() {
+            adjustDate(harvestDateInput, 1);
+        });
+    }
+    
+    if (decreaseHarvestDateBtn) {
+        decreaseHarvestDateBtn.addEventListener('click', function() {
+            adjustDate(harvestDateInput, -1);
+        });
+    }
+    
+    // Function to update variety information display
+    function updateVarietyInfo(varietyId) {
+        console.log('Updating variety info for:', varietyId);
+        if (!varietyId) {
+            document.getElementById('days-to-germinate').textContent = '--';
+            document.getElementById('days-to-maturity').textContent = '--';
+            document.getElementById('days-from-seed-to-transplant').textContent = '--';
+            document.getElementById('days-from-frost-to-transplant').textContent = '--';
+            return;
+        }
+        
+        // Convert varietyId to string since JSON object keys are strings
+        const varietyIdStr = String(varietyId);
+        console.log('Looking for variety with ID (string):', varietyIdStr);
+        console.log('Available keys in varietiesData2:', Object.keys(varietiesData2));
+        
+        // Try to find the variety data using different approaches
+        let varietyData = null;
+        
+        // Log all keys for debugging
+        console.log('All keys in varietiesData2:', Object.keys(varietiesData2));
+        
+        // Direct access - this should work if the keys are properly formatted
+        if (varietiesData2.hasOwnProperty(varietyIdStr)) {
+            varietyData = varietiesData2[varietyIdStr];
+            console.log('Found directly with key:', varietyIdStr);
+        } else {
+            console.log('Key not found directly:', varietyIdStr);
+            
+            // Try to find the key by iterating through all keys (case-sensitive)
+            for (const key of Object.keys(varietiesData2)) {
+                console.log('Comparing:', key, varietyIdStr, key === varietyIdStr);
+                if (key === varietyIdStr) {
+                    varietyData = varietiesData2[key];
+                    console.log('Found by iteration with key:', key);
+                    break;
+                }
+            }
+            
+            // If still not found, try to find a variety with the same ID in allVarieties
+            if (!varietyData && Array.isArray(allVarieties)) {
+                const variety = allVarieties.find(v => String(v.id) === varietyIdStr);
+                if (variety) {
+                    console.log('Found variety in allVarieties:', variety);
+                }
+            }
+        }
+        
+        console.log('Variety data for ID', varietyIdStr, ':', varietyData);
+        
+        if (!varietyData) {
+            console.error('Variety data not found for ID:', varietyIdStr);
+            document.getElementById('days-to-germinate').textContent = '--';
+            document.getElementById('days-to-maturity').textContent = '--';
+            document.getElementById('days-from-seed-to-transplant').textContent = '--';
+            document.getElementById('days-from-frost-to-transplant').textContent = '--';
+            document.getElementById('planting-method').textContent = '--';
+            return;
+        }
+        
+        // Update the display fields
+        document.getElementById('days-to-maturity').textContent = 
+            (varietyData.days_to_maturity !== undefined) ? varietyData.days_to_maturity : '--';
+        document.getElementById('days-from-seed-to-transplant').textContent = 
+            (varietyData.days_from_seed_to_transplant !== undefined) ? varietyData.days_from_seed_to_transplant : '--';
+        document.getElementById('days-from-frost-to-transplant').textContent = 
+            (varietyData.days_from_frost_to_transplant !== undefined) ? varietyData.days_from_frost_to_transplant : '--';
+        document.getElementById('spring-frost-date').textContent = 
+            (varietyData.spring_frost_date !== undefined) ? varietyData.spring_frost_date : '--';
+        document.getElementById('fall-frost-date').textContent = 
+            (varietyData.fall_frost_date !== undefined) ? varietyData.fall_frost_date : '--';
+        document.getElementById('earliest-outside-planting-date').textContent = 
+            (varietyData.earliest_outside_planting_date !== undefined) ? varietyData.earliest_outside_planting_date : '--';
+        document.getElementById('planting-method').textContent = 
+            (varietyData.planting_method !== undefined) ? "Planting Method: " + varietyData.planting_method : '--';
+        
+        // update the outside planting date, inside planting date, and harvest date
+        //(varietyData.spring_frost_date, varietyId);
+    }
+
+
+
+    
+    // Initialize variety info if a variety is already selected
+    if (varietySelect.value) {
+        updateVarietyInfo(varietySelect.value);
+    }
+
+    // Ensure logical date order
+    $(insideDateInput).on('changeDate', function() {
+        if (this.value) {
+            const insideDate = parseDate(this.value);
+            if (insideDate) {
+                // Set minimum date for outside planting
+                $(outsideDateInput).datepicker('setStartDate', insideDate);
+            }
+        }
+    });
+
+    $(outsideDateInput).on('changeDate', function() {
+        if (this.value) {
+            const outsideDate = parseDate(this.value);
+            if (outsideDate) {
+                // Set minimum date for harvest date
+                $(harvestDateInput).datepicker('setStartDate', outsideDate);
+                
+                // Set maximum date for inside planting
+                $(insideDateInput).datepicker('setEndDate', outsideDate);
+            }
+        }
+    });
+
+    $(harvestDateInput).on('changeDate', function() {
+        if (this.value) {
+            const harvestDate = parseDate(this.value);
+            if (harvestDate) {
+                // Set maximum date for outside planting
+                $(outsideDateInput).datepicker('setEndDate', harvestDate);
+                
+                // Update planting dates based on harvest date
+                const varietyId = varietySelect.value;
+                if (varietyId) {
+                    calculatePlantingDates(this.value, varietyId);
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endwith %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}">Foliar Schedules</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ foliar_drench_schedule }}</li>
+        </ol>
+    </nav>
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <a href="{% url 'foliars:foliar_drench_crop_list' %}?returnto={{ returnto }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> {% translate "Back to Crops" %}
+                </a>
+                <a href="{% url 'foliars:foliar_drench_crop_update' foliar_drench_crop.pk %}?returnto={{ returnto }}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit"></i> {% translate "Edit" %}
+                </a>
+                <a href="{% url 'foliars:foliar_drench_crop_delete' foliar_drench_crop.pk %}?returnto={{ returnto }}" class="btn btn-outline-danger">
+                    <i class="fas fa-trash"></i> {% translate "Delete" %}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{% translate "Crop Details" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">{% translate "Crop Name" %}:</div>
+                        <div class="col-md-8">{{ foliar_drench_crop.crop_name }}</div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">{% translate "Row Feet" %}:</div>
+                        <div class="col-md-8">{{ foliar_drench_crop.row_feet }}</div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">{% translate "Row Width" %}:</div>
+                        <div class="col-md-8">{{ foliar_drench_crop.row_width }} {% translate "feet" %}</div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">{% translate "Acreage" %}:</div>
+                        <div class="col-md-8">{{ foliar_drench_crop.acreage|floatformat:4 }} {% translate "acres" %}</div>
+                    </div>
+                    
+                    {% if foliar_drench_crop.description %}
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">{% translate "Description" %}:</div>
+                        <div class="col-md-8">{{ foliar_drench_crop.description|linebreaks }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- add list of recipes associated with this crop-->
+    <div class="row mb-4">
+        <div class="col">
+            <h2>Recipes</h2>
+            <div class="card shadow-sm">
+                <div class="card-">
+                    {% if recipes %}
+                        <ul>
+                            {% for recipe in recipes %}
+                                <li><a href="{% url 'foliars:foliar_drench_recipe_detail' recipe.foliar_drench_recipe.pk %}?returnto={{ returnto }}">{{ recipe.foliar_drench_recipe.name }} (Apply Date: {{ recipe.scheduled_date|date:"Y-m-d" }})</a></li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>No recipes associated with this crop.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

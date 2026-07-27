@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='upick_configuration' page_action='list' %}
+{% block title %}U-Pick Planners - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>U-Pick Planners</h1>
+            <p class="text-muted">Manage your U-Pick Planners</p>
+        </div>
+        <div class="col-md-4">
+            <a href="{% url 'produceplanner:upick_configuration_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Harvest Planner
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Planner Name</th>
+                    <th>Year</th>
+                    <th>Produce Plan</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for configuration in configurations %}
+                <tr class="clickable-row" data-href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}">
+                    <td>
+                        <a href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}" class="text-decoration-none">{{ configuration.name }}</a>
+                    </td>
+                    <td>{{ configuration.year }}</td>
+                    <td>{{ configuration.produce_plan_overview.name }} </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'produceplanner:upick_configuration_detail' configuration.pk %}" class="btn btn-sm btn-outline-primary">View</a>&nbsp;
+                            <a href="{% url 'produceplanner:upick_configuration_update' configuration.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>&nbsp;
+                            <a href="{% url 'produceplanner:upick_configuration_duplicate' configuration.pk %}" class="btn btn-sm btn-outline-info">Duplicate</a>&nbsp;
+                            <a href="{% url 'produceplanner:upick_configuration_delete' configuration.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No configurations found. Create one to get started!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% block extra_css %}
+<style>
+    .clickable-row {
+        cursor: pointer;
+    }
+    .clickable-row:hover {
+        background-color: rgba(0,0,0,.075);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                // Don't navigate if clicking on a button or link
+                if (!e.target.closest('a') && !e.target.closest('button')) {
+                    window.location.href = this.dataset.href;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
+{% endwith %}

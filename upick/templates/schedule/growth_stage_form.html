@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if growth_stage %}Edit{% else %}Add{% endif %} Growth Stage - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if growth_stage %}Edit{% else %}Add{% endif %} Growth Stage</h5>
+                </div>
+                <div class="card-body">
+                    {% crispy form %}
+                </div>
+            </div>
+            <div class="mt-3">
+                <a href="{% url 'schedule:growth_stage_list' %}">Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

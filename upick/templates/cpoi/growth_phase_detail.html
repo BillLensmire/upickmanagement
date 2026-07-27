@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ growth_phase.name }} - Growth Phase Detail{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'cpoi:growth_phase_list' %}">Growth Phases</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ growth_phase.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-leaf me-2"></i>{{ growth_phase.name }}</h1>
+        <div>
+            <a href="{% url 'cpoi:growth_phase_edit' growth_phase.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            <a href="{% url 'cpoi:growth_phase_delete' growth_phase.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Delete
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Growth Phase Information</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Phase Type:</strong> 
+                <span class="badge bg-{% if growth_phase.phase_type == 'VEGETATIVE' %}success{% else %}warning{% endif %}">
+                    {{ growth_phase.get_phase_type_display }}
+                </span>
+            </p>
+            <p><strong>Description:</strong></p>
+            <p>{{ growth_phase.description|linebreaks }}</p>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-atom me-2"></i>Key Minerals</h5>
+        </div>
+        <div class="card-body">
+            <p>{{ growth_phase.key_minerals|linebreaks }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

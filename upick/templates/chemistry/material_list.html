@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Materials - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Materials</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Materials Database</h1>
+            <p class="lead">Manage minerals and chelators with molecular weights</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:material_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Add Material
+            </a>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="minerals-tab" data-bs-toggle="tab" data-bs-target="#minerals" type="button" role="tab">
+                <i class="fas fa-atom me-2"></i>Minerals ({{ minerals.count }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="chelators-tab" data-bs-toggle="tab" data-bs-target="#chelators" type="button" role="tab">
+                <i class="fas fa-vial me-2"></i>Chelators ({{ chelators.count }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="minerals" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    {% if minerals %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Symbol</th>
+                                        <th>Molecular Weight</th>
+                                        <th>Element %</th>
+                                        <th>Cost/Gram</th>
+                                        <th>Last Purchase</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for mineral in minerals %}
+                                        <tr>
+                                            <td><strong>{{ mineral.name }}</strong></td>
+                                            <td>{{ mineral.element_symbol|default:"-" }}</td>
+                                            <td>{{ mineral.molecular_weight }} g/mol</td>
+                                            <td>{{ mineral.element_percentage|default:"-" }}{% if mineral.element_percentage %}%{% endif %}</td>
+                                            <td>
+                                                {% if mineral.current_cost_per_gram %}
+                                                    ${{ mineral.current_cost_per_gram|floatformat:4 }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if mineral.last_purchase_date %}
+                                                    {{ mineral.last_purchase_date|date:"Y-m-d" }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'chemistry:material_purchase_history' mineral.pk %}" class="btn btn-sm btn-outline-info" title="Purchase History">
+                                                    <i class="fas fa-history"></i>
+                                                </a>
+                                                <a href="{% url 'chemistry:material_update' mineral.pk %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" action="{% url 'chemistry:material_delete' mineral.pk %}" class="d-inline" onsubmit="return confirm('Deactivate this material?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No minerals added yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="chelators" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    {% if chelators %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Molecular Weight</th>
+                                        <th>Cost/Gram</th>
+                                        <th>Last Purchase</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for chelator in chelators %}
+                                        <tr>
+                                            <td><strong>{{ chelator.name }}</strong></td>
+                                            <td>{{ chelator.molecular_weight }} g/mol</td>
+                                            <td>
+                                                {% if chelator.current_cost_per_gram %}
+                                                    ${{ chelator.current_cost_per_gram|floatformat:4 }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if chelator.last_purchase_date %}
+                                                    {{ chelator.last_purchase_date|date:"Y-m-d" }}
+                                                {% else %}
+                                                    <span class="text-muted">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ chelator.description|default:"-"|truncatewords:10 }}</td>
+                                            <td>
+                                                <a href="{% url 'chemistry:material_purchase_history' chelator.pk %}" class="btn btn-sm btn-outline-info" title="Purchase History">
+                                                    <i class="fas fa-history"></i>
+                                                </a>
+                                                <a href="{% url 'chemistry:material_update' chelator.pk %}" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form method="post" action="{% url 'chemistry:material_delete' chelator.pk %}" class="d-inline" onsubmit="return confirm('Deactivate this material?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No chelators added yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

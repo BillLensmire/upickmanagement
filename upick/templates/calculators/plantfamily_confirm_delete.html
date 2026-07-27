@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:plantfamily_list' %}">Plant Families</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Deactivate</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="lead">Are you sure you want to deactivate this plant family?</p>
+                    
+                    <dl class="row">
+                        <dt class="col-sm-4">Botanical Name:</dt>
+                        <dd class="col-sm-8">{{ object.name }}</dd>
+                        
+                        <dt class="col-sm-4">Common Name:</dt>
+                        <dd class="col-sm-8">{{ object.common_name|default:"N/A" }}</dd>
+                        
+                        <dt class="col-sm-4">Seeds:</dt>
+                        <dd class="col-sm-8">{{ object.seeds.count }} seed(s) use this family</dd>
+                    </dl>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Deactivating will hide this family from selection dropdowns, but existing seeds will retain their family assignment.
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'calculators:plantfamily_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning">Deactivate</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

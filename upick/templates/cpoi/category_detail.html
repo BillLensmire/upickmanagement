@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} - Category Detail{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'cpoi:category_list' %}">Categories</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-folder me-2"></i>{{ category.name }}</h1>
+        <div>
+            <a href="{% url 'cpoi:category_edit' category.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit me-2"></i>Edit
+            </a>
+            <a href="{% url 'cpoi:category_delete' category.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Delete
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Category Information</h5>
+        </div>
+        <div class="card-body">
+            <h6 class="text-muted mb-2">Description</h6>
+            {% if category.description %}
+            <p>{{ category.description|linebreaks }}</p>
+            {% else %}
+            <p class="text-muted">No description provided.</p>
+            {% endif %}
+            
+            {% if category.cpoi_notes %}
+            <hr class="my-3">
+            <h6 class="text-muted mb-2">CPOI Notes</h6>
+            <div class="alert alert-info">
+                {{ category.cpoi_notes|linebreaks }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-seedling me-2"></i>Plant Types in this Category ({{ plant_types.count }})</h5>
+        </div>
+        <div class="card-body">
+            {% if plant_types %}
+            <ul class="list-group">
+                {% for plant_type in plant_types %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <a href="{% url 'cpoi:plant_type_detail' plant_type.pk %}">{{ plant_type.name }}</a>
+                    <span class="badge bg-{% if plant_type.is_annual %}primary{% else %}secondary{% endif %}">
+                        {% if plant_type.is_annual %}Annual{% else %}Perennial{% endif %}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">No plant types in this category yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

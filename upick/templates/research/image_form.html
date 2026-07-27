@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Research Image - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_list' %}">Entries</a></li>
+            {% if form.instance.entry %}
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_detail' form.instance.entry.pk %}">{{ form.instance.entry.title }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Image</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Research Image</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.title|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {% if not form.instance.pk %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.image|as_crispy_field }}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Current Image</label>
+                                    <div class="text-center mb-3">
+                                        <img src="{{ form.instance.image.url }}" alt="{{ form.instance.caption }}" class="img-fluid" style="max-height: 300px;">
+                                    </div>
+                                    <div class="form-text">To replace the current image, upload a new one below.</div>
+                                </div>
+                                {{ form.image|as_crispy_field }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 10px;" align="right">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Upload{% endif %} Image
+                            </button>
+                            {% if form.instance.pk %}
+                            <a href="{% url 'research:entry_detail' pk=form.instance.research_entry_id %}" class="btn btn-secondary">Cancel</a>
+                            {% elif request.GET.entry %}
+                            <a href="{% url 'research:entry_detail' pk=request.GET.entry %}" class="btn btn-secondary">Cancel</a>
+                            {% else %}
+                            <a href="{% url 'research:entry_list' %}" class="btn btn-secondary">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Multiple Seed Labels - U-Pick Manager</title>
+    <style>
+        /* Reset styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.4;
+            background-color: white;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Print-specific styles */
+        @media print {
+            body {
+                width: 8.5in;
+                height: 11in;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .page {
+                page-break-after: avoid;
+                page-break-before: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* Container for all content */
+        .container {
+            max-width: 8.5in;
+            margin: 0 auto;
+            padding: 0.25in;
+        }
+        
+        /* Print controls */
+        .print-controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            margin-right: 10px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        
+        /* Instructions */
+        .print-instructions {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e9f5ff;
+            border: 1px solid #b8daff;
+            border-radius: 4px;
+        }
+        
+        .print-instructions h5 {
+            margin-bottom: 10px;
+        }
+        
+        .print-instructions ul {
+            margin-left: 20px;
+        }
+        
+        /* Label grid */
+        .page {
+            width: 8in;
+            margin: 0 auto;
+        }
+        
+        .label-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 0.2in;
+            width: 100%;
+        }
+        
+        .label-container {
+            border: 1px solid #ccc;
+            height: 2.3in;
+            padding: 0.1in;
+            overflow: hidden;
+        }
+        
+        .qr-code-container {
+            text-align: center;
+            height: 1.2in;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qr-code-container img {
+            max-height: 1.1in;
+            max-width: 1.1in;
+        }
+        
+        .seed-info {
+            font-size: 9pt;
+            height: 0.9in;
+            overflow: hidden;
+        }
+        
+        .seed-info h5 {
+            font-size: 10pt;
+            font-weight: bold;
+            margin-bottom: 0.05in;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .seed-info p {
+            margin-bottom: 0.03in;
+            line-height: 1.1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* Header and footer */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h2 {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Print controls - only visible on screen -->
+        <div class="print-controls no-print">
+            <div class="header">
+                <h2>Print {{ count }} Seed Label{{ count|pluralize }}</h2>
+                <div>
+                    <button onclick="window.print();" class="btn">Print Now</button>
+                    <a href="{% url 'seedmgr:list' %}" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+            <div class="print-instructions">
+                <h5>Printing Instructions</h5>
+                <ul>
+                    <li>All labels are formatted to fit on a single page</li>
+                    <li>In the print dialog, select <strong>"Scale: 100%"</strong> (not "Fit to page")</li>
+                    <li>Set margins to <strong>"None"</strong> or <strong>"Minimum"</strong></li>
+                    <li>Disable any headers and footers</li>
+                    <li>Select <strong>"Portrait"</strong> orientation</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Labels page - will be printed -->
+        <div class="page">
+            <div class="label-grid">
+                {% for qr_code in qr_codes %}
+                <div class="label-container">
+                    <div class="qr-code-container">
+                        <img src="data:image/png;base64,{{ qr_code.qr_code_image }}" alt="QR Code">
+                    </div>
+                    <div class="seed-info">
+                        <h5>{{ qr_code.seed_record.display_variety_name }}</h5>
+                        <p><strong>Plant:</strong> {{ qr_code.seed_record.common_name }}</p>
+                        <p><strong>Type:</strong> {{ qr_code.seed_record.get_seed_type_display }}</p>
+                        <p><strong>Harvest:</strong> {{ qr_code.seed_record.harvest_year }}{% if qr_code.seed_record.harvest_date %} ({{ qr_code.seed_record.harvest_date|date:"M d" }}){% endif %}</p>
+                        <p><strong>Viability:</strong> {{ qr_code.seed_record.get_viability_status_display }}</p>
+                        <p><strong>Generation:</strong> {{ qr_code.seed_record.generation_number }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

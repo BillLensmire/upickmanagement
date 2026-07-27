@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}IP Address Logging{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">IP Address Logging Entries</h4>
+                    <a href="{% url 'servermgr:manage_blockips' %}" class="btn btn-light btn-sm">
+                        <i class="bi bi-shield-lock"></i> Manage Blocked IPs
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>IP Address</th>
+                                    <th>Remote IP</th>
+                                    <th>Referrer</th>
+                                    <th>User Agent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in ip_logs %}
+                                <tr>
+                                    <td>{{ log.timestamp|date:"m/d/Y H:i:s" }}</td>
+                                    <td>
+                                        {{ log.ip_address }}
+                                        {% if log.ip_address %}
+                                        <a href="#" class="btn btn-sm btn-outline-danger ms-2 block-ip-btn" 
+                                           data-ip="{{ log.ip_address }}" data-bs-toggle="tooltip" 
+                                           title="Add to block list">
+                                            <i class="bi bi-shield-x"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ log.remote_ip_address }}</td>
+                                    <td class="text-truncate" style="max-width: 200px;">{{ log.referrer }}</td>
+                                    <td class="text-truncate" style="max-width: 200px;">{{ log.user_agent }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No IP logging entries found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if is_paginated %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1" aria-label="First">
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="small text-muted">
+                        <strong>Note:</strong> This page displays all IP address logging entries. 
+                        You can click the <i class="bi bi-shield-x"></i> button to add an IP address to the block list.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for handling block IP button clicks -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+    
+    // Handle block IP button clicks
+    const blockIpButtons = document.querySelectorAll('.block-ip-btn');
+    blockIpButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const ip = this.getAttribute('data-ip');
+            if (confirm(`Are you sure you want to add ${ip} to the block list?`)) {
+                window.location.href = "{% url 'servermgr:manage_blockips' %}?add_ip=" + ip;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

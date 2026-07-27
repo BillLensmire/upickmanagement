@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='overview' page_action='list' %}
+{% block title %}Produce Plans - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Produce Plans</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'produceplanner:overview_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Produce Plan
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Produce Plan</th>
+                    <th>Year</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Spring Frost Date</th>
+                    <th>Fall Frost Date</th>
+                    <th>Show Reminders</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for overview in overviews %}
+                <tr class="clickable-row" data-href="{% url 'produceplanner:overview_detail' overview.pk %}">
+                    <td>
+                        <a href="{% url 'produceplanner:overview_detail' overview.pk %}" class="text-decoration-none">{{ overview.name }}</a>
+                    </td>
+                    <td>{{ overview.year }}</td>
+                    <td>{{ overview.overall_start_date|date:"m/d/Y" }}</td>
+                    <td>{{ overview.overall_end_date|date:"m/d/Y" }}</td>
+                    <td>{{ overview.spring_frost_date|date:"m/d/Y" }}</td>
+                    <td>{{ overview.fall_frost_date|date:"m/d/Y" }}</td>
+                    <td>
+                        {% if overview.show_reminders %}
+                            <span class="badge bg-success">Yes</span>
+                        {% else %}
+                            <span class="badge bg-danger">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a href="{% url 'schedule:view_planning_schedule' overview.pk %}" class="btn btn-sm btn-outline-primary">Plant Schedule</a>
+                            <a href="{% url 'schedule:view_planning_schedule_by_bed' overview.pk %}" class="btn btn-sm btn-outline-primary">Plant Schedule by Bed</a>
+                            <a href="{% url 'produceplanner:overview_update' overview.pk %}" class="btn btn-sm btn-outline-secondary">Edit Plan</a>
+                            <a href="{% url 'produceplanner:overview_duplicate' overview.pk %}" class="btn btn-sm btn-outline-info">Duplicate</a>
+                            <a href="{% url 'produceplanner:produceplan_delete2' overview.pk %}?produceplanoverviewid={{ overview.pk }}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No produce plans found. Create one to get started!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% block extra_css %}
+<style>
+    .clickable-row {
+        cursor: pointer;
+    }
+    .clickable-row:hover {
+        background-color: rgba(0,0,0,.075);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                // Don't navigate if clicking on a button or link
+                if (!e.target.closest('a') && !e.target.closest('button')) {
+                    window.location.href = this.dataset.href;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
+{% endwith %}

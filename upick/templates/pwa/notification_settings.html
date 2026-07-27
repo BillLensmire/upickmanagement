@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Notification Settings - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-bell me-2"></i>Notification Settings</h2>
+    </div>
+
+    {% if not push_supported %}
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Push notifications are not configured.</strong>
+        VAPID keys have not been set up on this server. Ask your administrator to run
+        <code>python manage.py generate_vapid_keys</code> and add the keys to the environment.
+    </div>
+    {% endif %}
+
+    <!-- Current Status Card -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-phone me-2"></i>This Browser / Device</h5>
+                </div>
+                <div class="card-body">
+                    <div id="push-status-area">
+                        <p class="text-muted mb-3">Checking notification status&hellip;</p>
+                    </div>
+
+                    <div id="push-enable-area" style="display:none">
+                        <p class="mb-3 text-muted">You have not enabled push notifications for this browser.</p>
+                        <button id="btn-enable-push" class="btn btn-success" {% if not push_supported %}disabled{% endif %}>
+                            <i class="bi bi-bell-fill me-2"></i>Enable Push Notifications
+                        </button>
+                    </div>
+
+                    <div id="push-enabled-area" style="display:none">
+                        <div class="alert alert-success d-flex align-items-center mb-3">
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                            <div>Push notifications are <strong>enabled</strong> for this browser.</div>
+                        </div>
+                        <button id="btn-disable-push" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-bell-slash me-2"></i>Disable for This Browser
+                        </button>
+                    </div>
+
+                    <div id="push-blocked-area" style="display:none">
+                        <div class="alert alert-danger d-flex align-items-center mb-3">
+                            <i class="bi bi-x-circle-fill me-2 fs-5"></i>
+                            <div>
+                                Notifications are <strong>blocked</strong> by your browser.
+                                To enable them, click the lock icon in your browser's address bar and allow notifications.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="push-unsupported-area" style="display:none">
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Push notifications are not supported in this browser.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0 text-dark"><i class="bi bi-info-circle me-2"></i>What You'll Receive</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-alarm text-success me-2"></i>Reminder alerts (2hr, 1hr, 15min before)</li>
+                        <li class="mb-2"><i class="bi bi-cloud-lightning text-warning me-2"></i>Weather alerts &amp; severe storm warnings</li>
+                        <li class="mb-2"><i class="bi bi-thermometer-snow text-info me-2"></i>Frost &amp; freeze warnings</li>
+                        <li class="mb-2"><i class="bi bi-bug text-danger me-2"></i>Pest &amp; disease pressure alerts</li>
+                        <li class="mb-2"><i class="bi bi-sun text-warning me-2"></i>Heat stress warnings</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Subscriptions Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 text-dark"><i class="bi bi-devices me-2"></i>Active Subscriptions</h5>
+            {% if subscriptions %}
+            <form method="post" onsubmit="return confirm('Disable push notifications for all your browsers/devices?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-bell-slash me-1"></i>Disable All
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            {% if subscriptions %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Device / Browser</th>
+                            <th>Subscribed</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in subscriptions %}
+                        <tr>
+                            <td>
+                                <i class="bi bi-browser-chrome me-2 text-muted"></i>
+                                <span class="text-truncate d-inline-block" style="max-width:300px" title="{{ sub.endpoint }}">
+                                    {{ sub.user_agent|truncatechars:60|default:"Unknown browser" }}
+                                </span>
+                            </td>
+                            <td class="text-muted small">{{ sub.created_at|date:"M d, Y g:i A" }}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger btn-unsub"
+                                        data-endpoint="{{ sub.endpoint }}"
+                                        data-id="{{ sub.id }}">
+                                    <i class="bi bi-trash me-1"></i>Remove
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-bell-slash fs-2 d-block mb-2"></i>
+                No active push subscriptions.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    var VAPID_PUBLIC_KEY = '{{ vapid_public_key|escapejs }}';
+
+    function urlBase64ToUint8Array(base64String) {
+        var padding = '='.repeat((4 - base64String.length % 4) % 4);
+        var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        var rawData = window.atob(base64);
+        var outputArray = new Uint8Array(rawData.length);
+        for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+        return outputArray;
+    }
+
+    function getCsrfToken() {
+        var name = 'csrftoken';
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var c = cookies[i].trim();
+            if (c.indexOf(name + '=') === 0) return decodeURIComponent(c.substring(name.length + 1));
+        }
+        var el = document.querySelector('[name=csrfmiddlewaretoken]');
+        return el ? el.value : '';
+    }
+
+    function showArea(id) {
+        ['push-status-area', 'push-enable-area', 'push-enabled-area', 'push-blocked-area', 'push-unsupported-area'].forEach(function(a) {
+            var el = document.getElementById(a);
+            if (el) el.style.display = (a === id) ? '' : 'none';
+        });
+    }
+
+    function checkStatus() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+            showArea('push-unsupported-area');
+            return;
+        }
+
+        var permission = Notification.permission;
+        if (permission === 'denied') {
+            showArea('push-blocked-area');
+            return;
+        }
+
+        navigator.serviceWorker.ready.then(function(reg) {
+            reg.pushManager.getSubscription().then(function(sub) {
+                if (sub) {
+                    showArea('push-enabled-area');
+                } else {
+                    showArea('push-enable-area');
+                }
+            });
+        });
+    }
+
+    // Enable push
+    var btnEnable = document.getElementById('btn-enable-push');
+    if (btnEnable) {
+        btnEnable.addEventListener('click', function() {
+            if (!VAPID_PUBLIC_KEY) { alert('Push notifications are not configured on this server.'); return; }
+            Notification.requestPermission().then(function(permission) {
+                if (permission !== 'granted') {
+                    showArea('push-blocked-area');
+                    return;
+                }
+                navigator.serviceWorker.ready.then(function(reg) {
+                    reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                    }).then(function(subscription) {
+                        var key = subscription.getKey('p256dh');
+                        var auth = subscription.getKey('auth');
+                        var p256dh = key ? btoa(String.fromCharCode.apply(null, new Uint8Array(key))) : '';
+                        var authStr = auth ? btoa(String.fromCharCode.apply(null, new Uint8Array(auth))) : '';
+
+                        fetch('/pwa/push/subscribe/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+                            body: JSON.stringify({ endpoint: subscription.endpoint, p256dh: p256dh, auth: authStr })
+                        }).then(function(r) {
+                            if (r.ok) {
+                                localStorage.setItem('upick_push_subscribed', '1');
+                                localStorage.removeItem('upick_push_dismissed');
+                                showArea('push-enabled-area');
+                                setTimeout(function() { location.reload(); }, 800);
+                            }
+                        });
+                    }).catch(function(err) {
+                        console.warn('Subscribe failed:', err);
+                        alert('Failed to subscribe: ' + err.message);
+                    });
+                });
+            });
+        });
+    }
+
+    // Disable push for this browser
+    var btnDisable = document.getElementById('btn-disable-push');
+    if (btnDisable) {
+        btnDisable.addEventListener('click', function() {
+            navigator.serviceWorker.ready.then(function(reg) {
+                reg.pushManager.getSubscription().then(function(sub) {
+                    if (!sub) { location.reload(); return; }
+                    var endpoint = sub.endpoint;
+                    sub.unsubscribe().then(function() {
+                        fetch('/pwa/push/unsubscribe/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+                            body: JSON.stringify({ endpoint: endpoint })
+                        }).then(function() {
+                            localStorage.removeItem('upick_push_subscribed');
+                            showArea('push-enable-area');
+                            setTimeout(function() { location.reload(); }, 600);
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    // Per-row remove buttons
+    document.querySelectorAll('.btn-unsub').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var endpoint = btn.getAttribute('data-endpoint');
+            if (!confirm('Remove this push subscription?')) return;
+            fetch('/pwa/push/unsubscribe/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+                body: JSON.stringify({ endpoint: endpoint })
+            }).then(function(r) {
+                if (r.ok) {
+                    var row = btn.closest('tr');
+                    if (row) row.remove();
+                    // If no rows left, reload to show empty state
+                    var tbody = document.querySelector('tbody');
+                    if (tbody && tbody.rows.length === 0) location.reload();
+                }
+            });
+        });
+    });
+
+    checkStatus();
+})();
+</script>
+{% endblock %}

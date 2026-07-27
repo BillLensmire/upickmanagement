@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'calculators:covercrop_calculator' %}">Cover Crop Calculator</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Seeds</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'calculators:covercrop_seed_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Seed
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Cover Crop Seeds</h5>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="showInactive" 
+                       {% if show_inactive %}checked{% endif %}
+                       onchange="window.location.href='?show_inactive=' + (this.checked ? 'true' : 'false')">
+                <label class="form-check-label" for="showInactive">Show Inactive</label>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if seeds %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Plant Family</th>
+                            <th>Species</th>
+                            <th>Latest Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seed in seeds %}
+                        <tr {% if not seed.is_active %}class="table-secondary"{% endif %}>
+                            <td>
+                                <a href="{% url 'calculators:covercrop_seed_detail' seed.pk %}">
+                                    {{ seed.name }}
+                                </a>
+                            </td>
+                            <td>{{ seed.plant_family.name|default:"-" }}</td>
+                            <td>{{ seed.plant_species|default:"-" }}</td>
+                            <td>
+                                {% with price=seed.price_per_oz %}
+                                    {% if price %}
+                                        ${{ price|floatformat:4 }}/oz
+                                    {% else %}
+                                        <span class="text-muted">No purchases</span>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td>
+                                {% if seed.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'calculators:covercrop_seed_detail' seed.pk %}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'calculators:covercrop_seed_update' seed.pk %}" class="btn btn-outline-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if seed.is_active %}
+                                    <form method="post" action="{% url 'calculators:covercrop_seed_delete' seed.pk %}" 
+                                          style="display: inline;" onsubmit="return confirm('Deactivate this seed?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                No cover crop seeds found. <a href="{% url 'calculators:covercrop_seed_create' %}">Add your first seed</a>.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

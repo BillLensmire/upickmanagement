@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Moments Notebook{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0"><i class="bi bi-journal-heart me-2 text-success"></i>Moments Notebook</h2>
+    <div>
+      <a href="{% url 'gratitude:moment_create' %}" class="btn btn-success me-2">
+        <i class="bi bi-plus-circle me-1"></i>Record a Moment
+      </a>
+      <a href="{% url 'gratitude:category_list' %}" class="btn btn-outline-secondary me-2">
+        <i class="bi bi-tags me-1"></i>Categories
+      </a>
+      <a href="{% url 'gratitude:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+  </div>
+
+  {% if categories %}
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'gratitude:moment_list' %}"
+       class="btn btn-sm {% if not active_bucket %}btn-success{% else %}btn-outline-success{% endif %}">All</a>
+    {% for cat in categories %}
+    <a href="?bucket={{ cat.pk }}"
+       class="btn btn-sm {% if active_bucket == cat.pk|stringformat:'s' %}btn-success{% else %}btn-outline-success{% endif %}">
+      {{ cat.name }}
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if moments %}
+  <div class="row g-3">
+    {% for moment in moments %}
+    <div class="col-md-6 col-xl-4">
+      <div class="card h-100 {% if moment.used %}border-secondary opacity-75{% else %}border-success{% endif %}">
+        <div class="card-header d-flex justify-content-between align-items-center py-2">
+          <span class="fw-semibold">{{ moment.date|date:"D, M j, Y" }}</span>
+          <div>
+            {% if moment.used %}
+            <span class="badge bg-secondary">Used</span>
+            {% else %}
+            <span class="badge bg-success">Available</span>
+            {% endif %}
+            {% if moment.photos.count %}
+            <span class="badge bg-primary ms-1"><i class="bi bi-images me-1"></i>{{ moment.photos.count }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if moment.photos.all %}
+        <div class="overflow-hidden" style="height:140px">
+          <img src="{{ moment.photos.all.0.file.url }}" class="w-100 h-100" style="object-fit:cover" alt="">
+        </div>
+        {% endif %}
+
+        <div class="card-body py-2">
+          {% if moment.bible_verse %}
+          <div class="small text-muted fst-italic mb-1"><i class="bi bi-book me-1"></i>{{ moment.bible_verse }}</div>
+          {% endif %}
+          <p class="small mb-1"><strong>What happened:</strong> {{ moment.what_happened|truncatechars:120 }}</p>
+          <p class="small mb-1 text-success"><strong>Thankful for:</strong> {{ moment.why_thankful|truncatechars:100 }}</p>
+          {% if moment.sub_categories.all %}
+          <div class="d-flex flex-wrap gap-1 mt-1">
+            {% for sub in moment.sub_categories.all %}
+            <span class="badge bg-success bg-opacity-25 text-success border border-success" style="font-size:.7rem">{{ sub.name }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="card-footer py-2 d-flex gap-2">
+          <a href="{% url 'gratitude:moment_detail' moment.pk %}" class="btn btn-sm btn-outline-secondary flex-grow-1">View</a>
+          <a href="{% url 'gratitude:idea_create' %}?moment={{ moment.pk }}" class="btn btn-sm btn-success flex-grow-1">
+            <i class="bi bi-send me-1"></i>Use for Post
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-journal-heart display-4 text-muted"></i>
+    <p class="mt-3 text-muted">No moments recorded yet.</p>
+    <a href="{% url 'gratitude:moment_create' %}" class="btn btn-success">
+      <i class="bi bi-plus-circle me-1"></i>Record Your First Moment
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

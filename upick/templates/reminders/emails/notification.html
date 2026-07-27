@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reminder Notification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+        .content {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+        }
+        .reminder-details {
+            background-color: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .footer {
+            background-color: #6c757d;
+            color: white;
+            padding: 15px;
+            border-radius: 0 0 8px 8px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .due-time {
+            font-size: 18px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔔 Reminder Notification</h1>
+        <p>{{ notification.get_notification_type_display }}</p>
+    </div>
+    
+    <div class="content">
+        <p>Hello {{ user.get_full_name|default:user.username }},</p>
+        
+        <p>This is a friendly reminder about an upcoming task:</p>
+        
+        <div class="reminder-details">
+            <h2>{{ reminder.title }}</h2>
+            
+            {% if reminder.notes %}
+            <p><strong>Notes:</strong> {{ reminder.notes }}</p>
+            {% endif %}
+            
+            {% if reminder.description %}
+            <p><strong>Description:</strong> {{ reminder.description|linebreaksbr }}</p>
+            {% endif %}
+            
+            {% if reminder.location_url %}
+            <p><strong>Event Link:</strong> <a href="{{ reminder.location_url }}" target="_blank">{{ reminder.location_url }}</a></p>
+            {% endif %}
+            
+            <p class="due-time">
+                <strong>Due:</strong> 
+                {{ reminder.due_date|date:"l, F d, Y" }}
+                {% if reminder.due_time %}
+                at {{ reminder.due_time|time:"g:i A" }}
+                {% endif %}
+            </p>
+            
+            {% if reminder.priority > 0 %}
+            <p><strong>Priority:</strong> 
+                {% if reminder.priority == 1 %}
+                    <span style="color: #dc3545;">High</span>
+                {% elif reminder.priority == 2 %}
+                    <span style="color: #fd7e14;">Medium</span>
+                {% elif reminder.priority == 3 %}
+                    <span style="color: #28a745;">Low</span>
+                {% endif %}
+            </p>
+            {% endif %}
+        </div>
+        
+        <p>
+            <a href="{{ base_url }}{{ reminder_url }}" class="btn">
+                View Reminder Details
+            </a>
+        </p>
+        
+        <p>Don't forget to mark it as complete when you're done!</p>
+    </div>
+    
+    <div class="footer">
+        <p>This is an automated notification from your reminder system.</p>
+        <p>To modify your notification preferences, edit the reminder in your account.</p>
+    </div>
+</body>
+</html>

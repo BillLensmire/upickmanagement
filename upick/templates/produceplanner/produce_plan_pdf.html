@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}{{ upick_configuration.name }} - Configuration PDF{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ upick_configuration.name }}</h1>
+    <p><strong>Produce Plan:</strong> {{ upick_configuration.produce_plan_overview.name }}</p>
+    <p><strong>Season Dates:</strong> {{ upick_configuration.produce_plan_overview.overall_start_date }} - {{ upick_configuration.produce_plan_overview.overall_end_date }}</p>
+    <p><strong>Buffer Plants (%):</strong> {{ upick_configuration.percent_buffer_plants }}</p>
+    <p><strong>Tickets per Pick:</strong> {{ upick_configuration.num_tickets_per_pick }}</p>
+    <p><strong>Ticket Price:</strong> ${{ upick_configuration.ticket_price|floatformat:2 }}</p>
+    <p><strong>People per Ticket:</strong> {{ upick_configuration.number_of_people_per_ticket }}</p>
+    <hr>
+    <h2>Harvest Estimates</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Plant</th>
+                <th>Est. Quantity</th>
+                <th>Units</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for estimate in harvest_estimates %}
+            <tr>
+                <td>{{ estimate.plant.name }}</td>
+                <td>{{ estimate.est_harvest_quantity }}</td>
+                <td>{{ estimate.harvest_units }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center">No estimates available.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h2>Pick Days</h2>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>Day</th><th>Picks</th></tr>
+        </thead>
+        <tbody>
+            {% for day in pick_days %}
+            <tr>
+                <td>{{ day.get_day_display }}</td>
+                <td>{{ day.num_picks }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2" class="text-center">No pick days defined.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h2>Season Passes</h2>
+    <table class="table table-bordered">
+        <thead><tr><th>Pass</th><th>Quantity</th><th>Price</th></tr></thead>
+        <tbody>
+            {% for pass in season_passes %}
+            <tr>
+                <td>{{ pass.name }}</td>
+                <td>{{ pass.quantity_available }}</td>
+                <td>${{ pass.price|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center">No season passes defined.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

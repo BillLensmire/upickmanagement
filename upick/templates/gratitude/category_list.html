@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Gratitude Categories{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0"><i class="bi bi-tags-fill text-success me-2"></i>Categories</h2>
+    <a href="{% url 'gratitude:moment_list' %}" class="btn btn-outline-secondary">Back to Moments</a>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: bucket list -->
+    <div class="col-lg-8">
+      {% if categories %}
+        {% for cat in categories %}
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center py-2">
+            <strong>{{ cat.name }}</strong>
+            <div>
+              <a href="{% url 'gratitude:category_update' cat.pk %}" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+              <a href="{% url 'gratitude:category_delete' cat.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+          </div>
+          <div class="card-body py-2">
+            {% if cat.sub_categories.all %}
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              {% for sub in cat.sub_categories.all %}
+              <span class="badge bg-light text-dark border d-flex align-items-center gap-1 px-2 py-1">
+                {{ sub.name }}
+                <a href="{% url 'gratitude:subcategory_update' cat.pk sub.pk %}"
+                   class="text-muted ms-1" title="Edit"><i class="bi bi-pencil-fill" style="font-size:.65rem"></i></a>
+                <form method="post" action="{% url 'gratitude:subcategory_delete' cat.pk sub.pk %}"
+                      class="d-inline" onsubmit="return confirm('Delete \'{{ sub.name }}\'?')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-link p-0 text-danger" title="Delete">
+                    <i class="bi bi-x-circle-fill" style="font-size:.75rem"></i>
+                  </button>
+                </form>
+              </span>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="small text-muted mb-2">No sub-categories yet.</p>
+            {% endif %}
+
+            <!-- Inline add sub-category -->
+            <form method="post" action="{% url 'gratitude:subcategory_create' cat.pk %}"
+                  class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="text" name="name" class="form-control form-control-sm" style="max-width:220px"
+                     placeholder="Add sub-category…" required>
+              <button type="submit" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-plus me-1"></i>Add
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div class="text-muted text-center py-4">
+        <i class="bi bi-tags display-4 d-block mb-2"></i>No categories yet. Create your first bucket →
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: add new bucket -->
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header"><strong><i class="bi bi-plus-circle me-2"></i>New Bucket</strong></div>
+        <div class="card-body">
+          <form method="post" action="{% url 'gratitude:category_create' %}">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button type="submit" class="btn btn-success mt-2">
+              <i class="bi bi-plus me-1"></i>Add Bucket
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

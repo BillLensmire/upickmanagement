@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chelation Ratios - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chelation Ratios</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Chelation Ratios</h1>
+            <p class="lead">Manage recommended molar ratios for mineral-chelator pairs</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:ratio_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Add Ratio
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if ratios %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mineral</th>
+                                <th>Chelator</th>
+                                <th>Molar Ratio</th>
+                                <th>Recommended</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ratio in ratios %}
+                                <tr>
+                                    <td><strong>{{ ratio.mineral.name }}</strong></td>
+                                    <td><strong>{{ ratio.chelator.name }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ ratio.molar_ratio }}:1</span>
+                                    </td>
+                                    <td>
+                                        {% if ratio.is_recommended %}
+                                            <span class="badge bg-success"><i class="fas fa-check me-1"></i>Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ ratio.notes|default:"-"|truncatewords:8 }}</td>
+                                    <td>
+                                        <a href="{% url 'chemistry:ratio_update' ratio.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:ratio_delete' ratio.pk %}" class="d-inline" onsubmit="return confirm('Delete this ratio?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-link fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No chelation ratios defined yet.</p>
+                    <a href="{% url 'chemistry:ratio_create' %}" class="btn btn-primary">Add First Ratio</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>About Chelation Ratios</h5>
+        </div>
+        <div class="card-body">
+            <p>Chelation ratios define the molar relationship between chelators and minerals:</p>
+            <ul>
+                <li><strong>1:1 Ratio:</strong> One molecule of chelator per mineral ion (typical for citric acid)</li>
+                <li><strong>2:1 Ratio:</strong> Two molecules of chelator per mineral ion (typical for glycine)</li>
+                <li><strong>Custom Ratios:</strong> Can be adjusted based on specific chelation requirements</li>
+            </ul>
+            <p class="mb-0"><strong>Tip:</strong> Mark commonly used ratios as "Recommended" for quick selection in the calculator.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

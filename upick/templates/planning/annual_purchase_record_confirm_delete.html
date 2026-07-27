@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Annual Purchase Record{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="h2">Delete Annual Purchase Record</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'planning:annual_purchase_record_list' %}">Annual Purchase Records</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Delete Record</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0">Confirm Deletion</h5>
+        </div>
+        <div class="card-body">
+            <p class="lead">Are you sure you want to delete the annual purchase record from {{ purchase_record.supplier.name|default:"Unknown Supplier" }} dated {{ purchase_record.purchase_date }}?</p>
+            
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                This action cannot be undone. All purchase items associated with this record will also be deleted.
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">Record Details</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th style="width: 30%">Supplier:</th>
+                            <td>{{ purchase_record.supplier.name|default:"N/A" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Purchase Date:</th>
+                            <td>{{ purchase_record.purchase_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Expected Delivery:</th>
+                            <td>{{ purchase_record.expected_delivery_date|default:"Not specified" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Cost:</th>
+                            <td>${{ purchase_record.total_purchase_calculated_cost|floatformat:2|default:"0.00" }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'planning:annual_purchase_record_list'%}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Delete Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

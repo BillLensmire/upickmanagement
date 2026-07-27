@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Step - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sops:sgop_list' %}">Growing Procedures</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'sops:sgop_detail' phase.sgop.pk %}">{{ phase.sgop.title|truncatechars:20 }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Step</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Step for {{ phase.name }}</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-2">
+                                {{ form.step_number|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.title|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.step_type|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.instruction|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                {{ form.timing_notes|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.temperature_notes|as_crispy_field }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.weather_notes|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.success_indicators|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.warning_signs|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.linked_sop|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mt-4 pt-2">
+                                    {{ form.is_critical }}
+                                    <label class="form-check-label" for="{{ form.is_critical.id_for_label }}">
+                                        <strong>Mark as Critical Step</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;" align="right">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Create{% endif %} Step
+                            </button>
+                            <a href="{% url 'sops:sgop_detail' phase.sgop.pk %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

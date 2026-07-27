@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Purchase History - {{ material.name }} - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:material_list' %}">Materials</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Purchase History</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Purchase History: {{ material.name }}</h1>
+            <p class="lead">{{ material.get_material_type_display }}</p>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'chemistry:purchase_create' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Add Purchase
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Current Cost per Gram</h6>
+                    <h3>
+                        {% if material.current_cost_per_gram %}
+                            ${{ material.current_cost_per_gram|floatformat:4 }}
+                        {% else %}
+                            <span class="text-muted">Not set</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Last Purchase Date</h6>
+                    <h3>
+                        {% if material.last_purchase_date %}
+                            {{ material.last_purchase_date|date:"Y-m-d" }}
+                        {% else %}
+                            <span class="text-muted">No purchases</span>
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Purchases</h6>
+                    <h3>{{ purchases|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if purchases %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Quantity</th>
+                                <th>Total Cost</th>
+                                <th>Cost/Gram</th>
+                                <th>Supplier</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for purchase in purchases %}
+                                <tr>
+                                    <td>{{ purchase.purchase_date|date:"Y-m-d" }}</td>
+                                    <td>
+                                        {{ purchase.quantity_grams|floatformat:2 }}g
+                                        <br><small class="text-muted">
+                                            {{ purchase.quantity_kg|floatformat:3 }}kg / {{ purchase.quantity_lbs|floatformat:3 }}lbs
+                                        </small>
+                                    </td>
+                                    <td>${{ purchase.total_cost|floatformat:2 }}</td>
+                                    <td>
+                                        <strong>${{ purchase.cost_per_gram|floatformat:4 }}</strong>
+                                    </td>
+                                    <td>{{ purchase.supplier|default:"-" }}</td>
+                                    <td>{{ purchase.notes|default:"-"|truncatewords:10 }}</td>
+                                    <td>
+                                        <a href="{% url 'chemistry:purchase_update' purchase.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="post" action="{% url 'chemistry:purchase_delete' purchase.pk %}" class="d-inline" onsubmit="return confirm('Delete this purchase record?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No purchases recorded for this material yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

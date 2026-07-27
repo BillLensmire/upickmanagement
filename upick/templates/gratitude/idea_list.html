@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Gratitude Ideas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Post Ideas</h2>
+    <div>
+      <a href="{% url 'gratitude:idea_create' %}" class="btn btn-success me-2">
+        <i class="bi bi-plus me-1"></i>New Idea
+      </a>
+      <a href="{% url 'gratitude:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="list-group list-group-flush">
+        {% for idea in ideas %}
+        <div class="list-group-item d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-semibold">{{ idea.theme }}</div>
+            {% if idea.scripture %}<small class="text-muted me-2"><i class="bi bi-book me-1"></i>{{ idea.scripture }}</small>{% endif %}
+            {% if idea.used %}<span class="badge bg-secondary">Used</span>{% else %}<span class="badge bg-success">Available</span>{% endif %}
+            {% if idea.source_capture %}<span class="badge bg-info text-dark ms-1">From Capture</span>{% endif %}
+            {% if idea.notes %}<div class="small text-muted mt-1">{{ idea.notes|truncatechars:120 }}</div>{% endif %}
+          </div>
+          <div class="d-flex gap-2 ms-3 flex-shrink-0">
+            <a href="{% url 'gratitude:post_create' %}?idea={{ idea.pk }}" class="btn btn-sm btn-success" title="Create post from idea">
+              <i class="bi bi-send"></i>
+            </a>
+            <a href="{% url 'gratitude:idea_update' idea.pk %}" class="btn btn-sm btn-outline-primary" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'gratitude:idea_delete' idea.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+              <i class="bi bi-trash"></i>
+            </a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="p-4 text-center text-muted">
+          No ideas yet. <a href="{% url 'gratitude:idea_create' %}">Add your first idea</a> or use the <a href="{% url 'gratitude:weekly_session' %}">Weekly Session</a>.
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

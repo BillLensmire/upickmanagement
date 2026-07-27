@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12 text-center">
+        <h1 class="display-4">U-Pick Manager</h1>
+        <p class="lead">Your complete farm management solution</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Notebook Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title mb-0"><i class="fas fa-book me-2"></i>Planners</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><a href="{% url 'schedule:calendar' %}" class="text-decoration-none"><i class="fas fa-calendar me-2"></i>Calendar</a></li>
+                    <li class="list-group-item"><a href="{% url 'reminders:reminder_list' %}" class="text-decoration-none"><i class="fas fa-leaf me-2"></i>Reminders</a></li>
+                    <li class="list-group-item"><a href="{% url 'log:log_parent_list' %}" class="text-decoration-none"><i class="fas fa-bug me-2"></i>Garden Log</a></li>
+                    <li class="list-group-item"><a href="{% url 'seedmgr:list' %}" class="text-decoration-none"><i class="fas fa-list me-2"></i>Seed Saving</a></li>
+                    <li class="list-group-item"><a href="{% url 'produceplanner:overview_list' %}" class="text-decoration-none"><i class="fas fa-book me-2"></i>Produce Planners</a></li>
+                    <li class="list-group-item"><a href="{% url 'produceplanner:upick_configuration_list' %}" class="text-decoration-none"><i class="fas fa-leaf me-2"></i>U-Pick Planners</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}" class="text-decoration-none"><i class="fas fa-calendar me-2"></i>Foliar Schedules</a></li>
+                    <li class="list-group-item"><a href="{% url 'schedule:todo_list_list' %}" class="text-decoration-none"><i class="fas fa-list me-2"></i>Todo Lists</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<div class="row">
+    <!-- Annuals Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h3 class="card-title mb-0"><i class="fas fa-tasks me-2"></i>Annuals</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><a href="{% url 'plants:list' %}"><i class="fas fa-leaf me-2"></i>Annual Plants</a></li>
+                    <li class="list-group-item"><a href="{% url 'plants:variety_list' %}"><i class="fas fa-seedling me-2"></i>Annual Varieties</a></li>
+                    <li class="list-group-item"><a href="{% url 'schedule:garden_bed_list' %}"><i class="fas fa-th me-2"></i>Garden Beds</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:supplier_list' %}"><i class="fas fa-truck me-2"></i>Suppliers</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:annual_purchase_record_list' %}"><i class="fas fa-shopping-cart me-2"></i>Annual Plant Purchase Records</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:garden-configuration' %}"><i class="fas fa-calendar me-2"></i>Garden Configuration</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Perennial Plants Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h3 class="card-title mb-0"><i class="fas fa-tree me-2"></i>Perennial Plants</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush"> 
+                    <li class="list-group-item"><a href="{% url 'perennialplants:list' %}"><i class="fas fa-leaf me-2"></i>Perennial Plants</a></li>
+                    <li class="list-group-item"><a href="{% url 'perennialplants:application_list' %}"><i class="fas fa-carrot me-2"></i>Perennial Task Lists</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:supplier_list' %}"><i class="fas fa-truck me-2"></i>Suppliers</a></li>
+                    <li class="list-group-item"><a href="{% url 'perennialplants:purchase_record_list' %}"><i class="fas fa-shopping-cart me-2"></i>Perennial Plant Purchase Records</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:garden-configuration' %}"><i class="fas fa-calendar me-2"></i>Garden Configuration</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- Foliars Section -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h3 class="card-title mb-0"><i class="fas fa-spray-can me-2"></i>Foliars</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_product_list' %}"><i class="fas fa-flask me-2"></i>Foliar Products</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_recipe_list' %}"><i class="fas fa-mortar-pestle me-2"></i>Foliar Recipes</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_crop_list' %}"><i class="fas fa-seedling me-2"></i>Foliar Crops</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}"><i class="fas fa-calendar me-2"></i>Foliar Schedules</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:product_summary' %}"><i class="fas fa-calculator me-2"></i>Product Summary</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_inventory_list' %}"><i class="fas fa-boxes me-2"></i>Inventory</a></li>
+                    <li class="list-group-item"><a href="{% url 'foliars:foliar_drench_applicator_list' %}"><i class="fas fa-pump-soap me-2"></i>Foliar Applicators</a></li>
+                    <li class="list-group-item"><a href="{% url 'planning:supplier_list' %}"><i class="fas fa-truck me-2"></i>Suppliers</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load security_filters %}
+
+{% with page_app='produceplanner' page_name='upick_configuration' page_action='form' %}
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} U-Pick Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_list' %}">U-Pick Planners</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit {{ form.instance.name }}{% else %}Create Planner{% endif %}</li>
+                </ol>
+            </nav>
+            <h1>{% if form.instance.pk %}Edit{% else %}Create{% endif %} U-Pick Planner</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                                {{ form.name|safe_form_field }}
+                                {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.name.help_text %}
+                                <div class="form-text">{{ form.name.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.year.id_for_label }}" class="form-label">{{ form.year.label }}</label>
+                                {{ form.year|safe_form_field }}
+                                {% if form.year.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.year.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.year.help_text %}
+                                <div class="form-text">{{ form.year.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                                {{ form.notes|safe_form_field }}
+                                {% if form.notes.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.notes.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.notes.help_text %}
+                                <div class="form-text">{{ form.notes.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.produce_plan_overview.id_for_label }}" class="form-label">{{ form.produce_plan_overview.label }}</label>
+                                {{ form.produce_plan_overview|safe_form_field }}
+                                {% if form.produce_plan_overview.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.produce_plan_overview.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.produce_plan_overview.help_text %}
+                                <div class="form-text">{{ form.produce_plan_overview.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.percent_buffer_plants.id_for_label }}" class="form-label">{{ form.percent_buffer_plants.label }}</label>
+                                {{ form.percent_buffer_plants|safe_form_field }}
+                                {% if form.percent_buffer_plants.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.percent_buffer_plants.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.percent_buffer_plants.help_text %}
+                                <div class="form-text">{{ form.percent_buffer_plants.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.ticket_price.id_for_label }}" class="form-label">{{ form.ticket_price.label }}</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    {{ form.ticket_price|safe_form_field }}
+                                </div>
+                                {% if form.ticket_price.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.ticket_price.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.ticket_price.help_text %}
+                                <div class="form-text">{{ form.ticket_price.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.num_tickets_per_pick.id_for_label }}" class="form-label">{{ form.num_tickets_per_pick.label }}</label>
+                                {{ form.num_tickets_per_pick|safe_form_field }}
+                                {% if form.num_tickets_per_pick.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.num_tickets_per_pick.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.num_tickets_per_pick.help_text %}
+                                <div class="form-text">{{ form.num_tickets_per_pick.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.number_of_people_per_ticket.id_for_label }}" class="form-label">{{ form.number_of_people_per_ticket.label }}</label>
+                                {{ form.number_of_people_per_ticket|safe_form_field }}
+                                {% if form.number_of_people_per_ticket.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.number_of_people_per_ticket.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.number_of_people_per_ticket.help_text %}
+                                <div class="form-text">{{ form.number_of_people_per_ticket.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>  
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.est_produce_sale_amount_per_pick_per_ticket.id_for_label }}" class="form-label">{{ form.est_produce_sale_amount_per_pick_per_ticket.label }}</label>
+                                {{ form.est_produce_sale_amount_per_pick_per_ticket|safe_form_field }}
+                                {% if form.est_produce_sale_amount_per_pick_per_ticket.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.est_produce_sale_amount_per_pick_per_ticket.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.est_produce_sale_amount_per_pick_per_ticket.help_text %}
+                                <div class="form-text">{{ form.est_produce_sale_amount_per_pick_per_ticket.help_text }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.est_produce_sale_amount_per_pick_per_season_pass.id_for_label }}" class="form-label">{{ form.est_produce_sale_amount_per_pick_per_season_pass.label }}</label>
+                                {{ form.est_produce_sale_amount_per_pick_per_season_pass|safe_form_field }}
+                                {% if form.est_produce_sale_amount_per_pick_per_season_pass.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.est_produce_sale_amount_per_pick_per_season_pass.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                {% if form.est_produce_sale_amount_per_pick_per_season_pass.help_text %}
+                                <div class="form-text">{{ form.est_produce_sale_amount_per_pick_per_season_pass.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'produceplanner:upick_configuration_list' %}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Save Planner</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Tips</h5>
+                </div>
+                <div class="card-body">
+                    <p>Create a U-Pick planner to manage your U-Pick operations for a specific season or year.</p>
+                    <ul>
+                        <li>Set ticket prices and season pass options</li>
+                        <li>Configure limits on tickets per pick and per week</li>
+                        <li>Track estimated and actual financial information</li>
+                    </ul>
+                    <p>After creating a planner, you can add:</p>
+                    <ul>
+                        <li>Plant harvest estimates</li>
+                        <li>Plant yield estimates</li>
+                        <li>U-Pick days</li>
+                        <li>Season passes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% endwith %}

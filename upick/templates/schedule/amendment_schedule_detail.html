@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Amendment Schedule - U-Pick Manager{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            {% if produceplanoverviewid %}
+            <li class="breadcrumb-item"><a href="{% url 'schedule:view_planning_schedule' produceplanoverviewid %}">Planting Schedule</a></li>
+            {% else %}
+            <li class="breadcrumb-item"><a href="{% url 'schedule:list' %}?produceplanoverviewid={{ produceplanoverviewid }}">Schedule</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ schedule.plant.name }} - {{ schedule.amendment_type.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ schedule.plant.name }} - {{ schedule.amendment_type.name }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group">
+                {% if not schedule.applied %}
+                    <a href="{% url 'schedule:amendment_schedule_mark_applied' schedule.id %}?produceplanoverviewid={{ produceplanoverviewid }}&returnto={{ returnto }}" class="btn btn-success">
+                        <i class="fas fa-check"></i> Mark Applied
+                    </a>
+                {% endif %}
+                <a href="{% url 'schedule:amendment_schedule_edit' schedule.id %}?produceplanoverviewid={{ produceplanoverviewid }}&returnto={{ returnto }}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                {% if next_schedule %}
+                <a href="{% url 'schedule:amendment_schedule_detail' next_schedule.id %}?produceplanoverviewid={{ produceplanoverviewid }}&returnto={{ returnto }}" class="btn btn-info">
+                    <i class="fas fa-arrow-right"></i> Next
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Amendment Schedule Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><strong>Produce Plan:</strong> {{ schedule.produce_plan.name }}</li>
+                                <li><strong>Plant:</strong> {{ schedule.plant.name }}</li>
+                                {% if schedule.plant_schedule %}
+                                <li><strong>Planting Schedule:</strong> 
+                                    <a href="{% url 'schedule:detail' schedule.plant_schedule.id %}">
+                                        {{ schedule.plant_schedule.variety.variety_name }}
+                                    </a>
+                                </li>
+                                <li><strong>Garden Bed:</strong> {{ schedule.plant_schedule.garden_bed.name }}</li>
+                                {% endif %}
+                                <li><strong>Amendment Type:</strong> {{ schedule.amendment_type.name }}</li>
+                                {% if schedule.amendment_type.amendment_source %}
+                                <li><strong>Amendment Source:</strong> {{ schedule.amendment_type.amendment_source }}</li>
+                                {% endif %}
+                                <li><strong>Schedule Type:</strong> {{ schedule.get_schedule_type_display }}</li>
+                                <li><strong>Applied:</strong>
+                                    <span class="badge {% if schedule.applied %}bg-success{% else %}bg-warning{% endif %}">
+                                        {% if schedule.applied %}Yes{% else %}No{% endif %}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Timing Information</h6>
+                            <ul class="list-unstyled">
+                                {% if schedule.schedule_type == 'GROWTH_STAGE' %}
+                                    {% if schedule.growth_stage %}
+                                    <li><strong>Growth Stage:</strong> {{ schedule.growth_stage.code }} - {{ schedule.growth_stage.name }}</li>
+                                    {% else %}
+                                    <li><strong>Growth Stage:</strong> <span class="text-muted">Not specified</span></li>
+                                    {% endif %}
+                                {% elif schedule.schedule_type == 'CALCULATED_DATE' %}
+                                    <li><strong>Peak Need (Days from Planting):</strong></li>
+                                    <li class="ms-3">Low: {{ schedule.peak_need_from_planting_day_low }} days</li>
+                                    <li class="ms-3">High: {{ schedule.peak_need_from_planting_day_high }} days</li>
+                                    <li class="ms-3">Average: {{ schedule.average_peak_need_from_planting_day|floatformat:1 }} days</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    {% if schedule.plant_schedule %}
+                    <div class="mb-4">
+                        <h6>Related Planting Schedule Dates</h6>
+                        <ul class="list-unstyled">
+                            {% if schedule.plant_schedule.inside_planting_date %}
+                            <li><strong>Inside Planting:</strong> {{ schedule.plant_schedule.inside_planting_date }}</li>
+                            {% endif %}
+                            {% if schedule.plant_schedule.outside_planting_date %}
+                            <li><strong>Outside Planting:</strong> {{ schedule.plant_schedule.outside_planting_date }}</li>
+                            {% endif %}
+                            {% if schedule.plant_schedule.harvest_date %}
+                            <li><strong>Expected Harvest:</strong> {{ schedule.plant_schedule.harvest_date }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

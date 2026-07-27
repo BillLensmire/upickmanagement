@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+        </ol>
+    </nav>
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+            <p class="text-muted">{% translate "Manage your crops here" %}</p>
+        </div>
+        <div class="col-auto d-flex align-items-center">
+            <!-- Year selection dropdown -->
+            {% if available_years %}
+            <form method="get" class="d-flex align-items-center me-3">
+                <div class="form-group me-1">
+                    <label for="yearSelect" class="me-2">{% translate "Year" %}:</label>
+                    <select class="form-select form-select-sm" id="yearSelect" name="year" onchange="this.form.submit()">
+                        <option value="">{% translate "All Years" %}</option>
+                        {% for year in available_years %}
+                            <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>{{ year }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+            {% endif %}
+            <!-- Search input -->
+            <div class="input-group me-3" style="width: auto;">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" id="cropSearch" class="form-control" placeholder="{% translate 'Search crops...' %}">
+            </div>
+            <a href="{% url 'foliars:foliar_drench_crop_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {% translate "Add Crop" %}
+            </a>
+        </div>
+    </div>
+
+    {% if foliar_drench_crops %}
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>{% translate "Crop Name" %}</th>
+                        <th>{% translate "Year" %}</th>
+                        <th>{% translate "Row Feet" %}</th>
+                        <th>{% translate "Row Width" %}</th>
+                        <th>{% translate "Acreage" %}</th>
+                        <th>{% translate "Description" %}</th>
+                        <th class="text-end">{% translate "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody id="cropTableBody">
+                    {% for crop in foliar_drench_crops %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'foliars:foliar_drench_crop_detail' crop.pk %}" class="text-decoration-none">
+                                {{ crop.crop_name }}
+                            </a>
+                        </td>
+                        <td>{{ crop.year }}</td>
+                        <td>{{ crop.row_feet }}</td>
+                        <td>{{ crop.row_width }}</td>
+                        <td>{{ crop.acreage|floatformat:4 }}</td>
+                        <td>{{ crop.description|linebreaks }}</td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                <a href="{% url 'foliars:foliar_drench_crop_detail' crop.pk %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="{% translate 'View' %}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'foliars:foliar_drench_crop_update' crop.pk %}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="{% translate 'Edit' %}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'foliars:foliar_drench_crop_duplicate' crop.pk %}" class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip" title="{% translate 'Duplicate' %}">
+                                    <i class="bi bi-files"></i>
+                                </a>
+                                <a href="{% url 'foliars:foliar_drench_crop_delete' crop.pk %}" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="{% translate 'Delete' %}">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle me-2"></i> {% translate "No foliar crops found. Click 'Add Crop' to create your first one." %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Simple search functionality
+        const searchInput = document.getElementById('cropSearch');
+        const tableBody = document.getElementById('cropTableBody');
+        const rows = tableBody ? tableBody.querySelectorAll('tr') : [];
+
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            rows.forEach(row => {
+                const cropName = row.querySelector('td:first-child').textContent.toLowerCase();
+                if (cropName.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+
+{% block title %}Research System Help Guide - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Help Guide</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-question-circle text-info"></i> Research System Help Guide</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Quick Navigation</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#overview" class="list-group-item list-group-item-action">Overview</a>
+                    <a href="#getting-started" class="list-group-item list-group-item-action">Getting Started</a>
+                    <a href="#research-components" class="list-group-item list-group-item-action">Research Components</a>
+                    <a href="#workflow" class="list-group-item list-group-item-action">Recommended Workflow</a>
+                    <a href="#sgop" class="list-group-item list-group-item-action">Creating SGOPs</a>
+                    <a href="#tips" class="list-group-item list-group-item-action">Tips & Best Practices</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <!-- Overview Section -->
+            <section id="overview" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h2 class="mb-0"><i class="fas fa-info-circle"></i> Overview</h2>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead">The Research Management System helps you organize and apply knowledge from podcasts, videos, books, and online sources to improve your organic market garden.</p>
+                        
+                        <h5>What You Can Do:</h5>
+                        <ul>
+                            <li><strong>Organize research</strong> from multiple sources (podcasts, videos, books, YouTube)</li>
+                            <li><strong>Link research to plants</strong> (both annual and perennial crops)</li>
+                            <li><strong>Integrate with John Kempf's CPOI</strong> (Critical Points of Influence)</li>
+                            <li><strong>Create SGOPs</strong> (Standard Growing Operating Procedures) for each plant</li>
+                            <li><strong>Synthesize knowledge</strong> across all your research data</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Getting Started Section -->
+            <section id="getting-started" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h2 class="mb-0"><i class="fas fa-rocket"></i> Getting Started</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Follow these steps to start building your research knowledge base:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3 border-primary">
+                                    <div class="card-body">
+                                        <h5><span class="badge bg-primary">Step 1</span> Set Up Categories</h5>
+                                        <p>Create categories to organize your research by topic.</p>
+                                        <a href="{% url 'research:category_list' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-folder"></i> View Categories
+                                        </a>
+                                        <a href="{% url 'research:category_create' %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-plus"></i> Add Category
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3 border-primary">
+                                    <div class="card-body">
+                                        <h5><span class="badge bg-primary">Step 2</span> Add Authors</h5>
+                                        <p>Track experts whose work you follow (e.g., John Kempf, Elaine Ingham).</p>
+                                        <a href="{% url 'research:author_list' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-users"></i> View Authors
+                                        </a>
+                                        <a href="{% url 'research:author_create' %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-plus"></i> Add Author
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3 border-primary">
+                                    <div class="card-body">
+                                        <h5><span class="badge bg-primary">Step 3</span> Create Tags</h5>
+                                        <p>Define tags for topics, minerals, techniques, and growth stages.</p>
+                                        <a href="{% url 'research:tag_list' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-tags"></i> View Tags
+                                        </a>
+                                        <a href="{% url 'research:tag_create' %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-plus"></i> Add Tag
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3 border-primary">
+                                    <div class="card-body">
+                                        <h5><span class="badge bg-primary">Step 4</span> Add Sources</h5>
+                                        <p>Register your research sources (podcasts, books, websites).</p>
+                                        <a href="{% url 'research:source_list' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-bookmark"></i> View Sources
+                                        </a>
+                                        <a href="{% url 'research:source_create' %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-plus"></i> Add Source
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Research Components Section -->
+            <section id="research-components" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h2 class="mb-0"><i class="fas fa-puzzle-piece"></i> Research Components</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Component</th>
+                                        <th>Purpose</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong><i class="fas fa-file-alt text-primary"></i> Research Entries</strong></td>
+                                        <td>Main research content with notes, summaries, key takeaways, and plant/CPOI linkages</td>
+                                        <td>
+                                            <a href="{% url 'research:entry_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:entry_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-bookmark text-success"></i> Sources</strong></td>
+                                        <td>Where your research comes from (podcasts, books, YouTube, websites)</td>
+                                        <td>
+                                            <a href="{% url 'research:source_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:source_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-folder text-warning"></i> Categories</strong></td>
+                                        <td>Hierarchical organization (e.g., Soil Health > Soil Biology)</td>
+                                        <td>
+                                            <a href="{% url 'research:category_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:category_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-tags text-info"></i> Tags</strong></td>
+                                        <td>Flexible labels for topics, minerals, techniques, pests, etc.</td>
+                                        <td>
+                                            <a href="{% url 'research:tag_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:tag_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-user-tie text-secondary"></i> Authors</strong></td>
+                                        <td>Track experts and researchers you follow</td>
+                                        <td>
+                                            <a href="{% url 'research:author_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:author_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-file-audio text-danger"></i> Transcripts</strong></td>
+                                        <td>Store and process Whisper transcripts from audio/video content</td>
+                                        <td>
+                                            <a href="{% url 'research:transcript_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:transcript_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong><i class="fas fa-lightbulb text-warning"></i> Knowledge Synthesis</strong></td>
+                                        <td>Combine insights from multiple research entries into actionable knowledge</td>
+                                        <td>
+                                            <a href="{% url 'research:synthesis_list' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                            <a href="{% url 'research:synthesis_create' %}" class="btn btn-sm btn-primary">Add</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workflow Section -->
+            <section id="workflow" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h2 class="mb-0"><i class="fas fa-project-diagram"></i> Recommended Workflow</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>Follow this workflow to turn research into practical growing procedures:</p>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex flex-column">
+                                    <div class="card mb-3 border-start border-5 border-primary">
+                                        <div class="card-body">
+                                            <h5><span class="badge bg-primary rounded-pill">1</span> Capture Research</h5>
+                                            <ul class="mb-0">
+                                                <li>Import Whisper transcripts from podcasts/videos → <a href="{% url 'research:transcript_create' %}">Add Transcript</a></li>
+                                                <li>Create Research Entries with key takeaways → <a href="{% url 'research:entry_create' %}">Add Entry</a></li>
+                                                <li>Tag with relevant topics (minerals, techniques, etc.) → <a href="{% url 'research:tag_list' %}">Manage Tags</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-3 border-start border-5 border-success">
+                                        <div class="card-body">
+                                            <h5><span class="badge bg-success rounded-pill">2</span> Link to Plants & CPOI</h5>
+                                            <ul class="mb-0">
+                                                <li>Associate research with specific plants (annual or perennial)</li>
+                                                <li>Link to CPOI plant types and growth stages → <a href="{% url 'cpoi:cpoi_list' %}">View CPOI</a></li>
+                                                <li>Mark whether the information is general or plant-specific</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-3 border-start border-5 border-warning">
+                                        <div class="card-body">
+                                            <h5><span class="badge bg-warning rounded-pill">3</span> Synthesize Knowledge</h5>
+                                            <ul class="mb-0">
+                                                <li>Create Knowledge Synthesis → <a href="{% url 'research:synthesis_create' %}">Create Synthesis</a></li>
+                                                <li>Combine insights from multiple research entries</li>
+                                                <li>Define actionable items you can implement</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="card mb-3 border-start border-5 border-danger">
+                                        <div class="card-body">
+                                            <h5><span class="badge bg-danger rounded-pill">4</span> Build SGOP</h5>
+                                            <ul class="mb-0">
+                                                <li>Create Standard Growing Procedure → <a href="{% url 'sops:sgop_create' %}">Create SGOP</a></li>
+                                                <li>Add phases aligned with CPOI growth stages</li>
+                                                <li>Add detailed steps with timing, temperature, and mineral notes</li>
+                                                <li>Link supporting research to each phase</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SGOP Section -->
+            <section id="sgop" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h2 class="mb-0"><i class="fas fa-clipboard-list"></i> Creating SGOPs (Standard Growing Operating Procedures)</h2>
+                    </div>
+                    <div class="card-body">
+                        <p>SGOPs are comprehensive growing guides that combine your research with John Kempf's CPOI stages.</p>
+                        
+                        <h5>SGOP Structure:</h5>
+                        <div class="ms-3">
+                            <p><strong>1. Standard Growing Procedure</strong> - The main document for a specific plant</p>
+                            <ul>
+                                <li>Link to a plant (annual or perennial) and CPOI plant type</li>
+                                <li>Define growing season, key success factors, common problems</li>
+                            </ul>
+                            
+                            <p><strong>2. Phases</strong> - Lifecycle stages aligned with CPOI</p>
+                            <ul>
+                                <li>Germination, Vegetative, Flowering, Fruit Set, Ripening, Harvest</li>
+                                <li>Each phase links to CPOI critical points for mineral timing</li>
+                            </ul>
+                            
+                            <p><strong>3. Steps</strong> - Specific actions within each phase</p>
+                            <ul>
+                                <li>Detailed instructions with timing notes</li>
+                                <li>Temperature and weather requirements</li>
+                                <li>Success indicators and warning signs</li>
+                                <li>Link to existing SOPs for detailed procedures</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <a href="{% url 'sops:sgop_list' %}" class="btn btn-outline-danger">
+                                <i class="fas fa-list"></i> View All SGOPs
+                            </a>
+                            <a href="{% url 'sops:sgop_create' %}" class="btn btn-danger">
+                                <i class="fas fa-plus"></i> Create New SGOP
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tips Section -->
+            <section id="tips" class="mb-5">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h2 class="mb-0"><i class="fas fa-star"></i> Tips & Best Practices</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-users text-primary"></i> Recommended Authors</h5>
+                                <p>Consider adding these experts to your author list:</p>
+                                <ul>
+                                    <li><strong>John Kempf</strong> - Advancing Eco Agriculture (Plant Nutrition, CPOI)</li>
+                                    <li><strong>Elaine Ingham</strong> - Soil Food Web (Soil Science)</li>
+                                    <li><strong>Dan Kittredge</strong> - Bionutrient Food Association</li>
+                                    <li><strong>Gabe Brown</strong> - Brown's Ranch (Regenerative)</li>
+                                    <li><strong>Curtis Stone</strong> - The Urban Farmer</li>
+                                    <li><strong>Jean-Martin Fortier</strong> - The Market Gardener</li>
+                                </ul>
+                                <a href="{% url 'research:author_create' %}" class="btn btn-sm btn-outline-primary">Add Authors</a>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-folder text-warning"></i> Suggested Categories</h5>
+                                <ul>
+                                    <li><strong>Soil Health</strong> - Biology, Chemistry, Testing</li>
+                                    <li><strong>Plant Nutrition</strong> - Foliar Feeding, Mineral Balance, CPOI Timing</li>
+                                    <li><strong>Pest Management</strong> - Prevention, Organic Controls</li>
+                                    <li><strong>Disease Management</strong> - Prevention, Treatment</li>
+                                    <li><strong>Growing Techniques</strong> - Seed Starting, Transplanting, Pruning</li>
+                                    <li><strong>Harvest & Post-Harvest</strong></li>
+                                </ul>
+                                <a href="{% url 'research:category_create' %}" class="btn btn-sm btn-outline-warning">Add Categories</a>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-tags text-info"></i> Suggested Tags</h5>
+                                <p><strong>Minerals:</strong> Calcium, Boron, Zinc, Manganese, Copper, Iron, Phosphorus, Potassium, Nitrogen, Magnesium</p>
+                                <p><strong>Techniques:</strong> Foliar spray, Seed treatment, Soil drench, Fertigation</p>
+                                <p><strong>Growth Stages:</strong> Germination, Vegetative, Flowering, Fruit set, Ripening</p>
+                                <a href="{% url 'research:tag_create' %}" class="btn btn-sm btn-outline-info">Add Tags</a>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-lightbulb text-success"></i> Pro Tips</h5>
+                                <ul>
+                                    <li>Use transcripts for podcasts/videos - easier to search later</li>
+                                    <li>Always add key takeaways to research entries</li>
+                                    <li>Link research to specific CPOI stages when applicable</li>
+                                    <li>Create Knowledge Syntheses before building SGOPs</li>
+                                    <li>Mark favorite authors to quickly filter their content</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <section class="mb-5">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h4>Quick Links</h4>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="{% url 'research:dashboard' %}" class="btn btn-primary">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="{% url 'research:entry_create' %}" class="btn btn-success">
+                                <i class="fas fa-plus"></i> New Entry
+                            </a>
+                            <a href="{% url 'research:synthesis_create' %}" class="btn btn-warning">
+                                <i class="fas fa-lightbulb"></i> New Synthesis
+                            </a>
+                            <a href="{% url 'sops:sgop_create' %}" class="btn btn-danger">
+                                <i class="fas fa-clipboard-list"></i> New SGOP
+                            </a>
+                            <a href="{% url 'cpoi:cpoi_list' %}" class="btn btn-info">
+                                <i class="fas fa-chart-line"></i> View CPOI
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

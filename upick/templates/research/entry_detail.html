@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ entry.title }} - Research Entry - U-Pick Manager
+{% endblock %}
+
+{% load markdown_filters %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_list' %}">Entries</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ entry.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>{{ entry.title }}</h1>
+    <div>
+        {% if entry.created_by == request.user %}
+            <a href="{% url 'research:entry_edit' entry.pk %}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteEntryModal">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Summary</h5>
+                </div>
+                <div class="card-body">
+                    {{ entry.summary|markdown_with_latex }}
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Content</h5>
+                </div>
+                <div class="card-body">
+                    {{ entry.content|markdown_with_latex }}
+                </div>
+            </div>
+
+            {% if entry.key_takeaways %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Key Takeaways</h5>
+                </div>
+                <div class="card-body">
+                    {{ entry.key_takeaways|markdown_with_latex }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Files</h5>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'research:file_create' entry_id=entry.pk %}" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> Add File
+                        </a>
+                        <a href="{% url 'research:entry_pdf_search' entry_id=entry.pk %}" class="btn btn-sm btn-primary ms-2">
+                            <i class="fas fa-search"></i> Search & Attach PDF
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for file in entry.files.all %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{{ file.file.url }}" target="_blank" class="text-decoration-none">
+                                        <i class="fas fa-file me-2"></i> {{ file.title }}
+                                    </a>
+                                    {% if file.description %}
+                                        <p class="text-muted small mb-0">{{ file.description }}</p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <a href="{% url 'research:file_edit' file.pk %}?entry_id={{ entry.pk }}" class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'research:file_delete' file.pk %}?entry_id={{ entry.pk }}" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Images</h5>
+                    <a href="{% url 'research:image_create' entry_id=entry.pk %}" class="btn btn-sm btn-success">
+                        <i class="fas fa-plus"></i> Add Image
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for image in entry.images.all %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <img src="{{ image.image.url }}" class="card-img-top" alt="{{ image.caption }}">
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ image.caption }}</h6>
+                                        <div class="d-flex justify-content-end">
+                                            <a href="{% url 'research:image_edit' image.pk %}?entry_id={{ entry.pk }}" class="btn btn-sm btn-outline-primary me-1">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'research:image_delete' image.pk %}?entry_id={{ entry.pk }}" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Entry Details</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Parent
+                            {% if entry.parent %}
+                                <a href="{% url 'research:entry_detail' entry.parent.pk %}">{{ entry.parent.title }}</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Categories
+                            {% if entry.categories.exists %}
+                                {% for category in entry.categories.all %}
+                                    <span class="badge bg-primary rounded-pill">{{ category.name }}</span>
+                                {% endfor %}
+                            {% endif %}
+                        </li>
+                        {% if entry.category %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Category
+                            <a href="{% url 'research:category_detail' entry.category.pk %}" class="badge bg-secondary rounded-pill text-decoration-none">
+                                {{ entry.category.name }}
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Created
+                            <span class="badge bg-info rounded-pill">{{ entry.created_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Last Updated
+                            <span class="badge bg-info rounded-pill">{{ entry.updated_at|date:"m/d/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Files
+                            <span class="badge bg-success rounded-pill">{{ entry.files.count }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Images
+                            <span class="badge bg-success rounded-pill">{{ entry.images.count }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if entry.source %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Source</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">{{ entry.source.name }}</h6>
+                            <p class="text-muted small mb-0">{{ entry.source.get_source_type_display }}</p>
+                        </div>
+                        <a href="{% url 'research:source_detail' entry.source.pk %}" class="btn btn-sm btn-outline-primary">
+                            View
+                        </a>
+                    </div>
+                    {% if entry.source.author %}
+                    <p class="small mt-2 mb-0">Author: {{ entry.source.author }}</p>
+                    {% endif %}
+                    {% if entry.source.publication_date %}
+                    <p class="small mt-1 mb-0">Published: {{ entry.source.publication_date|date:"m/d/Y" }}</p>
+                    {% endif %}
+                    {% if entry.source.url %}
+                    <p class="small mt-1">
+                        <a href="{{ entry.source.url }}" target="_blank" rel="noopener noreferrer">
+                            Visit Source <i class="fas fa-external-link-alt fa-sm"></i>
+                        </a>
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteEntryModal" tabindex="-1" aria-labelledby="deleteEntryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteEntryModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong>{{ entry.title }}</strong>? This will also delete all associated files and images.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'research:entry_delete' entry.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'foliars:foliar_drench_recipe_detail' recipe.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Recipe
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label for="{{ form.foliar_drench_product.id_for_label }}" class="form-label">Product</label>
+                    {{ form.foliar_drench_product }}
+                    {% if form.foliar_drench_product.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.foliar_drench_product.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if form.foliar_drench_product.help_text %}
+                        <small class="form-text text-muted">{{ form.foliar_drench_product.help_text }}</small>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Rate Method</label>
+                    <div>
+                        {% for radio in form.rate_method %}
+                        <div class="form-check form-check-inline">
+                            {{ radio.tag }}
+                            <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if form.rate_method.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.rate_method.errors %}{{ error }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div id="rate-per-acre-section">
+                    <div class="mb-3">
+                        <label for="{{ form.rate_per_acre.id_for_label }}" class="form-label">Rate per Acre</label>
+                        {{ form.rate_per_acre }}
+                        {% if form.rate_per_acre.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.rate_per_acre.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.rate_unit.id_for_label }}" class="form-label">Rate Unit</label>
+                        {{ form.rate_unit }}
+                        {% if form.rate_unit.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.rate_unit.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="ml-per-gallon-section">
+                    <div class="mb-3">
+                        <label for="{{ form.ml_per_gallon.id_for_label }}" class="form-label">ml per Gallon of Water</label>
+                        {{ form.ml_per_gallon }}
+                        {% if form.ml_per_gallon.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.ml_per_gallon.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <small class="form-text text-muted">ml of product to add per gallon of water</small>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'foliars:foliar_drench_recipe_detail' recipe.id %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> {{ submit_text|default:"Save" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    function toggleRateMethod() {
+        var selected = document.querySelector('input[name="rate_method"]:checked');
+        if (!selected) return;
+        var isAcre = selected.value === 'rate_per_acre';
+        document.getElementById('rate-per-acre-section').style.display = isAcre ? '' : 'none';
+        document.getElementById('ml-per-gallon-section').style.display = isAcre ? 'none' : '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleRateMethod();
+        document.querySelectorAll('input[name="rate_method"]').forEach(function(radio) {
+            radio.addEventListener('change', toggleRateMethod);
+        });
+    });
+})();
+</script>
+{% endblock %}

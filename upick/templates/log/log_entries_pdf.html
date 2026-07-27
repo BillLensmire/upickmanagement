@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{{ log_parent.title }} - Garden Log</title>
+    <style>
+        @page {
+            margin: 20px 10px;
+        }
+        body {
+            font-family: sans-serif;
+            font-size: 12px;
+            color: #333;
+            margin: 0 10px;
+        }
+        h1 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+        .entry {
+            border: 1px solid #ccc;
+            border-left: 4px solid #0d6efd;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .entry-date {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .entry-notes {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .photos {
+            margin-top: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .photo-item {
+            width: 48%;
+        }
+        .photo-item img {
+            width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+        .photo-caption {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+            margin-bottom: 0;
+        }
+        .video-note {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 6px 10px;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #664d03;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ log_parent.title }}</h1>
+    <div class="subtitle">{{ log_parent.get_entry_type_display }}</div>
+
+    {% for item in entries_data %}
+    <div class="entry">
+        <div class="entry-date">{{ item.entry.log_date|date:"m/d/Y" }}</div>
+
+        {% if item.entry.notes %}
+        <div class="entry-notes">{{ item.entry.notes|linebreaksbr }}</div>
+        {% endif %}
+
+        {% if item.photos %}
+        <div class="photos">
+            {% for photo in item.photos %}
+            <div class="photo-item">
+                <img src="{{ photo.path }}" alt="Photo">
+                {% if photo.caption %}
+                <div class="photo-caption">{{ photo.caption }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if item.has_video %}
+        <div class="video-note">
+            <strong>Note:</strong> A video exists for this entry.
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</body>
+</html>

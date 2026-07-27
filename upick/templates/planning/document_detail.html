@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ document.short_description|default:'Document' }}</h2>
+    <div class="card">
+        <div class="card-body">
+            <p class="text-muted">Uploaded: {{ document.uploaded_at|date:'m/d/Y' }}</p>
+            <a href="{{ document.file.url }}" class="btn btn-primary" download>
+                <i class="bi bi-download"></i> Download
+            </a>
+            <a href="{% url 'planning:document_list' document.annual_plant_purchase_record.pk %}" class="btn btn-secondary">
+                Back to List
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

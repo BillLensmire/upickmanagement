@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/css/bootstrap-datepicker.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}">Foliar Schedules</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h2 class="card-title h5 mb-0">{{ title }}</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.foliar_drench_recipe.id_for_label }}" class="form-label">Recipe</label>
+                            {{ form.foliar_drench_recipe }}
+                            {% if form.foliar_drench_recipe.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.foliar_drench_recipe.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.foliar_drench_crop.id_for_label }}" class="form-label">Crop</label>
+                            {{ form.foliar_drench_crop }}
+                            {% if form.foliar_drench_crop.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.foliar_drench_crop.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.foliar_drench_applicator.id_for_label }}" class="form-label">Applicator</label>
+                            {{ form.foliar_drench_applicator }}
+                            {% if form.foliar_drench_applicator.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.foliar_drench_applicator.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Water Mode</label>
+                            {% for radio in form.water_mode %}
+                            <div class="form-check">
+                                {{ radio.tag }}
+                                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                            </div>
+                            {% endfor %}
+                            {% if form.water_mode.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.water_mode.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3" id="water-per-acre-row">
+                            <label for="{{ form.water_required_for_application.id_for_label }}" class="form-label">Water Required Per Acre (gallons)</label>
+                            {{ form.water_required_for_application }}
+                            {% if form.water_required_for_application.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.water_required_for_application.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.scheduled_date.id_for_label }}" class="form-label">Scheduled Date</label>
+                            <input type="text" name="scheduled_date" id="{{ form.scheduled_date.id_for_label }}" 
+                                   class="form-control datepicker" 
+                                   data-provide="datepicker" 
+                                   data-date-format="mm/dd/yyyy" 
+                                   autocomplete="off"
+                                   {% if form.scheduled_date.value %}value="{{ form.scheduled_date.value|date:'m/d/Y' }}"{% endif %}
+                            >
+                            {% if form.scheduled_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.scheduled_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.actual_date.id_for_label }}" class="form-label">Actual Date</label>
+                            {{ form.actual_date }}
+                            {% if form.actual_date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.actual_date.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.year.id_for_label }}" class="form-label">Year</label>
+                            {{ form.year }}
+                            {% if form.year.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.year.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.repeat.id_for_label }}" class="form-label">Repeat</label>
+                            {{ form.repeat }}
+                            <div class="form-text">Select how often this schedule should repeat</div>
+                            {% if form.repeat.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.repeat.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}" class="btn btn-outline-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">{{ submit_text }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-datepicker@1.9.0/dist/js/bootstrap-datepicker.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $('.datepicker').datepicker({
+            format: 'mm/dd/yyyy',
+            autoclose: true,
+            todayHighlight: true
+        });
+
+        function toggleWaterPerAcre() {
+            var selected = $('input[name="water_mode"]:checked').val();
+            if (selected === 'USE_APPLICATOR') {
+                $('#water-per-acre-row').hide();
+            } else {
+                $('#water-per-acre-row').show();
+            }
+        }
+
+        $('input[name="water_mode"]').on('change', toggleWaterPerAcre);
+        toggleWaterPerAcre();
+    });
+</script>
+{% endblock %}

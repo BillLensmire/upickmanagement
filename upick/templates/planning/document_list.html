@@ -1,0 +1,19 @@
+{% block content %}
+<div class="container mt-4">
+    <a href="{% url 'planning:document_create' record.pk %}" class="btn btn-primary mb-3">
+        <i class="bi bi-plus-lg"></i> Add Document
+    </a>
+    <div class="list-group">
+        {% for document in documents %}
+        <a href="{% url 'planning:document_detail' document.pk %}" class="list-group-item list-group-item-action">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">{{ document.short_description|default:'Document' }}</h5>
+                <small>{{ document.uploaded_at|date:'m/d/Y' }}</small>
+            </div>
+        </a>
+        {% empty %}
+        <div class="alert alert-info">No documents found</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

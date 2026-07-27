@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            {% if returnto == 'reminders' %}
+            <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'foliars:foliar_drench_schedule_list' %}?returnto={{ returnto }}">Foliar Schedules</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ foliar_drench_schedule }}</li>
+        </ol>
+    </nav>
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'foliars:foliar_drench_crop_list' %}?returnto={{ returnto }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> {% translate "Back to Crops" %}
+            </a>
+        </div>
+    </div>
+
+    
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">{% translate "Crop Information" %}</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.crop_name.id_for_label }}" class="form-label">
+                            {% translate "Crop Name" %} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.crop_name }}
+                        {% if form.crop_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.crop_name.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">{% translate "Enter the name of the crop" %}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.year.id_for_label }}" class="form-label">
+                            {% translate "Year" %} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.year }}
+                        {% if form.year.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.year.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">{% translate "Enter the year of the crop" %}</div>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.row_feet.id_for_label }}" class="form-label">
+                            {% translate "Row Feet" %} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.row_feet }}
+                        {% if form.row_feet.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.row_feet.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">{% translate "Total length of rows in feet" %}</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="{{ form.row_width.id_for_label }}" class="form-label">
+                            {% translate "Row Width" %} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.row_width }}
+                        {% if form.row_width.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.row_width.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">{% translate "Width of rows in feet" %}</div>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            {% translate "Description" %}
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="{% url 'foliars:foliar_drench_crop_list' %}" class="btn btn-outline-secondary me-2">
+                        {% translate "Cancel" %}
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        {{ submit_text|default:"Save" }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

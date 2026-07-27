@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Standard Growing Procedures - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Growing Procedures (SGOP)</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Standard Growing Operating Procedures</h1>
+        <a href="{% url 'sops:sgop_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Create SGOP
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if sgops %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Plant Type</th>
+                                <th>Plant</th>
+                                <th>Status</th>
+                                <th>Version</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sgop in sgops %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'sops:sgop_detail' sgop.pk %}">
+                                            {{ sgop.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ sgop.get_plant_type_display }}</td>
+                                    <td>
+                                        {% if sgop.plant %}
+                                            {{ sgop.plant.name }}
+                                        {% elif sgop.perennial_plant %}
+                                            {{ sgop.perennial_plant.name }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if sgop.status == 'ACTIVE' %}bg-success{% elif sgop.status == 'DRAFT' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            {{ sgop.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ sgop.version }}</td>
+                                    <td>{{ sgop.updated_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'sops:sgop_edit' sgop.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteSGOPModal{{ sgop.pk }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                        
+                                        <div class="modal fade" id="deleteSGOPModal{{ sgop.pk }}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Confirm Delete</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Are you sure you want to delete <strong>{{ sgop.title }}</strong>?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <form action="{% url 'sops:sgop_delete' sgop.pk %}" method="post" style="display: inline;">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    No growing procedures found. <a href="{% url 'sops:sgop_create' %}">Create your first SGOP</a>.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

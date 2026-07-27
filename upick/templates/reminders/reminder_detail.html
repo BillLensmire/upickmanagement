@@ -1,0 +1,163 @@
+{% extends "reminders/base_reminder.html" %}
+
+{% block reminders_content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'reminders:reminder_list' %}">Reminders</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ reminder.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Reminder Details</h5>
+            <div>
+                <a href="{% url 'reminders:reminder_update' reminder.pk %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                </a>
+                <a href="{% url 'reminders:reminder_delete' reminder.pk %}" class="btn btn-sm btn-danger">
+                    <i class="bi bi-trash me-1"></i> Delete
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Title:</div>
+                <div class="col-md-9 fw-medium">{{ reminder.title }}</div>
+            </div>
+            
+            {% if reminder.notes %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Notes:</div>
+                <div class="col-md-9">{{ reminder.notes }}</div>
+            </div>
+            {% endif %}
+            
+            {% if reminder.description %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Description:</div>
+                <div class="col-md-9" style="white-space: pre-wrap;">{{ reminder.description }}</div>
+            </div>
+            {% endif %}
+            
+            {% if reminder.location_url %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Event Link:</div>
+                <div class="col-md-9">
+                    <a href="{{ reminder.location_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-link-45deg me-1"></i>Open Event Link
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Status:</div>
+                <div class="col-md-9">
+                    {% if reminder.completed %}
+                        <span class="badge bg-success">Completed</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Pending</span>
+                        {% if reminder.is_overdue %}
+                            <span class="badge bg-danger ms-1">Overdue</span>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if reminder.due_date %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Due Date:</div>
+                <div class="col-md-9">{{ reminder.due_date|date:"m/d/Y" }}</div>
+            </div>
+            {% endif %}
+            
+            {% if reminder.due_time %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Due Time:</div>
+                <div class="col-md-9">{{ reminder.due_time|time:"g:i A" }}</div>
+            </div>
+            {% endif %}
+            
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Priority:</div>
+                <div class="col-md-9">
+                    {% if reminder.priority == 0 %}
+                        <span>None</span>
+                    {% elif reminder.priority == 1 %}
+                        <span class="text-danger">High</span>
+                    {% elif reminder.priority == 2 %}
+                        <span class="text-warning">Medium</span>
+                    {% elif reminder.priority == 3 %}
+                        <span class="text-primary">Low</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Repeat:</div>
+                <div class="col-md-9">{{ reminder.get_repeat_display }}</div>
+            </div>
+            
+            {% if reminder.group %}
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">List:</div>
+                <div class="col-md-9">
+                    <a href="{% url 'reminders:reminders_by_group' reminder.group.id %}">
+                        {{ reminder.group.name }}
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Created:</div>
+                <div class="col-md-9">{{ reminder.created_at|date:"m/d/Y g:i A" }}</div>
+            </div>
+            
+            <div class="row mb-3">
+                <div class="col-md-3 text-muted">Last Updated:</div>
+                <div class="col-md-9">{{ reminder.updated_at|date:"m/d/Y g:i A" }}</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="toggleComplete" 
+                       {% if reminder.completed %}checked{% endif %} 
+                       data-reminder-id="{{ reminder.id }}">
+                <label class="form-check-label" for="toggleComplete">
+                    Mark as {% if reminder.completed %}incomplete{% else %}complete{% endif %}
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+    $(document).ready(function() {
+        // Toggle reminder completion on detail page
+        $('#toggleComplete').on('change', function() {
+            const reminderId = $(this).data('reminder-id');
+            console.log("2:: Reminder ID: ", reminderId);
+            $.ajax({
+                url: `/reminders/${reminderId}/toggle/`,
+                type: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                success: function(data) {
+                    location.reload();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

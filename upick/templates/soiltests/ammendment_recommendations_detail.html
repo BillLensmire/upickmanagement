@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>{{ title }}</h1>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group" role="group">
+                <a href="{% url 'soiltests:soil_test_detail' soil_test.id %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Soil Test
+                </a>
+                <a href="{% url 'soiltests:ammendment_recommendations_update' recommendation.id %}" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Edit
+                </a>
+                <a href="{% url 'soiltests:ammendment_recommendations_delete' recommendation.id %}" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">Ammendment Recommendation Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Name:</div>
+                        <div class="col-md-8">{{ recommendation.name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Foliar Drench Recipe:</div>
+                        <div class="col-md-8">
+                            {% if recommendation.foliar_drench_recipe %}
+                                <a href="{% url 'foliars:foliar_drench_recipe_detail' recommendation.foliar_drench_recipe.id %}">{{ recommendation.foliar_drench_recipe.name }}</a>
+                            {% else %}
+                                No foliar drench recipe
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Square Feet From Analysis:</div>
+                        <div class="col-md-8">{{ recommendation.square_feet_from_analysis }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Bed Width:</div>
+                        <div class="col-md-8">{{ recommendation.bed_width }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Bed Length:</div>
+                        <div class="col-md-8">{{ recommendation.bed_length }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Number of Beds:</div>
+                        <div class="col-md-8">{{ recommendation.number_of_beds }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Notes:</div>
+                        <div class="col-md-8">{{ recommendation.notes|default:"No notes provided"|linebreaks }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Calculated amendment amounts per bed -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Calculated Amendment Amounts Per Bed</h5>
+                    <button id="exportPdfBtn" class="btn btn-sm btn-light">
+                        <i class="bi bi-file-pdf"></i> Export PDF
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if ammendment_items %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="amendmentTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Amendment</th>
+                                    <th>Amount Per Sq. Ft.</th>
+                                    <th>Bed Size (sq. ft.)</th>
+                                    <th>Amount Needed Per Bed</th>
+                                    <th>Total Amount ({{ recommendation.number_of_beds }} beds)</th>
+                                    <th>Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in ammendment_items %}
+                                <tr
+                                    data-name="{{ item.name }}"
+                                    data-quantity="{{ item.quantity }}"
+                                    data-unit="{{ item.unit }}"
+                                    data-analysis-sqft="{{ recommendation.square_feet_from_analysis }}"
+                                    data-bed-width="{{ recommendation.bed_width }}"
+                                    data-bed-length="{{ recommendation.bed_length }}"
+                                    data-number-of-beds="{{ recommendation.number_of_beds }}"
+                                >
+                                    <td>{{ item.name }}</td>
+                                    <td class="amount-per-sqft">Calculating...</td>
+                                    <td class="bed-size">Calculating...</td>
+                                    <td class="amount-needed">Calculating...</td>
+                                    <td class="total-amount">Calculating...</td>
+                                    <td>{{ item.unit }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>These calculations are based on the amendment amounts per square foot from analysis multiplied by the bed square footage.</small>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i> No amendment items added yet. Calculations will appear here once items are added.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Ammendment Items</h5>
+                    <a href="{% url 'soiltests:ammendment_item_create' recommendation.id %}" class="btn btn-sm btn-light">
+                        <i class="bi bi-plus-circle"></i> Add
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if ammendment_items %}
+                    <div class="list-group">
+                        {% for item in ammendment_items %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ item.name }}</h6>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'soiltests:ammendment_item_update' item.id %}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'soiltests:ammendment_item_delete' item.id %}" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <p class="mb-1">Quantity: {{ item.quantity }} {{ item.unit }}</p>
+                            <p class="mb-1">Source: {{ item.source_of_amendment }}</p>
+                            {% if item.notes %}
+                            <small class="text-muted">Notes: {{ item.notes|truncatechars:50 }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> No ammendment items added yet.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include jsPDF library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('#amendmentTable tbody tr');
+        
+        rows.forEach(row => {
+            // Get data attributes
+            const quantity = parseFloat(row.dataset.quantity);
+            const analysisSqft = parseFloat(row.dataset.analysisSqft);
+            const bedWidth = parseFloat(row.dataset.bedWidth);
+            const bedLength = parseFloat(row.dataset.bedLength);
+            const numberOfBeds = parseFloat(row.dataset.numberOfBeds);
+            
+            // Calculate bed area (converting width from inches to feet)
+            const bedWidthFt = bedWidth / 12;
+            const bedArea = bedWidthFt * bedLength;
+            
+            // Calculate amount per square foot
+            const amountPerSqft = quantity / analysisSqft;
+            
+            // Calculate amount needed per bed
+            const amountNeeded = amountPerSqft * bedArea;
+            
+            // Calculate total amount needed for all beds
+            const totalAmount = amountNeeded * numberOfBeds;
+            
+            // Update table cells
+            row.querySelector('.amount-per-sqft').textContent = amountPerSqft.toFixed(3);
+            row.querySelector('.bed-size').textContent = bedArea.toFixed(2);
+            row.querySelector('.amount-needed').textContent = amountNeeded.toFixed(2);
+            row.querySelector('.total-amount').textContent = totalAmount.toFixed(2);
+        });
+        
+        // PDF Export functionality
+        document.getElementById('exportPdfBtn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            const title = '{{ recommendation.name }} - Amendment Calculations';
+            doc.setFontSize(16);
+            doc.text(title, 14, 22);
+            
+            // Add soil test info
+            doc.setFontSize(12);
+            doc.text(`Date: ${new Date().toLocaleDateString('en-US')}`, 14, 32);
+            doc.text(`Square Feet From Analysis: {{ recommendation.square_feet_from_analysis }}`, 14, 38);
+            doc.text(`Bed Size: {{ recommendation.bed_width }}/12 x {{ recommendation.bed_length }} ft`, 14, 44);
+            
+            // Define table columns
+            const columns = [
+                { header: 'Amendment', dataKey: 'name' },
+                { header: 'Amount Per Sq. Ft.', dataKey: 'perSqFt' },
+                { header: 'Bed Size (sq. ft.)', dataKey: 'bedSize' },
+                { header: 'Amount Needed Per Bed', dataKey: 'amountNeeded' },
+                { header: `Total Amount ({{ recommendation.number_of_beds }} beds)`, dataKey: 'totalAmount' },
+                { header: 'Unit', dataKey: 'unit' }
+            ];
+            
+            // Collect data from table
+            const data = [];
+            rows.forEach(row => {
+                data.push({
+                    name: row.dataset.name,
+                    perSqFt: row.querySelector('.amount-per-sqft').textContent,
+                    bedSize: row.querySelector('.bed-size').textContent,
+                    amountNeeded: row.querySelector('.amount-needed').textContent,
+                    totalAmount: row.querySelector('.total-amount').textContent,
+                    unit: row.dataset.unit
+                });
+            });
+            
+            // Generate the table
+            doc.autoTable({
+                startY: 50,
+                head: [columns.map(col => col.header)],
+                body: data.map(item => [
+                    item.name,
+                    item.perSqFt,
+                    item.bedSize,
+                    item.amountNeeded,
+                    item.totalAmount,
+                    item.unit
+                ]),
+                theme: 'striped',
+                headStyles: { fillColor: [51, 122, 183] },
+                margin: { top: 50 }
+            });
+            
+            // Add notes if any
+            if ('{{ recommendation.notes }}') {
+                const notes = 'Notes: {{ recommendation.notes|escapejs }}';
+                const finalY = doc.lastAutoTable.finalY || 150;
+                doc.text('Notes:', 14, finalY + 10);
+                doc.setFontSize(10);
+                doc.text(notes, 14, finalY + 18, { maxWidth: 180 });
+            }
+            
+            // Save the PDF
+            doc.save(`${title.replace(/\s+/g, '_')}.pdf`);
+        });
+    });
+</script>
+{% endblock %}

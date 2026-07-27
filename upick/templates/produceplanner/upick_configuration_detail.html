@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% with page_app='produceplanner' page_name='upick_configuration' page_action='detail' %}
+{% block title %}{{ configuration.name }} - U-Pick Planner{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'produceplanner:upick_configuration_list' %}">U-Pick Planners</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ configuration.name }}</li>
+                </ol>
+            </nav>
+            <h1>{{ configuration.name }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <a href="{% url 'produceplanner:upick_configuration_update' configuration.pk %}" class="btn btn-outline-primary">
+                    <i class="fas fa-edit"></i> Edit Upick Plan
+                </a>
+                <a href="{% url 'produceplanner:upick_configuration_delete' configuration.pk %}" class="btn btn-outline-danger">
+                    <i class="fas fa-trash"></i> Delete Upick Plan
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div >
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Upick Plan Summary</h5>
+                    <div>
+                        <a href="{% url 'produceplanner:calculate_estimated_plants_needed' configuration.pk %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus"></i> Calculate Estimated Plants Needed
+                        </a>
+                        <a href="{% url 'produceplanner:produceplan_pdf' configuration.pk %}" class="btn btn-sm btn-outline-secondary ms-2">
+                            <i class="fas fa-file-pdf"></i> PDF Report
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-hover">
+                        <tbody>
+                            <tr>
+                                <th scope="row" style="width: 40%">Produce Plan:</th>
+                                <td><a href="{% url 'produceplanner:overview_update' configuration.produce_plan_overview.pk %}">{{ configuration.produce_plan_overview.name }}</a></td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Upick Starting and Ending Dates:</th>
+                                <td>{{ configuration.produce_plan_overview.overall_start_date }} - {{ configuration.produce_plan_overview.overall_end_date }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Number of Weeks in Season:</th>
+                                <td>{{ num_weeks_in_season }} weeks
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Number of Ticket Picks Per Week:</th>
+                                <td>{{ total_num_picks_in_week }}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Number of Tickets Per Pick:</th>
+                                <td>{{ configuration.num_tickets_per_pick }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Number of People per Ticket Pick:</th>
+                                <td>{{ number_of_people_per_pick }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Number of Ticket Picks for Season:</th>
+                                <td>{{ total_num_weekly_picks }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Total Number of Tickets:</th>
+                                <td>{{ total_num_tickets }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Ticket Price:</th>
+                                <td>${{ configuration.ticket_price|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Produce Sales Per Ticket Per Visit:</th>
+                                <td>${{ configuration.est_produce_sale_amount_per_pick_per_ticket|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Number of Season Passes:</th>
+                                <td>{{ total_num_season_passes }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Number of Season Pass Visits:</th>
+                                <td>{{ total_num_season_pass_visits }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Produce Sales Per Season Pass Visit:</th>
+                                <td>${{ configuration.est_produce_sale_amount_per_pick_per_season_pass|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Percent Buffer Plants:</th>
+                                <td>{{ configuration.percent_buffer_plants|floatformat:2 }}%</td>
+                            </tr>
+                            <tr>
+                                <th scope="row" style="width: 40%">Notes:</th>
+                                <td>{{ configuration.notes }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Financial Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-hover">
+                        <tbody>
+                            <tr>
+                                <th scope="row" style="width: 40%">Ticket Sales Revenue:</th>
+                                <td>${{ total_revenue_tickets|floatformat:2|intcomma }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Season Pass Sales Revenue:</th>
+                                <td>${{ total_revenue_season_passes|floatformat:2|intcomma }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Ticket Produce Sales Revenue:</th>
+                                <td>${{ total_ticket_produce_revenue|floatformat:2|intcomma }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Season Pass Produce Sales Revenue:</th>
+                                <td>${{ total_season_pass_produce_revenue|floatformat:2|intcomma }}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Total Upick Revenue:</th>
+                                <td>${{ total_upick_revenue|floatformat:2|intcomma }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- U-Pick Days Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">U-Pick Days</h5>
+            <a href="{% url 'produceplanner:upick_day_create' configuration.pk %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus"></i> Add Pick Day
+            </a>
+        </div>
+        <small class="text-muted">The U-Pick Days are the days of the week that the U-Pick will be open.  This will be used to calculate the number of plants needed for a season.</small>
+        <div class="card-body">
+            <div class="table-responsive">
+                        <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Number of Picks</th>
+                            <th>Number of Hours per Pick</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in pick_days %}
+                        <tr>
+                            <td>{{ day.day}}</td>
+                            <td>{{ day.start_time_of_day|time:"g:i A" }}</td>
+                            <td>{{ day.end_time_of_day|time:"g:i A" }}</td>
+                            <td>{{ day.num_picks }}</td>
+                            <td>{{ day.num_hours_per_pick }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'produceplanner:upick_day_update' day.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <a href="{% url 'produceplanner:upick_day_delete' day.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No pick days added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Season Passes Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Season Passes</h5>
+            <a href="{% url 'produceplanner:upick_season_pass_create' configuration.pk %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus"></i> Add Season Pass
+            </a>
+        </div>
+        <small class="text-muted">Season Passes are the different types of season passes that will be sold.  The percentages will be used to estimate the demand for each pass type.</small>
+        <div class="card-body">
+            <div class="table-responsive">
+                        <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Pass Type</th>
+                            <th>Weekday Only</th>
+                            <th>Price</th>
+                            <th>Max Num People</th>
+                            <th>Quantity Available</th>
+                            <th>Average Num Picks per Season Pass</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pass in season_passes %}
+                        <tr>
+                            <td>{{ pass.pass_type }}</td>
+                            <td>{{ pass.weekday_only | yesno }}</td>
+                            <td>${{ pass.price|floatformat:2 }}</td>
+                            <td>{{ pass.max_num_people }}</td>
+                            <td>{{ pass.quantity_available }}</td>
+                            <td>{{ pass.average_num_picks_per_pass }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'produceplanner:upick_season_pass_update' pass.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <a href="{% url 'produceplanner:upick_season_pass_delete' pass.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center">No season passes.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Harvest Estimates Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Plant Harvest Estimates Per Picker Per Season</h5>
+            <a href="{% url 'produceplanner:upick_harvest_estimate_create' configuration.pk %}" class="btn btn-sm btn-primary">
+                <i class="fas fa-plus"></i> Add Harvest Estimate
+            </a>
+        </div>
+        <small class="text-muted">The Estimated Harvest Quantity are the units of produce that each picker will pick during a season.  This will be used to calculate the number of plants needed for a season.</small>
+        <div class="card-body">
+            <div class="table-responsive">
+                        <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Plant</th>
+                            <th>Harvest Quantity</th>
+                            <th>Unit</th>
+                            <th>Percent That Will Purchase This Item</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for estimate in harvest_estimates %}
+                        <tr>
+                            <td>{{ estimate.plant.name }}</td>
+                            <td>{{ estimate.est_harvest_quantity }}</td>
+                            <td>{{ estimate.harvest_units }}</td>
+                            <td>{{ estimate.percent_ticket_purchase }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'produceplanner:upick_harvest_estimate_update' estimate.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    <a href="{% url 'produceplanner:upick_harvest_estimate_delete' estimate.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No harvest estimates added yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+{% endwith %}

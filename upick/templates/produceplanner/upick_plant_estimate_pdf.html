@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ configuration.name }} - Plant Estimates Report</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @page {
+            size: letter landscape;
+            margin: 1cm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .report-info {
+            margin-bottom: 15px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+        .table th, .table td {
+            border: 1px solid #dee2e6;
+            padding: 6px;
+            text-align: left;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .table-sm th, .table-sm td {
+            padding: 4px;
+        }
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 10px;
+            color: #6c757d;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="header">
+            <h2>{{ configuration.name }} - Estimated Plants Needed</h2>
+            <p>Report generated on {{ report_date }}</p>
+        </div>
+
+        <div class="report-info">
+            <div class="row">
+                <div class="col-6">
+                    <p><strong>Configuration:</strong> {{ configuration.name }}</p>
+                    <p><strong>Produce Plan:</strong> {{ configuration.produce_plan_overview.name }}</p>
+                    <p><strong>Season Duration:</strong> {{ num_weeks_in_season }} weeks</p>
+                </div>
+                <div class="col-6">
+                    <p><strong>Weekly Ticket Picks:</strong> {{ num_weekly_picks|floatformat:2 }}</p>
+                    <p><strong>Season Ticket Picks:</strong> {{ num_ticket_picks_in_season|floatformat:2 }}</p>
+                    <p><strong>Season Pass Picks:</strong> {{ num_pass_picks_in_season|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plants Needed Estimates Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Plants Needed Estimates</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Plant</th>
+                                <th>Plant Yield<br> Low / High</th>
+                                <th>Plants Needed Weekly<br> Low Yield / High Yield</th>
+                                <th>Seasonal Plants Needed</th>
+                                <th>Buffer Plants</th>
+                                <th>Seasonal Ticket <br>Plants Needed</th>
+                                <th>Tickets Weekly<br> Unit Demand</th>
+                                <th>Seasonal Pass<br>Plants Needed</th>
+                                <th>Pass Weekly<br> Unit Demand</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in plant_demand_list %}
+                            <tr>
+                                <td>{{ entry.plant.name }}</td>
+                                <td>{{ entry.plant.estimated_yield_per_week_low }} / {{ entry.plant.estimated_yield_per_week_high }} ({{ entry.plant.yield_unit }})</td>
+                                <td>{{ entry.plants_needed_low|floatformat:2 }} / {{ entry.plants_needed_high|floatformat:2 }}</td>
+                                <td>{{ entry.plants_needed_season|floatformat:2 }}</td> 
+                                <td>{{ entry.total_demand_buffer|floatformat:2 }}</td>           
+                                <td>{{ entry.plant_needed_ticket_seasonal|floatformat:2 }}</td>
+                                <td>{{ entry.harvest_ticket_demand_week|floatformat:2 }}</td>
+                                <td>{{ entry.plant_needed_pass_seasonal|floatformat:2 }}</td>                
+                                <td>{{ entry.harvest_pass_demand_week|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>U-Pick Management System - Plant Estimates Report - Page 1</p>
+        </div>
+    </div>
+</body>
+</html>

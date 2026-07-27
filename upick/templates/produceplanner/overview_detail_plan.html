@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% with page_app='produceplanner' page_name='overview' page_action='detail' %}
+{% block title %}{{ overview.garden_plan.name }} - Produce Plan{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active">Produce Plan Details</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ overview.name }}</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <div class="btn-group" role="group">
+                <a href="{% url 'produceplanner:overview_update' overview.pk %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-edit"></i> Edit Plan
+                </a>
+                <a href="{% url 'produceplanner:produce_availability_report' overview.pk %}" class="btn btn-outline-info">
+                    <i class="fas fa-calendar"></i> View Harvest Availability
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Garden Plan Details</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Plan Name</dt>
+                    <dd class="col-sm-8">{{ overview.name }}</dd>
+
+                    <dt class="col-sm-4">Year</dt>
+                    <dd class="col-sm-8">{{ overview.year }}</dd>
+
+                    <dt class="col-sm-4">Start Date</dt>
+                    <dd class="col-sm-8">{{ overview.overall_start_date|date:"M j, Y" }}</dd>
+
+                    <dt class="col-sm-4">End Date</dt>
+                    <dd class="col-sm-8">{{ overview.overall_end_date|date:"M j, Y" }}</dd>
+
+                    <dt class="col-sm-4">Spring Frost Date</dt>
+                    <dd class="col-sm-8">{{ overview.spring_frost_date|date:"M j, Y"|default:"Not set" }}</dd>
+
+                    <dt class="col-sm-4">Fall Frost Date</dt>
+                    <dd class="col-sm-8">{{ overview.fall_frost_date|date:"M j, Y"|default:"Not set" }}</dd>
+
+                    <dt class="col-sm-4">Show Reminders</dt>
+                    <dd class="col-sm-8">
+                        {% if overview.show_reminders %}
+                            <span class="badge bg-success">Yes</span>
+                        {% else %}
+                            <span class="badge bg-danger">No</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% endwith %}

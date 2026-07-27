@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit{% else %}Add{% endif %} Foliar Recommendation - Chemistry{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:home' %}">Chemistry</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'chemistry:foliar_recommendation_list' %}">Foliar Recommendations</a></li>
+            <li class="breadcrumb-item active">{% if object %}Edit{% else %}Add{% endif %}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{% if object %}Edit{% else %}Add New{% endif %} Foliar Recommendation</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.mineral.id_for_label }}" class="form-label">Mineral <span class="text-danger">*</span></label>
+                            {{ form.mineral }}
+                            {% if form.mineral.errors %}
+                                <div class="invalid-feedback d-block">{{ form.mineral.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.element_symbol.id_for_label }}" class="form-label">Element Symbol <span class="text-danger">*</span></label>
+                            {{ form.element_symbol }}
+                            {% if form.element_symbol.errors %}
+                                <div class="invalid-feedback d-block">{{ form.element_symbol.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.element_symbol.help_text }}</div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.min_ppm.id_for_label }}" class="form-label">Minimum PPM <span class="text-danger">*</span></label>
+                                    {{ form.min_ppm }}
+                                    {% if form.min_ppm.errors %}
+                                        <div class="invalid-feedback d-block">{{ form.min_ppm.errors.0 }}</div>
+                                    {% endif %}
+                                    <div class="form-text">{{ form.min_ppm.help_text }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.max_ppm.id_for_label }}" class="form-label">Maximum PPM <span class="text-danger">*</span></label>
+                                    {{ form.max_ppm }}
+                                    {% if form.max_ppm.errors %}
+                                        <div class="invalid-feedback d-block">{{ form.max_ppm.errors.0 }}</div>
+                                    {% endif %}
+                                    <div class="form-text">{{ form.max_ppm.help_text }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">Notes <span class="text-danger">*</span></label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.notes.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">{{ form.notes.help_text }}</div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Active
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'chemistry:foliar_recommendation_list' %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">Save Recommendation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">Common Ranges</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><strong>Ca:</strong> 800-1,200 ppm</li>
+                        <li class="mb-2"><strong>Mg:</strong> 400-600 ppm</li>
+                        <li class="mb-2"><strong>Fe:</strong> 50-100 ppm</li>
+                        <li class="mb-2"><strong>Mn:</strong> 40-80 ppm</li>
+                        <li class="mb-2"><strong>Cu:</strong> 15-30 ppm</li>
+                        <li class="mb-2"><strong>Co:</strong> 1-5 ppm</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

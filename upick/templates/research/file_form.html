@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags crispy_forms_filters %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Add{% endif %} Research File - U-Pick Manager{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_list' %}">Entries</a></li>
+            {% if form.instance.entry %}
+            <li class="breadcrumb-item"><a href="{% url 'research:entry_detail' form.instance.entry.pk %}">{{ form.instance.entry.title }}</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active" aria-current="page">{% if form.instance.pk %}Edit{% else %}Add{% endif %} File</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">{% if form.instance.pk %}Edit{% else %}Add{% endif %} Research File</h2>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.title|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.description|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        {% if not form.instance.pk %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                {{ form.file|as_crispy_field }}
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Current File</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" value="{{ form.instance.file.name }}" readonly>
+                                        <a href="{{ form.instance.file.url }}" class="btn btn-outline-primary" target="_blank">
+                                            <i class="fas fa-download"></i> Download
+                                        </a>
+                                    </div>
+                                    <div class="form-text">To replace the current file, upload a new one below.</div>
+                                </div>
+                                {{ form.file|as_crispy_field }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div style="display: flex; gap: 10px;" align="right">
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}Update{% else %}Upload{% endif %} File
+                            </button>
+                            {% if form.instance.pk %}
+                            <a href="{% url 'research:entry_detail' pk=form.instance.research_entry.pk %}" class="btn btn-secondary">Cancel</a>
+                            {% elif request.GET.entry_id %}
+                            <a href="{% url 'research:entry_detail' pk=request.GET.entry_id %}" class="btn btn-secondary">Cancel</a>
+                            {% else %}
+                            <a href="{% url 'research:entry_list' %}" class="btn btn-secondary">Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

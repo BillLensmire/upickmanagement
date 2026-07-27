@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Edit Post{% else %}New Post{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <h2 class="mb-3">{% if object %}Edit Post{% else %}New Gratitude Post{% endif %}</h2>
+
+  {% if idea %}
+  <div class="alert alert-success mb-3">
+    <i class="bi bi-lightbulb me-2"></i>From idea: <strong>{{ idea.theme }}</strong>
+    {% if idea.scripture %} &mdash; <em>{{ idea.scripture }}</em>{% endif %}
+  </div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header"><strong>Post Content</strong></div>
+        <div class="card-body">
+          <form method="post" id="post-form">
+            {% csrf_token %}
+            {% if idea %}
+            <input type="hidden" name="idea" value="{{ idea.pk }}">
+            {% endif %}
+            {{ form|crispy }}
+
+            <div class="mt-1 mb-3">
+              <small id="x-counter" class="text-muted">0 / 280</small>
+            </div>
+
+            <hr>
+            <h6 class="mb-2">AI Draft Assistant</h6>
+            <div class="row g-2 mb-2">
+              <div class="col-sm-4">
+                <select id="ai-tone" class="form-select form-select-sm">
+                  <option value="encouraging">Encouraging</option>
+                  <option value="reflective">Reflective</option>
+                  <option value="celebratory">Celebratory</option>
+                </select>
+              </div>
+              <div class="col-sm-8">
+                <button type="button" id="ai-generate-btn" class="btn btn-sm btn-outline-success w-100">
+                  <i class="bi bi-magic me-1"></i>Generate with AI
+                </button>
+              </div>
+            </div>
+            <div id="ai-error" class="text-danger small d-none"></div>
+
+            <div class="mt-3">
+              <button type="submit" class="btn btn-primary me-2">Save Post</button>
+              <a href="{% url 'gratitude:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-facebook text-primary"></i><strong>Facebook Preview</strong>
+        </div>
+        <div class="card-body">
+          <div id="fb-preview" class="small" style="white-space:pre-wrap;min-height:60px;background:#f8f9fa;padding:10px;border-radius:6px;border:1px solid #dee2e6;">
+            <em class="text-muted">Facebook content will appear here...</em>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header d-flex align-items-center gap-2">
+          <i class="bi bi-twitter-x"></i><strong>X Preview</strong>
+        </div>
+        <div class="card-body">
+          <div id="x-preview" class="small" style="white-space:pre-wrap;min-height:40px;background:#f8f9fa;padding:10px;border-radius:6px;border:1px solid #dee2e6;">
+            <em class="text-muted">X content will appear here...</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const fbField = document.querySelector('[name="facebook_content"]');
+  const xField  = document.querySelector('[name="x_content"]');
+  const fbPreview = document.getElementById('fb-preview');
+  const xPreview  = document.getElementById('x-preview');
+  const xCounter  = document.getElementById('x-counter');
+
+  function updatePreviews() {
+    const fbVal = fbField ? fbField.value.trim() : '';
+    const xVal  = xField  ? xField.value.trim()  : '';
+    fbPreview.textContent = fbVal || '';
+    if (!fbVal) fbPreview.innerHTML = '<em class="text-muted">Facebook content will appear here...</em>';
+    xPreview.textContent = xVal || '';
+    if (!xVal) xPreview.innerHTML = '<em class="text-muted">X content will appear here...</em>';
+    if (xField && xCounter) {
+      const len = xField.value.length;
+      xCounter.textContent = len + ' / 280';
+      xCounter.classList.toggle('text-danger', len > 260);
+      xCounter.classList.toggle('fw-bold', len > 260);
+      xCounter.classList.toggle('text-muted', len <= 260);
+    }
+  }
+
+  if (fbField) fbField.addEventListener('input', updatePreviews);
+  if (xField)  xField.addEventListener('input', updatePreviews);
+  updatePreviews();
+
+  const aiBtn = document.getElementById('ai-generate-btn');
+  const aiTone = document.getElementById('ai-tone');
+  const aiError = document.getElementById('ai-error');
+
+  if (aiBtn) {
+    aiBtn.addEventListener('click', function() {
+      const titleField = document.querySelector('[name="title"]');
+      const theme = titleField ? titleField.value : '';
+      aiBtn.disabled = true;
+      aiBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Generating...';
+      aiError.classList.add('d-none');
+
+      fetch('{% url "gratitude:generate_post" %}', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({theme: theme, tone: aiTone.value}),
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) {
+          aiError.textContent = data.error;
+          aiError.classList.remove('d-none');
+        } else {
+          if (fbField && data.facebook) fbField.value = data.facebook;
+          if (xField  && data.x)        xField.value  = data.x;
+          updatePreviews();
+        }
+      })
+      .catch(err => {
+        aiError.textContent = 'Request failed: ' + err;
+        aiError.classList.remove('d-none');
+      })
+      .finally(() => {
+        aiBtn.disabled = false;
+        aiBtn.innerHTML = '<i class="bi bi-magic me-1"></i>Generate with AI';
+      });
+    });
+  }
+})();
+</script>
+{% endblock %}

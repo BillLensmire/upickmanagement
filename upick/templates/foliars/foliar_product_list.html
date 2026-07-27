@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1>{{ title }}</h1>
+        </div>
+    </div>
+
+    <div class="col-12 d-flex justify-content-end">
+        <form method="get" class="d-flex me-3">
+            <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="showRetiredCheckbox" name="show_retired" value="true" {% if show_retired %}checked{% endif %} onchange="this.form.submit()">
+                    <label class="form-check-label" for="showRetiredCheckbox">Show Retired Products</label>
+                </div>
+            </form>
+                <a href="{% url 'foliars:foliar_product_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Add Foliar Product
+                </a>
+            </div>
+
+    {% if foliar_products %}
+        <div class="row mb-4">
+            <div class="col">
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="sortable" data-sort-field="product_name">
+                                            <a href="?sort_by=product_name{% if sort_by == 'product_name' and sort_direction == 'asc' %}&sort_direction=desc{% else %}&sort_direction=asc{% endif %}{% if show_retired %}&show_retired=true{% endif %}" class="text-dark text-decoration-none d-flex align-items-center">
+                                                Component Name
+                                                {% if sort_by == 'product_name' %}
+                                                    <i class="bi {% if sort_direction == 'asc' %}bi-sort-alpha-down{% else %}bi-sort-alpha-up{% endif %} ms-1"></i>
+                                                {% endif %}
+                                            </a>
+                                        </th>
+                                        <th class="sortable" data-sort-field="supplier">
+                                            <a href="?sort_by=supplier{% if sort_by == 'supplier' and sort_direction == 'asc' %}&sort_direction=desc{% else %}&sort_direction=asc{% endif %}{% if show_retired %}&show_retired=true{% endif %}" class="text-dark text-decoration-none d-flex align-items-center">
+                                                Supplier
+                                                {% if sort_by == 'supplier' %}
+                                                    <i class="bi {% if sort_direction == 'asc' %}bi-sort-alpha-down{% else %}bi-sort-alpha-up{% endif %} ms-1"></i>
+                                                {% endif %}
+                                            </a>
+                                        </th>
+                                        <th>Size</th>
+                                        <th>Application Mode</th>
+                                        <th>Price</th>
+                                        <th>Price/Unit</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for product in foliar_products %}
+                                        <tr {% if product.retired %}class="table-secondary text-muted"{% endif %}>
+                                            <td>
+                                                {{ product.product_name }}
+                                                {% if product.retired %}<span class="badge bg-secondary ms-2">Retired</span>{% endif %}
+                                            </td>
+                                            <td>{{ product.supplier.name }}</td>
+                                            <td>{{ product.product_size }} {{ product.get_product_unit_display }}</td>
+                                            <td>{{ product.get_application_mode_display }}</td>
+                                            <td>${{ product.price }}</td>
+                                            <td>${{ product.price_per_unit|floatformat:2 }}/{{ product.get_product_unit_display }}</td>
+                                            <td class="text-end">
+                                                <div class="btn-group" role="group">
+                                                    <a href="{% url 'foliars:foliar_product_detail' product.pk %}" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="View">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_product_update' product.pk %}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Edit">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_product_duplicate' product.pk %}" class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Duplicate">
+                                                        <i class="bi bi-files"></i>
+                                                    </a>
+                                                    <a href="{% url 'foliars:foliar_product_delete' product.pk %}" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle me-2"></i>No foliar components found. 
+            <a href="{% url 'foliars:foliar_product_create' %}" class="alert-link">Add your first foliar component</a>.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize any Bootstrap 5 tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Add hover effect for sortable columns
+        var sortableHeaders = document.querySelectorAll('.sortable');
+        sortableHeaders.forEach(function(header) {
+            header.addEventListener('mouseover', function() {
+                this.style.backgroundColor = '#e9ecef';
+                this.style.cursor = 'pointer';
+            });
+            header.addEventListener('mouseout', function() {
+                this.style.backgroundColor = '';
+            });
+        });
+    });
+</script>
+<style>
+    .sortable a:hover {
+        color: #0d6efd !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'growroom:ingredient_list' %}">Ingredients</a></li>
+            <li class="breadcrumb-item active">{{ ingredient.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row mb-4">
+        <div class="col"><h1>{{ title }}</h1></div>
+        <div class="col-auto">
+            <a href="{% url 'growroom:ingredient_update' ingredient.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Category</dt>
+                        <dd class="col-sm-8">{{ ingredient.get_category_display }}</dd>
+                        
+                        <dt class="col-sm-4">Package Size</dt>
+                        <dd class="col-sm-8">{{ ingredient.package_size }} {{ ingredient.get_package_unit_display }}</dd>
+                        
+                        <dt class="col-sm-4">Price per Package</dt>
+                        <dd class="col-sm-8">${{ ingredient.price_per_package }}</dd>
+                        
+                        <dt class="col-sm-4">Price per Unit</dt>
+                        <dd class="col-sm-8">${{ ingredient.price_per_unit|floatformat:4 }}</dd>
+                        
+                        <dt class="col-sm-4">Supplier</dt>
+                        <dd class="col-sm-8">{{ ingredient.supplier.name|default:"-" }}</dd>
+                        
+                        {% if ingredient.npk_nitrogen or ingredient.npk_phosphorus or ingredient.npk_potassium %}
+                        <dt class="col-sm-4">NPK</dt>
+                        <dd class="col-sm-8">{{ ingredient.npk_nitrogen|default:"0" }}-{{ ingredient.npk_phosphorus|default:"0" }}-{{ ingredient.npk_potassium|default:"0" }}</dd>
+                        {% endif %}
+                        
+                        {% if ingredient.description %}
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8">{{ ingredient.description }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            {% if ingredient.retired %}
+                            <span class="badge bg-secondary">Retired</span>
+                            {% else %}
+                            <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'growroom:ingredient_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

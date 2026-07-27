@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Search & Attach PDF - Research Entry{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'research:dashboard' %}">Research Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'research:entry_detail' entry.pk %}">{{ entry.title }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Search & Attach PDF</li>
+    </ol>
+  </nav>
+  <div class="row">
+    <div class="col-md-5">
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="mb-0">Search PDFs</h5></div>
+        <div class="card-body">
+          <form id="pdf-search-form" method="get" autocomplete="off">
+            <div class="mb-3">
+              {{ form.folder.label_tag }}
+              {{ form.folder }}
+            </div>
+            <div class="mb-3">
+              {{ form.partial_filename.label_tag }}
+              {{ form.partial_filename }}
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h5 class="mb-0">Found PDF Documents</h5></div>
+        <div class="list-group list-group-flush position-relative" id="pdf-list-group" style="max-height: 400px; overflow-y: auto; min-height: 100px;">
+          {% if pdf_list %}
+            {% for pdf in pdf_list %}
+              <button type="button" class="list-group-item list-group-item-action pdf-list-item" data-rel-path="{{ pdf.rel_path }}">{{ pdf.filename }}</button>
+            {% endfor %}
+          {% else %}
+            <div class="list-group-item text-muted small">No matching PDFs found.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="card mb-4">
+        <div class="card-header"><h5 class="mb-0">PDF Preview</h5></div>
+        <div id="pdf-preview-container" class="border rounded bg-light" style="min-height: 600px;">
+          <div class="text-center text-muted py-5">Select a PDF to preview</div>
+        </div>
+      </div>
+      <form id="pdf-attach-form" method="post" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="folder" value="{{ form.folder.value }}">
+        <input type="hidden" name="partial_filename" value="{{ form.partial_filename.value }}">
+        <input type="hidden" name="selected_pdf" id="selected-pdf-input">
+        <button type="submit" class="btn btn-success">Attach as ResearchFile</button>
+      </form>
+      <div id="attach-success-alert" class="alert alert-success mt-3 d-none" role="alert">
+        PDF successfully attached!
+      </div>
+      <div id="attach-error-alert" class="alert alert-danger mt-3 d-none" role="alert">
+        Error attaching PDF.
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function initPDFSearchPage() {
+  // Handle PDF search form submit (AJAX GET)
+  var searchForm = document.getElementById('pdf-search-form');
+  if (searchForm) {
+    searchForm.onsubmit = function(e) {
+      e.preventDefault();
+      const form = this;
+      const pdfListGroup = document.getElementById('pdf-list-group');
+      // Show spinner
+      pdfListGroup.innerHTML = `<div class='d-flex flex-column align-items-center justify-content-center py-5 w-100'>
+        <div class='spinner-border text-primary mb-2' role='status'></div>
+        <div>Searching for PDF documents...</div>
+      </div>`;
+      const params = new URLSearchParams(new FormData(form));
+      fetch(window.location.pathname + '?' + params, {headers: {'X-Requested-With': 'XMLHttpRequest'}})
+        .then(r => r.text()).then(html => {
+          // Replace entire body with new page (simulate normal navigation)
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          document.body.innerHTML = doc.body.innerHTML;
+          window.scrollTo(0,0);
+          initPDFSearchPage(); // re-bind events after reload
+        });
+    };
+  }
+
+  // Handle PDF selection and preview
+  document.querySelectorAll('.pdf-list-item').forEach(function(btn) {
+    btn.onclick = function() {
+      document.querySelectorAll('.pdf-list-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const relPath = btn.getAttribute('data-rel-path');
+      document.getElementById('pdf-preview-container').innerHTML =
+        `<embed src="{% url 'research:pdf_preview' %}?rel_path=${encodeURIComponent(relPath)}" type="application/pdf" width="100%" height="600px" />`;
+      document.getElementById('selected-pdf-input').value = relPath;
+      document.getElementById('pdf-attach-form').classList.remove('d-none');
+      document.getElementById('attach-success-alert').classList.add('d-none');
+      document.getElementById('attach-error-alert').classList.add('d-none');
+    };
+  });
+
+  // Handle PDF attach form submit (AJAX POST)
+  var attachForm = document.getElementById('pdf-attach-form');
+  if (attachForm) {
+    attachForm.onsubmit = function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+      fetch(window.location.pathname, {
+        method: 'POST',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+        body: formData
+      }).then(r => r.json()).then(data => {
+        if (data.success) {
+          document.getElementById('attach-success-alert').classList.remove('d-none');
+          document.getElementById('attach-error-alert').classList.add('d-none');
+          attachForm.classList.add('d-none');
+        } else {
+          document.getElementById('attach-success-alert').classList.add('d-none');
+          document.getElementById('attach-error-alert').classList.remove('d-none');
+        }
+      });
+    };
+  }
+}
+document.addEventListener('DOMContentLoaded', initPDFSearchPage);
+</script>
+{% endblock %}

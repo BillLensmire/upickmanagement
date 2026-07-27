@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+{% block title %}Planting Schedule - U-Pick Manager{% endblock %}
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produceplanner:overview_list' %}">Produce Plans</a></li>
+            <li class="breadcrumb-item active">Planting Schedule</li>
+        </ol>
+    </nav>
+    <div class="row">
+        <div class="col-md-8">
+            <h1>Planting Schedule for {{ produceplan.name }}</h1>
+            <small class="text-muted">Harvest Window: {{ produceplan.overall_start_date }} - {{ produceplan.overall_end_date }}</small>
+        </div>
+    </div>
+    <div class="row mb-3 text-end">
+        <div class="col-md-24">
+            <a href="{% url 'produceplanner:produce_availability_report' produceplan.id %}" class="btn btn-info">
+                <i class="fas fa-info"></i> View Harvest Availability
+            </a>
+            <button type="button" class="btn btn-primary" id="updatePlantingDatesBtn">
+                <i class="bi bi-calendar-check" title="Update All Planting Dates"></i> Update All Planting Dates
+            </button>
+            <button type="button" class="btn btn-success" id="updatePlantingDatesPerPlanBtn">
+                <i class="bi bi-calendar-event" title="Update All Planting Dates Per Plan"></i> Update All Planting Dates Per Plan
+            </button>
+        </div>
+    </div>
+
+    {% if plant_quantities %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Plant Quantities Summary</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plant</th>
+                            <th># Varieties</th>
+                            <th>Type</th>
+                            <th># Plants</th>
+                            <th>Bed Info</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plant_name, data in plant_quantities.items %}
+                        <tr>
+                            <td>{{ data.0 }}</td> <!-- Plant Name -->
+                            <td>{{ data.5 }}</td> <!-- # Varieties -->
+                            <td>{{ data.1 }}</td> <!-- Seed Type -->
+                            <td>{{ data.2|floatformat:2 }}</td> <!-- Quantity -->
+                            <td>{{ data.3|floatformat:2 }} ft / {{ data.4 }} rows</td> <!-- Bed Length / Rows -->
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Planting Schedules</h5>
+            <small class="text-muted">Harvest Window: {{ produceplan.overall_start_date }} - {{ produceplan.overall_end_date }}&nbsp;&nbsp;You can sort the columns by clicking on the column header.</small>
+            <a href="{% url 'schedule:create' %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> New Planting Schedule Entry
+            </a>
+        </div>
+        {% if schedules %}
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table planting-schedule-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" style="cursor:pointer" data-sort-order="" onclick="sortTableByColumn(0, false, this)">Plant <span class="sort-arrow"></span></th>
+                            <th>Planting Method</th>
+                            <th>Bed/Rows</th>
+                            <th># Plants (S/T)</th>
+                            <th class="sortable" style="cursor:pointer" data-sort-order="" onclick="sortTableByColumn(4, true, this)">Inside Date <span class="sort-arrow"></span></th>
+                            <th class="sortable" style="cursor:pointer" data-sort-order="" onclick="sortTableByColumn(5, true, this)">Outside Date <span class="sort-arrow"></span></th>
+                            <th class="sortable" style="cursor:pointer" data-sort-order="" onclick="sortTableByColumn(6, true, this)">Harvest Date <span class="sort-arrow"></span></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'schedule:detail' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="text-decoration-none">
+                                    {{ schedule.variety.variety_plant.name }}
+                                </a>
+                                {% if schedule.variety.variety_name %}
+                                <a href="{% url 'plants:variety_detail' schedule.variety.id %}" class="text-decoration-none">
+                                    ({{ schedule.variety.variety_name }})
+                                </a>
+                                {% endif %}
+                            </td>
+                            <td>{{ schedule.variety.variety_planting_method|default:"-" }}</td>
+                            <td>{{ schedule.calculated_bed_length|default:"-"|floatformat:2 }} ft / {{ schedule.rows|default:"-" }} rows</td>
+                            <td>{{ schedule.quantity|default:"-" }} / {{ schedule.quantity_to_plant|default:"-" }}</td>
+                            <td>{{ schedule.inside_planting_date|default:"-" }}</td>
+                            <td>{{ schedule.outside_planting_date|default:"-" }}</td>
+                            <td>{{ schedule.harvest_date|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'schedule:edit' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'schedule:duplicate' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-secondary" title="Duplicate">
+                                    <i class="fas fa-copy"></i>
+                                </a>
+                                <a href="{% url 'schedule:delete' schedule.id %}?produceplanoverviewid={{ produceplan.id }}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center mb-0">No schedules found for this produce plan.</p>
+        {% endif %}
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Amendment Schedules</h5>
+            <small class="text-muted">Applies to planting schedules in this plan.</small>
+            <a href="{% url 'schedule:soil_amendment_schedule_plan_create' produceplan.id %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> New Amendment Schedule Entry
+            </a>
+        </div>
+        {% if amendment_schedules %}
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Planting Schedule</th>
+                            <th>Amendment</th>
+                            <th>Applied</th>
+                            <th>Growth Stage</th>
+                            <th>Schedule Type</th>
+                            <th>Peak Low/High</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in amendment_schedules %}
+                        <tr>
+                            <td>{% if a.plant_schedule %}{{ a.plant_schedule }}{% else %}-{% endif %}</td>
+                            <td>{% if a.amendment_type %}{{ a.amendment_type.name }}{% else %}-{% endif %}</td>
+                            <td>{{ a.applied }}</td>
+                            <td>{% if a.growth_stage %}{{ a.growth_stage }}{% else %}-{% endif %}</td>
+                            <td>{{ a.schedule_type }}</td>
+                            <td>{{ a.peak_need_from_planting_day_low }}/{{ a.peak_need_from_planting_day_high }}</td>
+                            <td>
+                                <a href="{% url 'schedule:soil_amendment_schedule_plan_edit' produceplan.id a.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'schedule:soil_amendment_schedule_plan_delete' produceplan.id a.id %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center mb-0">No amendment schedules found for this plan.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#updatePlantingDatesBtn').on('click', function() {
+        if (confirm('Are you sure you want to adjust all planting dates (indoor, outdoor & harvest scheduled dates) in this Garden Plan using the spring frost date from the Garden Configuration?')) {
+            $.ajax({
+                url: '{% url "schedule:update_planting_dates" produceplan.id %}',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Planting dates updated successfully.');
+                        location.reload();
+                    } else {
+                        alert('Error updating planting dates: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    alert('Error updating planting dates. Please try again.');
+                }
+            });
+        }
+    });
+
+    $('#updatePlantingDatesPerPlanBtn').on('click', function() {
+        if (confirm('Are you sure you want to adjust all planting dates (indoor, outdoor & harvest scheduled dates) in this Garden Plan using the plan start date?')) {
+            $.ajax({
+                url: '{% url "schedule:update_planting_dates_per_plan" produceplan.id %}',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Planting dates updated successfully based on plan start date.');
+                        location.reload();
+                    } else {
+                        alert('Error updating planting dates: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    alert('Error updating planting dates. Please try again.');
+                }
+            });
+        }
+    });
+});
+
+
+function sortTableByColumn(colIndex, isDate, headerElem) {
+    // Toggle sort order on header
+    const existingOrder = headerElem.dataset.sortOrder || 'asc';
+    const sortOrder = existingOrder === 'asc' ? 'desc' : 'asc';
+    headerElem.dataset.sortOrder = sortOrder;
+    // Clear indicators on other sortable headers
+    document.querySelectorAll('th.sortable').forEach(th => {
+        if (th !== headerElem) {
+            th.removeAttribute('data-sort-order');
+            const arrow = th.querySelector('.sort-arrow');
+            if (arrow) arrow.textContent = '';
+        }
+    });
+    // Set arrow indicator on current header
+    const arrowElem = headerElem.querySelector('.sort-arrow');
+    if (arrowElem) arrowElem.textContent = sortOrder === 'asc' ? '▲' : '▼';
+    // Sort rows with direction
+    const table = document.querySelector('.planting-schedule-table');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const multiplier = sortOrder === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+        const textA = a.cells[colIndex].textContent.trim();
+        const textB = b.cells[colIndex].textContent.trim();
+        let compare = 0;
+        if (isDate) {
+            compare = parseDate(textA) - parseDate(textB);
+        } else {
+            compare = textA.localeCompare(textB);
+        }
+        return compare * multiplier;
+    });
+    // Rebuild table body
+    tbody.innerHTML = '';
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+function parseDate(dateStr) {
+    console.log('Parsing date:', dateStr);
+    if (dateStr === '-') {
+        return new Date(9999, 11, 31); // Return far future date for sorting
+    }
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                   'July', 'August', 'September', 'October', 'November', 'December'];
+    const [month, day, year] = dateStr.replace(',', '').split(' ');
+    return new Date(year, months.indexOf(month), day);
+}
+</script>
+{% endblock %}
