@@ -1,8 +1,0 @@
-[baduseragent]
-enabled = true
-filter = baduseragent
-action = iptables[name=BadUserAgent, port=http, protocol=tcp]
-logpath = /var/log/nginx/access.log
-maxretry = 1
-findtime = 3600
-bantime = 86400
