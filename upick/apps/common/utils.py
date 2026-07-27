@@ -12,7 +12,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 from apps.common.middleware import get_current_group
 
-ADMIN_TELEGRAM_BOT_TOKEN = "8005371002:AAF2IYy5U2NCm7jboaJxpz3PqlISOPId5Sw"
+ADMIN_TELEGRAM_BOT_TOKEN = "8005371002:xxxxxxxxxxxxxxxxxxxxxxxx"
 ADMIN_TELEGRAM_CHAT_ID = "1638396283"
 
 CONST_SQUARE_FEET_PER_ACRE = 43560
